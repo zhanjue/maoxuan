@@ -156,7 +156,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   transform: rotate(1.8deg);
 }
 
-.hero .sub { margin-top: 22px; font-size: 17.5px; color: var(--cloth-muted); max-width: 760px; line-height: 1.9; }
+.hero .sub { margin-top: 24px; font-size: 16px; color: var(--cloth-muted); max-width: 760px; line-height: 1.85; letter-spacing: 0.06em; }
 .hero .sub b { color: var(--cloth-accent); font-weight: 600; }
 .home-colophon {
   margin: 8px 0 12px;

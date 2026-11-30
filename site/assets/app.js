@@ -126,22 +126,19 @@
       ex.innerHTML = '<b>读法</b>　' + esc(s.note);
       syncQuotes(s.key);
     }
-    // 阶段 ↔ 原文依据联动：切到哪个阶段，就只把给这个阶段作证的段落点亮，其余压暗。
-    // 不做滚动（读的人正在看上面那块，页面自己跳走最招人烦）
+    // 阶段 ↔ 原文依据联动：只显示当前这一格对应的原文依据，去掉满屏压暗卡片的视觉干扰
     function syncQuotes(key) {
       var box = document.getElementById('yuju');
       if (!box) return;
       var n = 0;
       Array.prototype.forEach.call(box.querySelectorAll('.yj-q'), function(q){
         var hit = (q.getAttribute('data-for') || '').split(',').indexOf(key) >= 0;
+        q.hidden = !hit;
         q.classList.toggle('on', hit);
-        q.classList.toggle('dim', !hit);
         if (hit) n++;
       });
       var cap = document.getElementById('yuju-cap');
-      if (cap) cap.textContent = '当前这一格，给「' + scenes[
-        (function(){ for (var j = 0; j < scenes.length; j++) { if (scenes[j].key === key) return j; } return 0; })()
-      ].name + '」作证的原文有 ' + n + ' 段，已点亮；点段号回原文核对。';
+      if (cap) cap.textContent = '已筛出对应原文 ' + n + ' 段，点段号回原文核对。';
     }
     var start = 0, hashKey = (location.hash || '').replace('#', '');
     if (hashKey) {
