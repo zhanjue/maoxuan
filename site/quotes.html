@@ -3,25 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>经典语录 · 知行录</title>
+<title>摘金句 · 知行录</title>
 <meta name="description" content="知行录：《毛泽东选集》第一卷结构化知识库。18 篇正式出版文本，20 个概念节点，46 条溯源引文，每一段都可回溯到卷/篇/段。">
-<link rel="stylesheet" href="assets/style.css?v=93">
+<link rel="stylesheet" href="assets/style.css?v=94">
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
 <a class="brand" href="index.html">知行录<small>MAO WORKS · VOL.1</small></a>
-<nav class="nav" id="nav" aria-label="主导航"><a href="index.html">首页</a><a href="pyramid.html">金字塔</a><a href="works.html">时期轴</a><a href="concepts.html">概念图谱</a><a href="quotes.html" class="on">语录</a></nav>
-<div class="searchbox"><input id="q" type="search" placeholder="检索全文…" autocomplete="off" data-root=""><span style="font-size:11px;color:var(--ink-3)">↵</span></div>
+<nav class="nav" id="nav" aria-label="主导航"><a href="index.html">首页</a><a href="pyramid.html">怎么读</a><a href="works.html">读原文</a><a href="concepts.html">查百科</a><a href="quotes.html" class="on">摘金句</a></nav>
+<div class="searchbox"><input id="q" type="search" placeholder="检索全文…" autocomplete="off" data-root=""><span style="font-size:13px;color:var(--ink-3)">↵</span></div>
 </div></header>
 <div class="narrow" style="padding-top:40px">
-<div class="crumb" style="font-size:12px;color:var(--ink-3)"><a href="index.html" style="color:var(--ink-3);text-decoration:none">首页</a> / 语录</div>
-<h1 style="font-family:var(--display);font-size:30px;font-weight:700">经典语录</h1>
-<p style="font-size:13.5px;color:var(--ink-2);margin:12px 0 6px;line-height:1.9">以下 31 句，全部从《毛泽东选集》第一卷原文中<b>按句截取</b>，一字未改，也没有拼接不同段落。每条后面的「第 N 段」可以点回原文，看它前后在说什么——孤立的一句和放回上下文的同一句，常常不是一回事。</p>
-<p style="font-size:12.5px;color:var(--ink-3);margin:0 0 22px;line-height:1.9">按卷内篇目顺序排列，不作高下之分。点右上角书签可留下你常想起的那几句。</p>
+<div class="crumb" style="font-size:14px;color:var(--ink-3)"><a href="index.html" style="color:var(--ink-3);text-decoration:none">首页</a> / 摘金句</div>
+<h1 style="font-family:var(--display);font-size:30px;font-weight:700">摘金句</h1>
+<p style="font-size:15.5px;color:var(--ink-2);margin:12px 0 18px;line-height:1.9">全卷 31 句逐字原文，一字未改。点任意一句可生成分享卡片并导出高清 PNG，点段号回原文核对上下文。</p>
+<div class="qstudio" id="qstudio">
+<figure class="qcard-prev" id="qcard-prev"><blockquote id="qcard-tx">「谁是我们的敌人？谁是我们的朋友？这个问题是革命的首要问题。」</blockquote><footer><span id="qcard-src">《中国社会各阶级的分析》 第 2 段</span><span>知行录 · 卷一</span></footer></figure>
+<div class="qcard-acts">
+<button type="button" class="qcopy" id="qcard-theme">切换深松绿 / 纸白</button>
+<button type="button" class="qcopy qcopy-pri" id="qcard-png" data-umami-event="quote-export-png">导出高清 PNG 卡片</button>
+</div></div>
 <div class="qt-bar">
 <button class="qv on" type="button" data-v="all">全部 <span>31</span></button>
 <button class="qv" type="button" data-v="fav">收藏 <span id="favn">0</span></button>
-<button class="qcopy" type="button" id="qcopy">复制收藏</button>
+<button class="qcopy" type="button" id="qcopy" data-umami-event="quote-copy">复制收藏</button>
 </div>
 <div class="qt-list" id="qtlist"><figure class="qt" data-id="v1-001-p2">
 <button class="fav" type="button" data-id="v1-001-p2" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
@@ -180,12 +185,13 @@
 <figcaption class="qt-src">《矛盾论》 · <a href="works/v1-018.html#p65">第 65 段 ↗</a></figcaption>
 </figure></div>
 <div class="qt-empty" id="qtempty" hidden>还没有收藏。点每句话右上角的书签，这里就会留下它。</div>
-<p class="qt-note">收藏只存在这台设备的浏览器里，不上传、不统计，换台设备就没了；要带走就点「复制收藏」。</p>
+<p class="qt-note">收藏只存在这台设备的浏览器里，不上传；要带走可点「复制收藏」或「导出高清 PNG 卡片」。</p>
 </div>
+<script>(function(){var cur={t:"谁是我们的敌人？谁是我们的朋友？这个问题是革命的首要问题。",w:"中国社会各阶级的分析",p:2};var box=document.getElementById('qcard-prev'),tx=document.getElementById('qcard-tx'),src=document.getElementById('qcard-src');function paint(){tx.textContent='「'+cur.t+'」';src.textContent='《'+cur.w+'》 第 '+cur.p+' 段';}document.getElementById('qtlist').addEventListener('click',function(e){if(e.target.closest('a,button'))return;var fig=e.target.closest('.qt');if(!fig)return;var qt=fig.querySelector('.qt-t'),a=fig.querySelector('.qt-src a');if(!qt)return;cur.t=qt.textContent.trim();cur.w=fig.querySelector('.qt-src').textContent.split('·')[0].trim();var m=a&&a.textContent.match(/\d+/);cur.p=m?+m[0]:1;paint();box.scrollIntoView({behavior:'smooth',block:'nearest'});});document.getElementById('qcard-theme').addEventListener('click',function(){box.classList.toggle('is-paper');});document.getElementById('qcard-png').addEventListener('click',function(){var paper=box.classList.contains('is-paper');var bg=paper?'#FAF8F3':'#193832',fg=paper?'#1C1B19':'#F2EFE8',ln=paper?'#C5BFB1':'rgba(242,239,232,0.28)',acc=paper?'#B84922':'#E8B878';var W=1200,px=88,py=86,mw=W-px*2,lh=62,f='36px "Kaiti SC","STKaiti","KaiTi","Microsoft YaHei",serif';var tctx=document.createElement('canvas').getContext('2d');tctx.font=f;var lines=[],line='';Array.from('「'+cur.t+'」').forEach(function(ch){if(tctx.measureText(line+ch).width>mw&&line){lines.push(line);line=ch;}else line+=ch;});if(line)lines.push(line);var H=Math.max(520,py*2+lines.length*lh+130);var c=document.createElement('canvas');c.width=W;c.height=H;var ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=ln;ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.fillStyle=acc;ctx.fillRect(px,py-18,48,4);ctx.fillStyle=fg;ctx.font=f;ctx.textBaseline='top';lines.forEach(function(s,i){ctx.fillText(s,px,py+14+i*lh);});var fy=H-py-44;ctx.strokeStyle=ln;ctx.beginPath();ctx.moveTo(px,fy-22);ctx.lineTo(W-px,fy-22);ctx.stroke();ctx.fillStyle=fg;ctx.font='600 22px "PingFang SC","Microsoft YaHei",sans-serif';ctx.fillText('《'+cur.w+'》 第 '+cur.p+' 段',px,fy);ctx.textAlign='right';ctx.font='18px monospace';ctx.fillText('知行录 · 卷一',W-px,fy+3);var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='zhixinglu-'+cur.w+'-p'+cur.p+'.png';a.click();});})();</script>
 <footer class="footer"><div class="wrap"><div class="bd">
-<p><b>知行录</b>——文献检索与阅读工具。正文与引文依据人民出版社《毛泽东选集》第一卷，电子文本核自求是网（qstheory.cn），逐字收录、未作改写；概念释义、导语、导读问题与页内说明文字为本站整理，不属原版文字。</p>
-<p>不作历史评价与政治表达。文中「段号」为本库段落编号，非纸质版页码；引文可点出处核对原文。</p>
-<p>概念释义、导读问题、金字塔答句等整理文字若与原文不合，欢迎指正：1035775998 at qq.com。</p>
+<p class="footer-colophon">第一卷全量 18 篇 · 165,793 字正文 · 约 8h 读完 · 314 条原版注释</p>
+<p><b>知行录</b> · 正文与引文依据人民出版社《毛泽东选集》第一卷（求是网电子文本），逐字收录未改；导语、释义与导读为本站整理，只作检索与阅读工具。</p>
+<p>文中段号为本库段落编号，非纸质版页码；不作历史评价与政治表达。纠错联络：1035775998 at qq.com</p>
 </div></div></footer>
 <script src="assets/app.js"></script>
 </body>

@@ -200,14 +200,38 @@ def quote_snippet(text, keyword, width=64):
         out = out.replace(esc(core), "<mark>%s</mark>" % esc(core), 1)
     return out
 
-# ---------- 页面骨架 ----------
+# ---------- 页面骨架与 Umami 统计预埋 ----------
+# 上线后填入 Umami Cloud 的 Website ID，重新运行 build.py 即可自动开启全站 PV/UV 与自定义事件统计
+UMAMI_WEBSITE_ID = ""
+
 NAV = [
     ("index.html", "首页", 0),
-    ("pyramid.html", "金字塔", 0),
-    ("works.html", "时期轴", 0),
-    ("concepts.html", "概念图谱", 0),
-    ("quotes.html", "语录", 0),
+    ("pyramid.html", "怎么读", 0),
+    ("works.html", "读原文", 0),
+    ("concepts.html", "查百科", 0),
+    ("quotes.html", "摘金句", 0),
 ]
+
+WORK_HOOKS = {
+    "v1-001": "开篇第一句就问「谁是我们的敌人，谁是我们的朋友」，按经济地位给中国社会各阶级画像。",
+    "v1-002": "深入湘潭、衡山五县走三十天，用一手见闻回答农民运动到底是「糟得很」还是「好得很」。",
+    "v1-003": "白色政权四面包围下，为什么一小块红色政权能长期存在？给出五条硬条件。",
+    "v1-004": "井冈山一年实战复盘：怎么建党、怎么练兵、怎么在封锁下管好根据地经济。",
+    "v1-005": "古田会议决议：逐条拆解红军里的八种非无产阶级思想，确立思想建党原则。",
+    "v1-006": "有人悲观问「红旗到底打得多久」，毛泽东用现象与实质的分析写下「星星之火，可以燎原」。",
+    "v1-007": "「没有调查，没有发言权」的出处，专治只看文件不看实际的本本主义。",
+    "v1-008": "根据地面对封锁与扩红任务，讲清前线打仗为什么离不开后方经济建设。",
+    "v1-009": "用最简明可操作的标准划清地主、富农、中农、贫农与工人，供查田运动直接对照。",
+    "v1-010": "说明苏区经济政策如何兼顾国营、合作社与私人经济，把市场与供给盘活。",
+    "v1-011": "先帮老乡解决缺盐、缺房、缺医的切身难题，群众才会真正聚拢过来。",
+    "v1-012": "华北事变后局势骤变，系统阐述抗日民族统一战线为什么可能、怎么团结中间力量。",
+    "v1-013": "全卷最长一篇（四万字），系统总结十年红军战争规律与弱军以弱胜强的打法。",
+    "v1-014": "西安事变和平解决之际，用一页短文把政治立场与谈判底线交代得清清楚楚。",
+    "v1-015": "全面抗战前夕，说明中日矛盾成为主要矛盾后，国内阶级矛盾为何暂时让位。",
+    "v1-016": "紧接上一篇，讲清怎样把抗日主张落到行动上，争取千百万群众进入统一战线。",
+    "v1-017": "在延安窑洞把十二年经验凝成认识论：认识从实践来，再到实践里接受检验。",
+    "v1-018": "把复杂局势拆解为主次矛盾与矛盾主要方面，学会「牵牛鼻子」而不是平均用力。",
+}
 
 def page(title, body, depth, active=""):
     p = "../" * depth
@@ -215,6 +239,10 @@ def page(title, body, depth, active=""):
     for href, label, _ in NAV:
         cls = ' class="on"' if href.startswith(active) and active else ""
         nav.append('<a href="%s%s"%s>%s</a>' % (p, href, cls, label))
+    umami = (
+        '\n<script defer src="https://cloud.umami.is/script.js" data-website-id="%s"></script>' % UMAMI_WEBSITE_ID
+        if UMAMI_WEBSITE_ID else ""
+    )
     return """<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -222,23 +250,23 @@ def page(title, body, depth, active=""):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>%s · 知行录</title>
 <meta name="description" content="%s">
-<link rel="stylesheet" href="%sassets/style.css?v=93">
+<link rel="stylesheet" href="%sassets/style.css?v=94">%s
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
 <a class="brand" href="%sindex.html">知行录<small>MAO WORKS · VOL.1</small></a>
 <nav class="nav" id="nav" aria-label="主导航">%s</nav>
-<div class="searchbox"><input id="q" type="search" placeholder="检索全文…" autocomplete="off" data-root="%s"><span style="font-size:11px;color:var(--ink-3)">↵</span></div>
+<div class="searchbox"><input id="q" type="search" placeholder="检索全文…" autocomplete="off" data-root="%s"><span style="font-size:13px;color:var(--ink-3)">↵</span></div>
 </div></header>
 %s
 <footer class="footer"><div class="wrap"><div class="bd">
-<p><b>知行录</b>——文献检索与阅读工具。正文与引文依据%s，电子文本核自求是网（qstheory.cn），逐字收录、未作改写；概念释义、导语、导读问题与页内说明文字为本站整理，不属原版文字。</p>
-<p>不作历史评价与政治表达。文中「段号」为本库段落编号，非纸质版页码；引文可点出处核对原文。</p>
-<p>概念释义、导读问题、金字塔答句等整理文字若与原文不合，欢迎指正：%s。</p>
+<p class="footer-colophon">第一卷全量 %d 篇 · %s 字正文 · 约 %s 读完 · %d 条原版注释</p>
+<p><b>知行录</b> · 正文与引文依据%s（求是网电子文本），逐字收录未改；导语、释义与导读为本站整理，只作检索与阅读工具。</p>
+<p>文中段号为本库段落编号，非纸质版页码；不作历史评价与政治表达。纠错联络：%s</p>
 </div></div></footer>
 <script src="%sassets/app.js"></script>
 </body>
-</html>""" % (title, DESC, p, p, "".join(nav), p, body, SRC, CONTACT, p)
+</html>""" % (title, DESC, p, umami, p, "".join(nav), p, body, NW, "{:,}".format(TOTAL_CHARS), "%dh" % int(math.ceil(TOTAL_MINS / 60.0)), TOTAL_NOTES, SRC, CONTACT, p)
 
 def write(path, content):
     full = os.path.join(SITE, path)
@@ -253,45 +281,41 @@ def build_index():
         cats.append("""<a class="cc" href="concepts/%s.html"><div class="cat">%s</div><div class="nm">%s</div><div class="one">%s</div></a>""" % (
             c["id"], esc(c["category"]), esc(c["name"]), esc(c["oneliner"])))
     body = """
-<div class="wrap"><section class="hero">
+<div class="hero-band"><div class="wrap"><section class="hero" id="home-hero" data-hero-style="tilted">
 <h1>把<span class="mk mk-paper">《毛选》第一卷</span><br>变成一本可检索的<br class="m-br"><span class="mk mk-teal">知识笔记</span></h1>
-<p class="sub"><b>同一段文字，可以按结构、按年代读、按概念读、按语录读、也可以只读脚注</b>。<br>释义是本站整理，出处逐条挂回原段，点开即核对。</p>
-<div class="stats">
-<div class="stat"><div class="n">%d</div><div class="l">篇目（第一卷全量）</div></div>
-<div class="stat"><div class="n">%s</div><div class="l">字正文</div></div>
-<div class="stat"><div class="n">%s</div><div class="l">读完（估）</div></div>
-<div class="stat"><div class="n">%d</div><div class="l">溯源引文</div></div>
-<div class="stat"><div class="n">%d</div><div class="l">条注释</div></div>
-</div>
-</section>
+<p class="sub"><b>同一本书，可按结构、年代、概念、语录或脚注五种方式读。</b><br>释义为本站整理，每条出处直链原段。</p>
+</section></div></div>
+<div class="wrap">
 
 <section class="section">
-<h2>从这里进</h2>
-<p class="desc">四种读法：按结构看金字塔，按年代看时期轴，按关键词看概念图谱，回原文核对看语录。</p>
+<h2>从 4 个真实问题进书</h2>
+<p class="desc">不用先背框架，对着你眼下最关心的问题直接点进去。</p>
 <div class="entries e4">
-<a class="entry" href="pyramid.html"><span class="no">01</span><span class="go" aria-hidden="true">→</span><div class="t">金字塔</div><div class="d">全卷其实只答一个问题，答案底下三根支柱。先看清骨架，再进原文，细节不会散</div></a>
-<a class="entry" href="works.html"><span class="no">02</span><span class="go" aria-hidden="true">→</span><div class="t">时期轴</div><div class="d">十八篇按写作时间排开，分两个时期，每篇标了字数和读完要多长；页末看主要矛盾在各阶段的样子</div></a>
-<a class="entry" href="concepts.html"><span class="no">03</span><span class="go" aria-hidden="true">→</span><div class="t">概念图谱</div><div class="d">实践 · 矛盾 · 调查研究 · 工农武装割据……每个关键词都有出处和演变</div></a>
-<a class="entry" href="quotes.html"><span class="no">04</span><span class="go" aria-hidden="true">→</span><div class="t">经典语录</div><div class="d">%d 句原文，一字未改；读着对不上原文，就点回去核对上下文</div></a>
+<a class="entry" href="works/v1-001.html"><span class="no">01</span><span class="go" aria-hidden="true">→</span><div class="t">人多心不齐，怎么分清谁是真朋友？</div><div class="d">读《中国社会各阶级的分析》 · 10 分钟抓清阶级分析法</div></a>
+<a class="entry" href="works/v1-006.html"><span class="no">02</span><span class="go" aria-hidden="true">→</span><div class="t">处境最弱的时候，红旗还能打多久？</div><div class="d">读《星星之火，可以燎原》 · 17 分钟看清现象与实质</div></a>
+<a class="entry" href="works/v1-017.html"><span class="no">03</span><span class="go" aria-hidden="true">→</span><div class="t">怎么把吃过的亏变成靠谱的方法？</div><div class="d">读《实践论》 · 25 分钟走通「实践—认识—再实践」回路</div></a>
+<a class="entry" href="works/v1-018.html"><span class="no">04</span><span class="go" aria-hidden="true">→</span><div class="t">事情千头万绪，先抓哪一个牛鼻子？</div><div class="d">读《矛盾论》 · 1 小时掌握主要矛盾与次要矛盾拆解</div></a>
 </div>
 </section>
 
 <section class="section">
-<h2>今日一篇</h2>
-<p class="desc">每次打开随机开一篇——像翻一本书那样翻完 %d 篇。</p>
+<div class="sec-hd-row"><div><h2>今日一篇</h2><p class="desc">每次打开随机抽一篇，附一句话入坑看点。</p></div><button type="button" class="shuffle-btn" id="today-shuffle" data-umami-event="today-shuffle">换一篇 ↻</button></div>
 <div class="today" id="today"></div>
 </section>
 
 <section class="section">
-<h2>概念精选</h2>
-<p class="desc">%d 个概念节点中的 6 个。释义为本站整理，出处逐条挂回原文段落。<a href="concepts.html" style="color:var(--teal)">看全部 →</a></p>
-<div class="concept-grid">%s</div>
+<h2>四种读法</h2>
+<p class="desc">按你的阅读任务选一个入口。</p>
+<div class="entries e4">
+<a class="entry" href="pyramid.html"><span class="no">01</span><span class="go" aria-hidden="true">→</span><div class="t">怎么读</div><div class="d">全卷骨架、四篇读通路线，以及《矛盾论》《实践论》方法论工坊。</div></a>
+<a class="entry" href="works.html"><span class="no">02</span><span class="go" aria-hidden="true">→</span><div class="t">读原文</div><div class="d">18 篇按 1925–1937 排开，段号锚点 + 314 条原版注释随点随查。</div></a>
+<a class="entry" href="concepts.html"><span class="no">03</span><span class="go" aria-hidden="true">→</span><div class="t">查百科</div><div class="d">20 个核心概念与「注释里的另一本书」（人物小传、词条与年表）。</div></a>
+<a class="entry" href="quotes.html"><span class="no">04</span><span class="go" aria-hidden="true">→</span><div class="t">摘金句</div><div class="d">%d 句逐字原文，支持收藏、复制与一键导出高清分享卡片。</div></a>
+</div>
 </section>
-</div>""" % (NW, "{:,}".format(TOTAL_CHARS), "%dh" % int(math.ceil(TOTAL_MINS / 60.0)),
-               TOTAL_QUOTES, TOTAL_NOTES, len(QUOTES["items"]), NW, len(CONCEPTS),
-               "".join(cats))
-    # 今日一篇数据内联
-    brief = [{"t": w["title"], "d": date_disp(w), "c": w["charCount"], "r": read_time(w["charCount"]), "u": "works/%s.html" % w["id"]} for w in WORKS]
+</div>""" % (len(QUOTES["items"]),)
+    # 今日一篇数据内联（附一句话入坑看点）
+    brief = [{"t": w["title"], "d": date_disp(w), "c": w["charCount"], "r": read_time(w["charCount"]), "u": "works/%s.html" % w["id"], "h": WORK_HOOKS.get(w["id"], "")} for w in WORKS]
     body += '<script>window.__TODAY__=%s;</script>' % json.dumps(brief, ensure_ascii=False)
     write("index.html", page("首页", body, 0, "index"))
 
@@ -316,11 +340,11 @@ def build_works():
         groups.append("""<div class="period-group"><div class="period-head"><span class="pn">%s</span></div>%s</div>""" % (
             esc(period), "".join(rows)))
     body = """<div class="wrap" style="padding-top:40px">
-<h1 style="font-family:var(--display);font-size:30px;font-weight:700">时期轴</h1>
-<p style="font-size:13.5px;color:var(--ink-3);margin:10px 0 28px;line-height:1.9">%d 篇按写作时间排，分两个时期——从 1925 年《中国社会各阶级的分析》到 1937 年《矛盾论》。点篇名进阅读页：正文段落全部编号，段号即锚点。</p>
+<h1 style="font-family:var(--display);font-size:30px;font-weight:700">读原文</h1>
+<p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 28px;line-height:1.9">%d 篇按 1925–1937 写作时间排开，点篇名进阅读页，段号即锚点。</p>
 %s
-%s</div>""" % (NW, "".join(groups), tool_section())
-    write("works.html", page("时期轴", body, 0, "works"))
+</div>""" % (NW, "".join(groups))
+    write("works.html", page("读原文", body, 0, "works"))
 
 # ---------- 3. 阅读页 ----------
 def build_work(w):
@@ -340,7 +364,7 @@ def build_work(w):
     paras = []
     import re as _re
     for i, p in enumerate(w["paragraphs"], 1):
-        is_sec = bool(_re.match(r"^[一二三四五六七八九十]+　|^第[一二三四五六七八九十]+章", p)) or (len(p) < 20 and p.endswith(("的问题", "失败", "策略")))
+        is_sec = bool(_re.match(r"^[一二三四五六七八九十]+　|^第[一二三四五六七八九十]+章", p)) or (len(p) < 20 and p.endswith(("的问题", "失败", "策略", "时期")))
         cls = "para sec" if is_sec else "para"
         paras.append('<div class="%s" id="p%d">%s<a class="pno" href="#p%d">%d</a></div>' % (
             cls, i, add_note_refs(link_terms(p, 1), notemap), i, i))
@@ -629,14 +653,22 @@ def build_concepts_index():
         items = "".join("""<a class="cc" href="concepts/%s.html"><div class="nm">%s</div><div class="one">%s</div></a>""" % (c["id"], esc(c["name"]), esc(c["oneliner"])) for c in cs)
         blocks.append("""<div style="margin-bottom:34px"><div class="cat-head"><span class="pn">%s</span><span class="pr">%d 个节点</span></div><div class="concept-grid">%s</div></div>""" % (esc(cat), len(cs), items))
     body = """<div class="wrap" style="padding-top:40px">
-<h1 style="font-family:var(--display);font-size:30px;font-weight:700">概念图谱</h1>
-<p style="font-size:13.5px;color:var(--ink-3);margin:10px 0 28px">%d 个概念节点，按 %d 个领域归类。点进去是一个概念的单独一页：一句话定义，几条核心要义，逐字原话（精确到段，可点回原文核对），演变时间线，最后是几个常见疑问的解答。<a href="#notes" style="color:var(--teal);text-decoration:none;margin-left:6px">↓ 页末另有「注释里的另一本书」</a></p>
+<h1 style="font-family:var(--display);font-size:30px;font-weight:700">查百科</h1>
+<p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 18px">%d 个核心概念与 314 条原版注释提炼的人物、词条与年表，每条均挂回原文段落。</p>
+<div class="enc-tabs" role="tablist" aria-label="切换百科视角">
+<button type="button" class="enc-tab on" data-enc="concepts">核心概念（%d）</button>
+<button type="button" class="enc-tab" data-enc="notes">注释百科（人物 · 词条 · 年表）</button>
+</div>
+<div class="enc-pane on" id="enc-concepts">
 %s<div class="section sec-end" style="border-top:1px solid var(--line);margin-top:10px">
 <h2>概念演变链</h2>
 <p class="desc">同一个概念在不同篇里的提法变化，按写作时间串成一条线。点概念名进那一页看逐条说明。</p>
 <div class="evo">%s</div>
-</div>%s</div>""" % (len(CONCEPTS), len(cats), "".join(blocks), evolution_rows(), note_book())
-    write("concepts.html", page("概念图谱", body, 0, "concepts"))
+</div></div>
+<div class="enc-pane" id="enc-notes">%s</div>
+<script>(function(){var tabs=document.querySelectorAll('.enc-tab');function sw(k){tabs.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-enc')===k);});document.getElementById('enc-concepts').classList.toggle('on',k==='concepts');document.getElementById('enc-notes').classList.toggle('on',k==='notes');}tabs.forEach(function(b){b.addEventListener('click',function(){sw(b.getAttribute('data-enc'));});});if(location.hash==='#notes')sw('notes');})();</script>
+</div>""" % (len(CONCEPTS), len(CONCEPTS), "".join(blocks), evolution_rows(), note_book())
+    write("concepts.html", page("查百科", body, 0, "concepts"))
 
 # ---------- 5. 概念页 ----------
 def build_concept(c):
@@ -677,7 +709,7 @@ def build_redirects():
     现在内容合进 works.html，这两个地址只留跳转，别让老链接 404。"""
     pages = [
         ("timeline.html", "时期轴", "旧地址：时期轴已移到", "时期轴", "works.html", ""),
-        ("tool-maodun.html", "各阶段的主要矛盾", "这一节已并入", "时期轴", "works.html", "#maodun"),
+        ("tool-maodun.html", "各阶段的主要矛盾", "这一节已并入", "怎么读", "pyramid.html", "#maodun"),
     ]
     for fn, title, label, dest, url, anchor in pages:
         write(fn, """<!DOCTYPE html>
@@ -717,26 +749,24 @@ def tool_section():
             esc(title), q["para"], esc(q["note"])))
     html = """<div class="section" id="maodun" style="border-top:1px solid var(--line);margin-top:44px;padding-top:30px">
 <h2>各阶段的主要矛盾</h2>
-<p class="desc">上面按年份排，这里按原文排：每个阶段里互相拉扯的两方不一样，主要的那一对也会变。</p>
-<p style="font-size:13.5px;color:var(--ink-2);margin:12px 0 4px;line-height:1.9">「矛盾」在这里的意思是：一个事物内部互相拉扯、又互相依赖的两方——它们你进我退，推动整个事物变化。一个社会里同时存在好几对这样的矛盾，<b>其中必有一种是主要的</b>：捉住了它，其余问题就有了头绪（《矛盾论》第 58、65 段）。</p>
-<p style="font-size:13.5px;color:var(--ink-2);margin:8px 0 4px;line-height:1.9">下面五格全部按《矛盾论》第四节的原话组织：一格是贯穿全程的<b>根本矛盾</b>（第 45 段），三格是原文给半殖民地中国列出的三种情形（第 61—63 段），最后一格是原文拿来做对照的资本主义社会（第 59 段）。<b>原文没写的年份和事变，本站一律不补</b>——那些放在块末的注里，注里写明通行说法与出处。</p>
+<p class="desc">按《矛盾论》第四节原话拆为五格：1 格贯穿全程的根本矛盾、3 格中国不同情形、1 格资本主义对照。切换标签，下方原文依据同步点亮。</p>
 <div class="tool-legend">
-<span class="k"><span class="sw" style="background:#0F766E"></span><b>主要矛盾</b>　它规定这一阶段整个过程的性质，谁说话算数看它</span>
-<span class="k"><span class="sw" style="background:#C8C5BB"></span><b>次要矛盾</b>　被主要矛盾规定，暂时让位（让位不等于消失）</span>
-<span class="k"><span class="sw" style="background:#fff;border:1px solid #0F766E"></span><b>矛盾主要方面</b>　一对矛盾内部占上风的那一方</span>
+<span class="k"><span class="sw" style="background:var(--cloth)"></span><b>主要矛盾</b> 决定本阶段性质</span>
+<span class="k"><span class="sw" style="background:#C8C5BB"></span><b>次要矛盾</b> 暂时让位、并未消失</span>
+<span class="k"><span class="sw" style="background:#fff;border:1px solid var(--cloth)"></span><b>主要方面</b> 矛盾内部占上风的一方</span>
 </div>
-<p class="tool-hint">卡片名用的是原文的说法，不是党史分期。切换看每一格：原文点了哪些例子，哪些矛盾被让到次要。</p>
 <div class="tool-stage">
 <div class="tool-tabs" id="tabs"></div>
 <div id="scene"></div>
 </div>
 <div class="tool-explain" id="explain"></div>
-<div class="tool-quote">《矛盾论》第四节：「任何过程如果有多数矛盾存在的话，其中必定有一种是主要的，起着领导的、决定的作用，其他则处于次要和服从的地位。」<a href="works/@MD@.html#p65" style="color:var(--teal);text-decoration:none">第 65 段 ↗</a>　五格都有原文，段号可点。</div>
-<div class="tool-fn">
-<p id="fn1"><b>注 1　这一块为什么不按「大革命 / 土地革命 / 抗战」分期。</b>因为那是党史著作的分期，不是《矛盾论》原文的分法。本卷原文自己列过这二十多年的大事变——「辛亥革命失败和北洋军阀统治，第一次民族统一战线的建立和一九二四年至一九二七年的革命，统一战线破裂和资产阶级转入反革命，新的军阀战争，土地革命战争，第二次民族统一战线建立和抗日战争等等大事变」（第 45 段）；《毛泽东选集》第一卷也据此把篇目分成「第一次国内革命战争时期」「第二次国内革命战争时期」（见「时期轴」）。通行党史著作分得更细：大革命（国民革命）1924—1927、土地革命战争 1927—1937、全民族抗日战争 1937—1945，见中共中央党史研究室《中国共产党历史》第一卷（中共党史出版社，2011）、《中国共产党简史》（人民出版社，2021）。本站不把两套分期混用：卡片照原文，年份差异只在这里交代。</p>
-<p id="fn2"><b>注 2　1931、1935、1937 是三个不同的年份，原文只说了其中一个。</b>第 61 段把「目前的中日战争」（1937 年全面抗战）当作民族战争成主要矛盾的例子，全段没有提 1931 年九一八，也没有提 1935 年。通行党史的表述是：九一八事变（1931）后中日民族矛盾急剧上升，1935 年华北事变后中日民族矛盾成为主要矛盾（见《中国共产党历史》第一卷、《中国共产党简史》）。<b>后一句在本卷原文里没有直接对应</b>；本卷能引的只有两处较近的话——1935 年 12 月《论反对日本帝国主义的策略》「在日本帝国主义打进中国本部来了这一个基本的变化上面，变化了中国各阶级之间的相互关系」；1937 年 5 月《中国共产党在抗日时期的任务》第 2 段「由于中日矛盾成为主要的矛盾、国内矛盾降到次要和服从的地位」。所以本站既不写「1931 年民族矛盾成为主要矛盾」，也不把 1935 年当成原文的判断。</p>
-<p id="fn3"><b>注 3　「帝国主义和封建阶级的同盟」是原文，教科书写作「北洋军阀」。</b>第 62 段的原话是「去反对帝国主义和封建阶级的同盟」；通行教科书讲大革命时期，写作「中国人民同帝国主义支持的北洋军阀的矛盾」。差别只在称呼——北洋军阀是封建阶级当时的具体代表。本站从原文，因为原文正是用「同盟」把「一九二四年至一九二七年的革命战争」和「一九二七年以后的十年土地革命战争」放进同一格：变的只是代表，同盟没变。</p>
-</div>
+<div class="tool-quote">《矛盾论》第四节：「任何过程如果有多数矛盾存在的话，其中必定有一种是主要的，起着领导的、决定的作用，其他则处于次要和服从的地位。」<a href="works/@MD@.html#p65" style="color:var(--teal);text-decoration:none">第 65 段 ↗</a></div>
+<details class="notes-toggle" style="margin:14px 0 24px"><summary>文献校注 3 条（分期口径与年份说明）</summary>
+<div class="tool-fn" style="margin-top:12px">
+<p id="fn1"><b>注 1　为何不按「大革命 / 土地革命 / 抗战」分期。</b>那是通行党史分期，非《矛盾论》原文分法。本卷卡片严格照原文，党史分期口径见《中国共产党历史》第一卷与《中国共产党简史》。</p>
+<p id="fn2"><b>注 2　1931、1935、1937 年份口径差异。</b>第 61 段以「目前的中日战争」（1937）为例，未提 1931 与 1935；通行党史写九一八（1931）后民族矛盾上升、华北事变（1935）后成主要矛盾，本库不将通行表述混作原文判断。</p>
+<p id="fn3"><b>注 3　「帝国主义和封建阶级的同盟」与「北洋军阀」。</b>第 62 段原文用「同盟」涵盖大革命与十年土地革命战争两段，教科书所称北洋军阀是封建阶级当时的具体代表，本站从原文。</p>
+</div></details>
 <div class="yj" id="yuju-wrap">
 <h2>原文依据</h2>
 <p class="desc" id="yuju-cap">切换上面的格子，下面标亮的几段就是那一格的原文；点段号回原文核对。</p>
@@ -917,6 +947,29 @@ def route_section():
                  max(1, round(mins / 60)), "".join(out))
 
 
+def shijian_section():
+    """《实践论》四阶段认识回路互动工坊。"""
+    stages = [
+        ("01", "感性印象", "刚接触新事物时，只能看到表面现象、片面与外部联系（如初到延安考察头两天、工人早期砸机器）。", [("实践论", 6), ("实践论", 10), ("实践论", 11), ("实践论", 14)]),
+        ("02", "理性飞跃", "同类感觉在实践里反复多次后，经过去粗取精整理，头脑发生突变，生出概念、判断与推理。", [("实践论", 7), ("实践论", 14), ("实践论", 16)]),
+        ("03", "实践检验", "懂得规律只走完一半路；必须带着计划方案回到实践里改造世界，达到预想结果才算证实。", [("实践论", 4), ("实践论", 18), ("实践论", 19)]),
+        ("04", "循环往复", "客观过程向前推移，思想落后变右倾、超前变左倾空谈；实践、认识、再实践、再认识循环上升。", [("实践论", 20), ("实践论", 21), ("实践论", 22), ("实践论", 25)]),
+    ]
+    data = []
+    btns = []
+    for idx, (num, short, desc, refs) in enumerate(stages):
+        links = "".join('<a href="works/v1-017.html#p%d">《%s》第 %d 段 ↗</a>' % (pno, esc(t), pno) for t, pno in refs)
+        data.append({"desc": desc, "links": links})
+        btns.append('<button type="button" class="sj-step%s" data-sj="%d" data-umami-event="shijian-stage"><small>阶段 %s</small><strong>%s</strong></button>' % (" on" if idx == 0 else "", idx, num, short))
+    return """<section class="section" id="shijian" style="border-top:1px solid var(--line);margin-top:44px;padding-top:30px">
+<h2>《实践论》四阶段认识回路</h2>
+<p class="desc">认识怎么从零散经验变成靠谱方法？点选四个阶段，直达《实践论》原段核对。</p>
+<div class="sj-row" id="sj-row">%s</div>
+<div class="sj-panel" id="sj-panel"><p>%s</p><div class="sj-links">%s</div></div>
+<script>(function(){var D=%s;var row=document.getElementById('sj-row'),p=document.getElementById('sj-panel');if(!row||!p)return;row.addEventListener('click',function(e){var b=e.target.closest('.sj-step');if(!b)return;var i=+b.getAttribute('data-sj');row.querySelectorAll('.sj-step').forEach(function(x){x.classList.toggle('on',x===b);});p.innerHTML='<p>'+D[i].desc+'</p><div class="sj-links">'+D[i].links+'</div>';});})();</script>
+</section>""" % ("".join(btns), esc(data[0]["desc"]), data[0]["links"], json.dumps(data, ensure_ascii=False))
+
+
 def build_pyramid():
     td = PYRAMID["topdown"]
     blocks = []
@@ -929,13 +982,10 @@ def build_pyramid():
 </div>""" % (esc(L["level"]), esc(PYRAMID["apex"]["question"]), esc(L["note"])))
         elif L["a"] == "answer":
             inner = """<div class="pyr-apex"><div class="pyr-apex-t">%s</div></div>""" % esc(PYRAMID["apex"]["answer"])
-            # 这句是本库自己概括的，不是原文；页面必须把"可被指正"的口子开着，
-            # 读者拿原文一对就能发现偏差，所以要留一个直接可点的信箱
             apex_note = esc(PYRAMID["apex"]["note"]) + \
                 '概括如有不对，欢迎指正：%s。' % CONTACT
             blocks.append(layer_block(L["level"], "", inner, apex_note, raw_note=True))
-        else:  # branches——不用大白卡罩住三张卡：层题与注释放页面上，三张卡独立并排
-            # 不设层标题问句：三张卡各自的问句已经在回答上一层的「凭什么成立」，再来一行总问句是重复
+        else:
             blocks.append("""<div class="td-layer-open">
 <div class="td-lv">%s</div>
 <div class="pyr-branches">%s</div>
@@ -944,13 +994,15 @@ def build_pyramid():
         if i < len(td["layers"]) - 1:
             blocks.append('<div class="td-conn"><span>%s</span></div>' % esc(L.get("conn", "拆开下一层")))
     body = """<div class="wrap" style="padding-top:40px">
-<div class="crumb" style="font-size:12px;color:var(--ink-3)"><a href="index.html" style="color:var(--ink-3);text-decoration:none">首页</a> / 金字塔</div>
-<h1 style="font-family:var(--display);font-size:30px;font-weight:700">金字塔 · %s篇，一个答案</h1>
-<p style="font-size:13.5px;color:var(--ink-3);margin:10px 0 20px">从 1925 年《中国社会各阶级的分析》到 1937 年《矛盾论》，题目各异，问的是同一件事：<b>中国的路在哪</b>。%s</p>
+<div class="crumb" style="font-size:14px;color:var(--ink-3)"><a href="index.html" style="color:var(--ink-3);text-decoration:none">首页</a> / 怎么读</div>
+<h1 style="font-family:var(--display);font-size:30px;font-weight:700">怎么读 · %s篇，一个答案</h1>
+<p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 20px">先用金字塔看清全卷骨架与四篇入门路线，再往下用《矛盾论》与《实践论》双方法论工坊练手。</p>
 <div id="top-down">%s</div>
 %s
-</div>""" % (cn_num(NW), esc(td["intro"]), "".join(blocks), route_section())
-    write("pyramid.html", page("金字塔", body, 0, "pyramid"))
+%s
+%s
+</div>""" % (cn_num(NW), "".join(blocks), route_section(), tool_section(), shijian_section())
+    write("pyramid.html", page("怎么读", body, 0, "pyramid"))
 
 # ---------- 8. 经典语录 ----------
 def build_quotes():
@@ -972,21 +1024,28 @@ def build_quotes():
 <blockquote class="qt-t">%s</blockquote>
 <figcaption class="qt-src">《%s》 · <a href="works/%s.html#p%d">第 %d 段 ↗</a></figcaption>
 </figure>""" % (q["id"], q["id"], esc(q["tag"]), esc(q["text"]), esc(q["work"]), q["wid"], n, n))
+    q0 = QUOTES["items"][0]
     body = """<div class="narrow" style="padding-top:40px">
-<div class="crumb" style="font-size:12px;color:var(--ink-3)"><a href="index.html" style="color:var(--ink-3);text-decoration:none">首页</a> / 语录</div>
-<h1 style="font-family:var(--display);font-size:30px;font-weight:700">经典语录</h1>
-<p style="font-size:13.5px;color:var(--ink-2);margin:12px 0 6px;line-height:1.9">以下 %d 句，全部从《毛泽东选集》第一卷原文中<b>按句截取</b>，一字未改，也没有拼接不同段落。每条后面的「第 N 段」可以点回原文，看它前后在说什么——孤立的一句和放回上下文的同一句，常常不是一回事。</p>
-<p style="font-size:12.5px;color:var(--ink-3);margin:0 0 22px;line-height:1.9">按卷内篇目顺序排列，不作高下之分。点右上角书签可留下你常想起的那几句。</p>
+<div class="crumb" style="font-size:14px;color:var(--ink-3)"><a href="index.html" style="color:var(--ink-3);text-decoration:none">首页</a> / 摘金句</div>
+<h1 style="font-family:var(--display);font-size:30px;font-weight:700">摘金句</h1>
+<p style="font-size:15.5px;color:var(--ink-2);margin:12px 0 18px;line-height:1.9">全卷 %d 句逐字原文，一字未改。点任意一句可生成分享卡片并导出高清 PNG，点段号回原文核对上下文。</p>
+<div class="qstudio" id="qstudio">
+<figure class="qcard-prev" id="qcard-prev"><blockquote id="qcard-tx">「%s」</blockquote><footer><span id="qcard-src">《%s》 第 %d 段</span><span>知行录 · 卷一</span></footer></figure>
+<div class="qcard-acts">
+<button type="button" class="qcopy" id="qcard-theme">切换深松绿 / 纸白</button>
+<button type="button" class="qcopy qcopy-pri" id="qcard-png" data-umami-event="quote-export-png">导出高清 PNG 卡片</button>
+</div></div>
 <div class="qt-bar">
 <button class="qv on" type="button" data-v="all">全部 <span>%d</span></button>
 <button class="qv" type="button" data-v="fav">收藏 <span id="favn">0</span></button>
-<button class="qcopy" type="button" id="qcopy">复制收藏</button>
+<button class="qcopy" type="button" id="qcopy" data-umami-event="quote-copy">复制收藏</button>
 </div>
 <div class="qt-list" id="qtlist">%s</div>
 <div class="qt-empty" id="qtempty" hidden>还没有收藏。点每句话右上角的书签，这里就会留下它。</div>
-<p class="qt-note">收藏只存在这台设备的浏览器里，不上传、不统计，换台设备就没了；要带走就点「复制收藏」。</p>
-</div>""" % (len(QUOTES["items"]), len(QUOTES["items"]), "".join(cards))
-    write("quotes.html", page("经典语录", body, 0, "quotes"))
+<p class="qt-note">收藏只存在这台设备的浏览器里，不上传；要带走可点「复制收藏」或「导出高清 PNG 卡片」。</p>
+</div>
+<script>(function(){var cur={t:%s,w:%s,p:%d};var box=document.getElementById('qcard-prev'),tx=document.getElementById('qcard-tx'),src=document.getElementById('qcard-src');function paint(){tx.textContent='「'+cur.t+'」';src.textContent='《'+cur.w+'》 第 '+cur.p+' 段';}document.getElementById('qtlist').addEventListener('click',function(e){if(e.target.closest('a,button'))return;var fig=e.target.closest('.qt');if(!fig)return;var qt=fig.querySelector('.qt-t'),a=fig.querySelector('.qt-src a');if(!qt)return;cur.t=qt.textContent.trim();cur.w=fig.querySelector('.qt-src').textContent.split('·')[0].trim();var m=a&&a.textContent.match(/\\d+/);cur.p=m?+m[0]:1;paint();box.scrollIntoView({behavior:'smooth',block:'nearest'});});document.getElementById('qcard-theme').addEventListener('click',function(){box.classList.toggle('is-paper');});document.getElementById('qcard-png').addEventListener('click',function(){var paper=box.classList.contains('is-paper');var bg=paper?'#FAF8F3':'#193832',fg=paper?'#1C1B19':'#F2EFE8',ln=paper?'#C5BFB1':'rgba(242,239,232,0.28)',acc=paper?'#B84922':'#E8B878';var W=1200,px=88,py=86,mw=W-px*2,lh=62,f='36px \"Kaiti SC\",\"STKaiti\",\"KaiTi\",\"Microsoft YaHei\",serif';var tctx=document.createElement('canvas').getContext('2d');tctx.font=f;var lines=[],line='';Array.from('「'+cur.t+'」').forEach(function(ch){if(tctx.measureText(line+ch).width>mw&&line){lines.push(line);line=ch;}else line+=ch;});if(line)lines.push(line);var H=Math.max(520,py*2+lines.length*lh+130);var c=document.createElement('canvas');c.width=W;c.height=H;var ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=ln;ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.fillStyle=acc;ctx.fillRect(px,py-18,48,4);ctx.fillStyle=fg;ctx.font=f;ctx.textBaseline='top';lines.forEach(function(s,i){ctx.fillText(s,px,py+14+i*lh);});var fy=H-py-44;ctx.strokeStyle=ln;ctx.beginPath();ctx.moveTo(px,fy-22);ctx.lineTo(W-px,fy-22);ctx.stroke();ctx.fillStyle=fg;ctx.font='600 22px \"PingFang SC\",\"Microsoft YaHei\",sans-serif';ctx.fillText('《'+cur.w+'》 第 '+cur.p+' 段',px,fy);ctx.textAlign='right';ctx.font='18px monospace';ctx.fillText('知行录 · 卷一',W-px,fy+3);var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='zhixinglu-'+cur.w+'-p'+cur.p+'.png';a.click();});})();</script>""" % (len(QUOTES["items"]), esc(q0["text"]), esc(q0["work"]), q0["para"], len(QUOTES["items"]), "".join(cards), json.dumps(q0["text"], ensure_ascii=False), json.dumps(q0["work"], ensure_ascii=False), q0["para"])
+    write("quotes.html", page("摘金句", body, 0, "quotes"))
 
 # ---------- 9. 检索页 ----------
 def build_search():
@@ -996,7 +1055,7 @@ def build_search():
             index.append({"w": w["title"], "p": i, "u": "works/%s.html#p%d" % (w["id"], i), "t": p})
     body = """<div class="narrow" style="padding-top:40px">
 <h1 style="font-family:var(--display);font-size:30px;font-weight:700">全文检索</h1>
-<p style="font-size:13.5px;color:var(--ink-3);margin:10px 0 4px">段落级检索——命中直接跳到段。全部 %s 个段落、%s 字。</p>
+<p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 4px">段落级检索——命中直接跳到段。全部 %s 个段落、%s 字。</p>
 <input class="search-input" id="sq" type="search" placeholder="输入关键词，如：实践、矛盾、调查、集中兵力……" autofocus>
 <div class="search-hint" id="hint">支持词片段匹配；点击结果跳转到阅读页对应段落。</div>
 <div id="results"></div>
@@ -1019,13 +1078,23 @@ APP_JS = r"""
       }
     });
   }
-  // 今日一篇
+  // 今日一篇（带一句话入坑看点 + 换一篇）
   var today = document.getElementById('today');
   if (today && window.__TODAY__) {
     var ws = window.__TODAY__;
-    var w = ws[Math.floor(Math.random() * ws.length)];
-    today.innerHTML = '<div class="k">今日一篇</div><div><a class="t" href="' + w.u + '">' + w.t + '</a>' +
-      '<div class="m">' + w.d + ' · ' + w.c + ' 字 · 约 ' + w.r + '</div></div>';
+    var curIdx = Math.floor(Math.random() * ws.length);
+    function paintToday(i){
+      var w = ws[i];
+      today.innerHTML = '<div class="k">今日一篇</div><div><a class="t" href="' + w.u + '">' + w.t + '</a>' +
+        (w.h ? '<div class="today-hook">' + w.h + '</div>' : '') +
+        '<div class="m">' + w.d + ' · ' + w.c.toLocaleString() + ' 字 · 约 ' + w.r + '</div></div>';
+    }
+    paintToday(curIdx);
+    var shuf = document.getElementById('today-shuffle');
+    if (shuf) shuf.addEventListener('click', function(){
+      curIdx = (curIdx + 1 + Math.floor(Math.random() * (ws.length - 1))) % ws.length;
+      paintToday(curIdx);
+    });
   }
   // 检索
   var sq = document.getElementById('sq');

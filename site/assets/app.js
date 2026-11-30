@@ -12,13 +12,23 @@
       }
     });
   }
-  // 今日一篇
+  // 今日一篇（带一句话入坑看点 + 换一篇）
   var today = document.getElementById('today');
   if (today && window.__TODAY__) {
     var ws = window.__TODAY__;
-    var w = ws[Math.floor(Math.random() * ws.length)];
-    today.innerHTML = '<div class="k">今日一篇</div><div><a class="t" href="' + w.u + '">' + w.t + '</a>' +
-      '<div class="m">' + w.d + ' · ' + w.c + ' 字 · 约 ' + w.r + '</div></div>';
+    var curIdx = Math.floor(Math.random() * ws.length);
+    function paintToday(i){
+      var w = ws[i];
+      today.innerHTML = '<div class="k">今日一篇</div><div><a class="t" href="' + w.u + '">' + w.t + '</a>' +
+        (w.h ? '<div class="today-hook">' + w.h + '</div>' : '') +
+        '<div class="m">' + w.d + ' · ' + w.c.toLocaleString() + ' 字 · 约 ' + w.r + '</div></div>';
+    }
+    paintToday(curIdx);
+    var shuf = document.getElementById('today-shuffle');
+    if (shuf) shuf.addEventListener('click', function(){
+      curIdx = (curIdx + 1 + Math.floor(Math.random() * (ws.length - 1))) % ws.length;
+      paintToday(curIdx);
+    });
   }
   // 检索
   var sq = document.getElementById('sq');

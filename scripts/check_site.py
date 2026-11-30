@@ -313,7 +313,7 @@ else:
         if re.search(r"(?<!\d)(1[89]\d\d|20\d\d)(?!\d)", x.get("name", "")):
             errors.append("主要矛盾块：卡片名「%s」出现四位年份，按规矩卡片只照原文情形起名" % x["name"])
         if x.get("fn") and ('id="fn%s"' % x["fn"]) not in open(
-                os.path.join(SITE, "works.html"), encoding="utf-8").read():
+                os.path.join(SITE, "pyramid.html"), encoding="utf-8").read():
             errors.append("主要矛盾块：卡片 %s 的脚注 %s 在页面上不存在" % (x["key"], x["fn"]))
     print("主要矛盾：%d 格、%d 条原文依据（锚词与段号已逐条核对）" % (len(_scenes), len(_tq)))
 
