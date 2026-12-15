@@ -5,6 +5,7 @@ __pycache__/
 
 # 本地临时验证产物
 .shots/
+.qa/
 _verify/
 _shot.py
 _measure.js

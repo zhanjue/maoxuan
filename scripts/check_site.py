@@ -2,6 +2,7 @@
 """毛选站交付前自检：死链 / CSS 版本 / 注释锚点配对 / 导读写全没有 / 段号有效。"""
 import json, os, re, sys
 from html.parser import HTMLParser
+from html import unescape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
@@ -27,6 +28,9 @@ href_re = re.compile(r'(?:href|src)="([^"]+)"')
 checked = 0
 for p in pages:
     html = open(p, encoding="utf-8").read()
+    for anchor in re.findall(r'<a [^>]*href="#([^"]+)"', html):
+        if 'id="%s"' % anchor not in html:
+            errors.append("页内锚点缺失 %s -> #%s" % (os.path.relpath(p, SITE), anchor))
     for link in href_re.findall(html):
         if link.startswith(("http://", "https://", "mailto:", "data:", "#", "javascript:")):
             continue
@@ -60,6 +64,13 @@ for w in works:
         errors.append("缺篇目页 %s" % w["id"])
         continue
     html = open(p, encoding="utf-8").read()
+    # 去掉段号链接和内联标签，保留注释括号、标点、空格与原有顺序。
+    rendered = re.findall(r'<div class="para(?: sec)?" id="p(\d+)">(.*?)<a class="pno"', html, re.S)
+    if len(rendered) != len(w["paragraphs"]):
+        errors.append("%s：正文段数不符" % w["id"])
+    for i, ((num, markup), source) in enumerate(zip(rendered, w["paragraphs"]), 1):
+        if int(num) != i or unescape(re.sub(r"<[^>]+>", "", markup)) != source:
+            errors.append("%s：第 %d 段与原始数据不符" % (w["id"], i))
     refs = set(re.findall(r'class="nref" id="r(\d+)"', html))
     items = set(re.findall(r'class="note-item" id="n(\d+)"', html))
     backs = set(re.findall(r'class="note-back" href="#r(\d+)"', html))

@@ -173,7 +173,7 @@ def add_note_refs(html, notemap):
         if n not in notemap:
             return m.group(0)
         return ('<sup class="nref" id="r%d"><a href="#n%d" data-note="n%d"'
-                ' title="注释 %d">%d</a></sup>') % (n, n, n, n, n)
+                ' title="注释 %d">〔%d〕</a></sup>') % (n, n, n, n, n)
 
     return NOTE_PAT.sub(rep, html)
 
@@ -237,7 +237,7 @@ def page(title, body, depth, active=""):
     p = "../" * depth
     nav = []
     for href, label, _ in NAV:
-        cls = ' class="on"' if href.startswith(active) and active else ""
+        cls = ' class="on" aria-current="page"' if href.startswith(active) and active else ""
         nav.append('<a href="%s%s"%s>%s</a>' % (p, href, cls, label))
     umami = (
         '\n<script defer src="https://cloud.umami.is/script.js" data-website-id="%s"></script>' % UMAMI_WEBSITE_ID
@@ -250,13 +250,14 @@ def page(title, body, depth, active=""):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>%s · 知行录</title>
 <meta name="description" content="%s">
-<link rel="stylesheet" href="%sassets/style.css?v=94">%s
+<link rel="preload" href="%sassets/heading.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="%sassets/style.css?v=101">%s
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
-<a class="brand" href="%sindex.html">知行录<small>MAO WORKS · VOL.1</small></a>
+<a class="brand" href="%sindex.html"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="5" fill="#b13222"/><path d="M6 10q6-1 12 3q6-4 12-3v16q-6-1-12 3q-6-4-12-3ZM18 13v16M9 15l6 2m-6 2 6 2m6-4 6-2m-6 6 6-2" stroke="#fff9e9" stroke-width="1.7" fill="none"/></svg>知行录</a>
 <nav class="nav" id="nav" aria-label="主导航">%s</nav>
-<div class="searchbox"><input id="q" type="search" placeholder="检索全文…" autocomplete="off" data-root="%s"><span style="font-size:13px;color:var(--ink-3)">↵</span></div>
+<div class="searchbox"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="检索全文" placeholder="检索全文" enterkeyhint="search" autocomplete="off" data-root="%s"><kbd>/</kbd></div>
 </div></header>
 %s
 <footer class="footer"><div class="wrap"><div class="bd">
@@ -266,7 +267,7 @@ def page(title, body, depth, active=""):
 </div></div></footer>
 <script src="%sassets/app.js"></script>
 </body>
-</html>""" % (title, DESC, p, umami, p, "".join(nav), p, body, NW, "{:,}".format(TOTAL_CHARS), "%dh" % int(math.ceil(TOTAL_MINS / 60.0)), TOTAL_NOTES, SRC, CONTACT, p)
+</html>""" % (title, DESC, p, p, umami, p, "".join(nav), p, body, NW, "{:,}".format(TOTAL_CHARS), "%dh" % int(math.ceil(TOTAL_MINS / 60.0)), TOTAL_NOTES, SRC, CONTACT, p)
 
 def write(path, content):
     full = os.path.join(SITE, path)
@@ -276,31 +277,36 @@ def write(path, content):
 
 # ---------- 1. 首页 ----------
 def build_index():
-    cats = []
-    for c in CONCEPTS[:6]:
-        cats.append("""<a class="cc" href="concepts/%s.html"><div class="cat">%s</div><div class="nm">%s</div><div class="one">%s</div></a>""" % (
-            c["id"], esc(c["category"]), esc(c["name"]), esc(c["oneliner"])))
+    picks = []
+    for n, (idx, question) in enumerate([
+        (1, "人多心不齐，怎么分清谁是真朋友？"),
+        (6, "处境最弱的时候，红旗还能打多久？"),
+        (17, "怎么把吃过的亏变成靠谱的方法？"),
+        (18, "事情千头万绪，先抓哪一个牛鼻子？")
+    ]):
+        w = WORKS[idx-1]
+        title = esc(w["title"])
+        if idx == 1:
+            title = title.replace("各阶级", "<span>各阶级</span>")
+        picks.append(f"""<a class="pick" href="works/{w['id']}.html">
+<div class="plate"><img alt="" src="assets/leaf{n}.webp" width="800" height="380"><span>0{n+1}</span></div>
+<h3>{title}</h3><p>{question}</p>
+<small>{w['dateKey'][:4]} 年　·　{read_time(w['charCount'])}<b aria-hidden="true">↗</b></small></a>""")
     body = """
-<div class="hero-band"><div class="wrap"><section class="hero" id="home-hero" data-hero-style="tilted">
-<h1>把<span class="mk mk-paper">《毛选》第一卷</span><br>变成一本可检索的<br class="m-br"><span class="mk mk-teal">知识笔记</span></h1>
-<p class="sub">人民出版社《毛泽东选集》第一卷 · 逐段编号，随处可溯源。</p>
-</section></div></div>
+<section class="cover"><div class="wrap">
+<div class="years">1925 <i></i> 1937</div>
+<h1>毛泽东选集<span>第一卷</span></h1>
+<p>人民出版社　·　18 篇著作　·　314 条原版注释</p>
+<div class="open-book"><a href="works/v1-001.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4q5-1 10 2q5-3 10-2v15q-5-1-10 2q-5-3-10-2ZM12 6v15"/></svg>开始阅读</a><a href="works.html">全卷目录　→</a></div>
+</div></section>
 <div class="wrap">
-
-<section class="section">
-<h2>从 4 个真实问题进书</h2>
-<p class="desc">不用先背框架，对着你眼下最关心的问题直接点进去。</p>
-<div class="entries e4">
-<a class="entry" href="works/v1-001.html"><span class="no">01</span><span class="go" aria-hidden="true">→</span><div class="t">人多心不齐，怎么分清谁是真朋友？</div><div class="d">读《中国社会各阶级的分析》 · 10 分钟抓清阶级分析法</div></a>
-<a class="entry" href="works/v1-006.html"><span class="no">02</span><span class="go" aria-hidden="true">→</span><div class="t">处境最弱的时候，红旗还能打多久？</div><div class="d">读《星星之火，可以燎原》 · 17 分钟看清现象与实质</div></a>
-<a class="entry" href="works/v1-017.html"><span class="no">03</span><span class="go" aria-hidden="true">→</span><div class="t">怎么把吃过的亏变成靠谱的方法？</div><div class="d">读《实践论》 · 25 分钟走通「实践—认识—再实践」回路</div></a>
-<a class="entry" href="works/v1-018.html"><span class="no">04</span><span class="go" aria-hidden="true">→</span><div class="t">事情千头万绪，先抓哪一个牛鼻子？</div><div class="d">读《矛盾论》 · 1 小时掌握主要矛盾与次要矛盾拆解</div></a>
-</div>
+<section class="section picks">
+<div class="pick-head"><h2>四篇入门</h2><a href="pyramid.html">阅读指南　→</a></div>
+<div class="leaves">%s</div>
 </section>
-
 <section class="section">
-<div class="sec-hd-row"><div><h2>今日一篇</h2><p class="desc">每次打开随机抽一篇，附一句话入坑看点。</p></div><button type="button" class="shuffle-btn" id="today-shuffle" data-umami-event="today-shuffle">换一篇 ↻</button></div>
-<div class="today" id="today"></div>
+<div class="sec-hd-row"><div><h2>今日一篇</h2></div><button type="button" class="shuffle-btn" id="today-shuffle" data-umami-event="today-shuffle">换一篇 ↻</button></div>
+<div class="today" id="today" aria-live="polite"></div>
 </section>
 
 <section class="section">
@@ -313,7 +319,7 @@ def build_index():
 <a class="entry" href="quotes.html"><span class="no">04</span><span class="go" aria-hidden="true">→</span><div class="t">摘金句</div><div class="d">%d 句逐字原文，支持收藏、复制与一键导出高清分享卡片。</div></a>
 </div>
 </section>
-</div>""" % (len(QUOTES["items"]),)
+</div>""" % ("".join(picks), len(QUOTES["items"]))
     # 今日一篇数据内联（附一句话入坑看点）
     brief = [{"t": w["title"], "d": date_disp(w), "c": w["charCount"], "r": read_time(w["charCount"]), "u": "works/%s.html" % w["id"], "h": WORK_HOOKS.get(w["id"], "")} for w in WORKS]
     body += '<script>window.__TODAY__=%s;</script>' % json.dumps(brief, ensure_ascii=False)
@@ -366,8 +372,8 @@ def build_work(w):
     for i, p in enumerate(w["paragraphs"], 1):
         is_sec = bool(_re.match(r"^[一二三四五六七八九十]+　|^第[一二三四五六七八九十]+章", p)) or (len(p) < 20 and p.endswith(("的问题", "失败", "策略", "时期")))
         cls = "para sec" if is_sec else "para"
-        paras.append('<div class="%s" id="p%d">%s<a class="pno" href="#p%d">%d</a></div>' % (
-            cls, i, add_note_refs(link_terms(p, 1), notemap), i, i))
+        paras.append('<div class="%s" id="p%d">%s<a class="pno" aria-label="第 %d 段" href="#p%d">%d</a></div>' % (
+            cls, i, add_note_refs(link_terms(p, 1), notemap), i, i, i))
     intro = ""
     if w.get("intro"):
         intro = '<div class="intro-box"><span class="lb">题解</span>%s</div>' % esc(w["intro"])
@@ -413,11 +419,27 @@ def build_work(w):
                        '<span class="guide-src">题目由本站整理</span></div>'
                        '<ol class="guide-list">%s</ol>'
                        '<div class="guide-ft">只指位置，不给答案。</div></div>') % gi
+    if guide_before:
+        guide_before = '<details class="preface"><summary>读前问题 <small>本站导读</small></summary>' + guide_before + '</details>'
     prev_html = '<a href="%s.html">← 上一篇 · %s</a>' % (prev_w["id"], esc(prev_w["title"])) if prev_w else "<span></span>"
     next_html = '<a class="next" href="%s.html">下一篇 · %s →</a>' % (next_w["id"], esc(next_w["title"])) if next_w else "<span></span>"
-    body = """<div class="narrow read-wide">
+    body = """<div class="narrow read-wide" id="start">
+<aside class="rail" aria-label="阅读工具">
+<span id="percent">0%%</span>
+<button id="jump"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h2M3 12h2M3 18h2"/></svg>段落</button>
+<button id="settings"><b>Aa</b>排版</button>
+<a href="#start"><svg viewBox="0 0 24 24"><path d="M12 21V5m-7 7 7-7 7 7"/></svg>篇首</a>
+</aside>
+<dialog id="reader" aria-labelledby="panel-name">
+<form method="dialog"><strong id="panel-name">段落导航</strong><button aria-label="关闭">×</button></form>
+<div id="paragraphs"></div>
+<div id="layout" hidden>
+<div>正文字号 <button id="smaller" aria-label="减小字号">−</button><output id="size"></output><button id="larger" aria-label="增大字号">＋</button></div>
+<div>正文字体 <button data-face="sans">黑体</button><button data-face="serif">宋体</button></div>
+<div>行距 <button data-space="1.75">紧凑</button><button data-space="2.05">舒展</button></div>
+</div></dialog>
 <div class="read-head">
-<div class="crumb"><a href="../index.html">首页</a> / <a href="../works.html">时期轴</a> / %s · %s</div>
+<div class="crumb"><a href="../index.html">首页</a> / <a href="../works.html">全卷目录</a> / %s · %s</div>
 <h1>%s</h1>
 <div class="read-meta"><span>%s</span><span>%d 段</span><span>%s 字</span><span>%s</span><span class="src">源：求是网</span></div>
 %s
@@ -655,7 +677,7 @@ def build_concepts_index():
     body = """<div class="wrap" style="padding-top:40px">
 <h1 style="font-family:var(--display);font-size:30px;font-weight:700">查百科</h1>
 <p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 18px">%d 个核心概念与 314 条原版注释提炼的人物、词条与年表，每条均挂回原文段落。</p>
-<div class="enc-tabs" role="tablist" aria-label="切换百科视角">
+<div class="enc-tabs" role="group" aria-label="切换百科视角">
 <button type="button" class="enc-tab on" data-enc="concepts">核心概念（%d）</button>
 <button type="button" class="enc-tab" data-enc="notes">注释百科（人物 · 词条 · 年表）</button>
 </div>
@@ -666,7 +688,7 @@ def build_concepts_index():
 <div class="evo">%s</div>
 </div></div>
 <div class="enc-pane" id="enc-notes">%s</div>
-<script>(function(){var tabs=document.querySelectorAll('.enc-tab');function sw(k){tabs.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-enc')===k);});document.getElementById('enc-concepts').classList.toggle('on',k==='concepts');document.getElementById('enc-notes').classList.toggle('on',k==='notes');}tabs.forEach(function(b){b.addEventListener('click',function(){sw(b.getAttribute('data-enc'));});});if(location.hash==='#notes')sw('notes');})();</script>
+<script>(function(){var tabs=document.querySelectorAll('.enc-tab');function sw(k){tabs.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-enc')===k);b.setAttribute('aria-pressed',b.classList.contains('on'));});document.getElementById('enc-concepts').classList.toggle('on',k==='concepts');document.getElementById('enc-notes').classList.toggle('on',k==='notes');}tabs.forEach(function(b){b.addEventListener('click',function(){sw(b.getAttribute('data-enc'));});});sw(location.hash==='#notes'?'notes':'concepts');})();</script>
 </div>""" % (len(CONCEPTS), len(CONCEPTS), "".join(blocks), evolution_rows(), note_book())
     write("concepts.html", page("查百科", body, 0, "concepts"))
 
@@ -995,8 +1017,9 @@ def build_pyramid():
             blocks.append('<div class="td-conn"><span>%s</span></div>' % esc(L.get("conn", "拆开下一层")))
     body = """<div class="wrap" style="padding-top:40px">
 <div class="crumb" style="font-size:14px;color:var(--ink-3)"><a href="index.html" style="color:var(--ink-3);text-decoration:none">首页</a> / 怎么读</div>
-<h1 style="font-family:var(--display);font-size:30px;font-weight:700">怎么读 · %s篇，一个答案</h1>
+<h1 style="font-family:var(--display);font-size:30px;font-weight:700">怎么读<span class="lead">%s篇，一个答案</span></h1>
 <p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 20px">先用金字塔看清全卷骨架与四篇入门路线，再往下用《矛盾论》与《实践论》双方法论工坊练手。</p>
+<nav class="guide-links" aria-label="导读章节"><a href="#top-down">全卷骨架</a><a href="#route">四篇路线</a><a href="#maodun">矛盾论工坊</a><a href="#shijian">实践论工坊</a></nav>
 <div id="top-down">%s</div>
 %s
 %s
@@ -1021,18 +1044,18 @@ def build_quotes():
         cards.append("""<figure class="qt" data-id="%s">
 <button class="fav" type="button" data-id="%s" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
 <div class="qt-tag">%s</div>
-<blockquote class="qt-t">%s</blockquote>
+<blockquote class="qt-t" tabindex="0" role="button">%s</blockquote>
 <figcaption class="qt-src">《%s》 · <a href="works/%s.html#p%d">第 %d 段 ↗</a></figcaption>
 </figure>""" % (q["id"], q["id"], esc(q["tag"]), esc(q["text"]), esc(q["work"]), q["wid"], n, n))
     q0 = QUOTES["items"][0]
     body = """<div class="narrow" style="padding-top:40px">
 <div class="crumb" style="font-size:14px;color:var(--ink-3)"><a href="index.html" style="color:var(--ink-3);text-decoration:none">首页</a> / 摘金句</div>
 <h1 style="font-family:var(--display);font-size:30px;font-weight:700">摘金句</h1>
-<p style="font-size:15.5px;color:var(--ink-2);margin:12px 0 18px;line-height:1.9">全卷 %d 句逐字原文，一字未改。点任意一句可生成分享卡片并导出高清 PNG，点段号回原文核对上下文。</p>
+<p style="font-size:15.5px;color:var(--ink-2);margin:12px 0 18px;line-height:1.9">全卷 %d 句逐字原文。点句子生成分享卡片，点段号回原文。</p>
 <div class="qstudio" id="qstudio">
 <figure class="qcard-prev" id="qcard-prev"><blockquote id="qcard-tx">「%s」</blockquote><footer><span id="qcard-src">《%s》 第 %d 段</span><span>知行录 · 卷一</span></footer></figure>
 <div class="qcard-acts">
-<button type="button" class="qcopy" id="qcard-theme">切换深松绿 / 纸白</button>
+<button type="button" class="qcopy" id="qcard-theme">切换墨蓝 / 纸白</button>
 <button type="button" class="qcopy qcopy-pri" id="qcard-png" data-umami-event="quote-export-png">导出高清 PNG 卡片</button>
 </div></div>
 <div class="qt-bar">
@@ -1044,7 +1067,7 @@ def build_quotes():
 <div class="qt-empty" id="qtempty" hidden>还没有收藏。点每句话右上角的书签，这里就会留下它。</div>
 <p class="qt-note">收藏只存在这台设备的浏览器里，不上传；要带走可点「复制收藏」或「导出高清 PNG 卡片」。</p>
 </div>
-<script>(function(){var cur={t:%s,w:%s,p:%d};var box=document.getElementById('qcard-prev'),tx=document.getElementById('qcard-tx'),src=document.getElementById('qcard-src');function paint(){tx.textContent='「'+cur.t+'」';src.textContent='《'+cur.w+'》 第 '+cur.p+' 段';}document.getElementById('qtlist').addEventListener('click',function(e){if(e.target.closest('a,button'))return;var fig=e.target.closest('.qt');if(!fig)return;var qt=fig.querySelector('.qt-t'),a=fig.querySelector('.qt-src a');if(!qt)return;cur.t=qt.textContent.trim();cur.w=fig.querySelector('.qt-src').textContent.split('·')[0].trim();var m=a&&a.textContent.match(/\\d+/);cur.p=m?+m[0]:1;paint();box.scrollIntoView({behavior:'smooth',block:'nearest'});});document.getElementById('qcard-theme').addEventListener('click',function(){box.classList.toggle('is-paper');});document.getElementById('qcard-png').addEventListener('click',function(){var paper=box.classList.contains('is-paper');var bg=paper?'#FAF8F3':'#193832',fg=paper?'#1C1B19':'#F2EFE8',ln=paper?'#C5BFB1':'rgba(242,239,232,0.28)',acc=paper?'#B84922':'#E8B878';var W=1200,px=88,py=86,mw=W-px*2,lh=62,f='36px \"Kaiti SC\",\"STKaiti\",\"KaiTi\",\"Microsoft YaHei\",serif';var tctx=document.createElement('canvas').getContext('2d');tctx.font=f;var lines=[],line='';Array.from('「'+cur.t+'」').forEach(function(ch){if(tctx.measureText(line+ch).width>mw&&line){lines.push(line);line=ch;}else line+=ch;});if(line)lines.push(line);var H=Math.max(520,py*2+lines.length*lh+130);var c=document.createElement('canvas');c.width=W;c.height=H;var ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=ln;ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.fillStyle=acc;ctx.fillRect(px,py-18,48,4);ctx.fillStyle=fg;ctx.font=f;ctx.textBaseline='top';lines.forEach(function(s,i){ctx.fillText(s,px,py+14+i*lh);});var fy=H-py-44;ctx.strokeStyle=ln;ctx.beginPath();ctx.moveTo(px,fy-22);ctx.lineTo(W-px,fy-22);ctx.stroke();ctx.fillStyle=fg;ctx.font='600 22px \"PingFang SC\",\"Microsoft YaHei\",sans-serif';ctx.fillText('《'+cur.w+'》 第 '+cur.p+' 段',px,fy);ctx.textAlign='right';ctx.font='18px monospace';ctx.fillText('知行录 · 卷一',W-px,fy+3);var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='zhixinglu-'+cur.w+'-p'+cur.p+'.png';a.click();});})();</script>""" % (len(QUOTES["items"]), esc(q0["text"]), esc(q0["work"]), q0["para"], len(QUOTES["items"]), "".join(cards), json.dumps(q0["text"], ensure_ascii=False), json.dumps(q0["work"], ensure_ascii=False), q0["para"])
+<script>(function(){var cur={t:%s,w:%s,p:%d};var box=document.getElementById('qcard-prev'),tx=document.getElementById('qcard-tx'),src=document.getElementById('qcard-src');function paint(){tx.textContent='「'+cur.t+'」';src.textContent='《'+cur.w+'》 第 '+cur.p+' 段';}document.getElementById('qtlist').addEventListener('click',function(e){if(e.target.closest('a,button'))return;var fig=e.target.closest('.qt');if(!fig)return;var qt=fig.querySelector('.qt-t'),a=fig.querySelector('.qt-src a');if(!qt)return;cur.t=qt.textContent.trim();cur.w=fig.querySelector('.qt-src').textContent.split('·')[0].trim().slice(1,-1);var m=a&&a.textContent.match(/\\d+/);cur.p=m?+m[0]:1;paint();box.scrollIntoView({block:'nearest'});});document.getElementById('qcard-theme').addEventListener('click',function(){box.classList.toggle('is-paper');});document.getElementById('qcard-png').addEventListener('click',function(){var paper=box.classList.contains('is-paper');var bg=paper?'#FAF8F3':'#18373d',fg=paper?'#1C1B19':'#F2EFE8',ln=paper?'#C5BFB1':'rgba(242,239,232,0.28)',acc=paper?'#af3526':'#E8B878';var W=1200,px=88,py=86,mw=W-px*2,lh=62,f='36px \"Kaiti SC\",\"STKaiti\",\"KaiTi\",\"Microsoft YaHei\",serif';var tctx=document.createElement('canvas').getContext('2d');tctx.font=f;var lines=[],line='';Array.from('「'+cur.t+'」').forEach(function(ch){if(tctx.measureText(line+ch).width>mw&&line){lines.push(line);line=ch;}else line+=ch;});if(line)lines.push(line);var H=Math.max(520,py*2+lines.length*lh+130);var c=document.createElement('canvas');c.width=W;c.height=H;var ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=ln;ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.fillStyle=acc;ctx.fillRect(px,py-18,48,4);ctx.fillStyle=fg;ctx.font=f;ctx.textBaseline='top';lines.forEach(function(s,i){ctx.fillText(s,px,py+14+i*lh);});var fy=H-py-44;ctx.strokeStyle=ln;ctx.beginPath();ctx.moveTo(px,fy-22);ctx.lineTo(W-px,fy-22);ctx.stroke();ctx.fillStyle=fg;ctx.font='600 22px \"PingFang SC\",\"Microsoft YaHei\",sans-serif';ctx.fillText('《'+cur.w+'》 第 '+cur.p+' 段',px,fy);ctx.textAlign='right';ctx.font='18px monospace';ctx.fillText('知行录 · 卷一',W-px,fy+3);var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='zhixinglu-'+cur.w+'-p'+cur.p+'.png';a.click();});})();</script>""" % (len(QUOTES["items"]), esc(q0["text"]), esc(q0["work"]), q0["para"], len(QUOTES["items"]), "".join(cards), json.dumps(q0["text"], ensure_ascii=False), json.dumps(q0["work"], ensure_ascii=False), q0["para"])
     write("quotes.html", page("摘金句", body, 0, "quotes"))
 
 # ---------- 9. 检索页 ----------
@@ -1056,7 +1079,7 @@ def build_search():
     body = """<div class="narrow" style="padding-top:40px">
 <h1 style="font-family:var(--display);font-size:30px;font-weight:700">全文检索</h1>
 <p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 4px">段落级检索——命中直接跳到段。全部 %s 个段落、%s 字。</p>
-<input class="search-input" id="sq" type="search" placeholder="输入关键词，如：实践、矛盾、调查、集中兵力……" autofocus>
+<input class="search-input" aria-label="检索关键词" id="sq" type="search" placeholder="输入关键词，如：实践、矛盾、调查、集中兵力……" autofocus>
 <div class="search-hint" id="hint">支持词片段匹配；点击结果跳转到阅读页对应段落。</div>
 <div id="results"></div>
 </div>""" % ("{:,}".format(len(index)), "{:,}".format(TOTAL_CHARS))
@@ -1067,12 +1090,18 @@ def build_search():
 APP_JS = r"""
 (function(){
   var $ = function(s){ return document.querySelector(s); };
+  document.addEventListener('keydown', function(e){
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,textarea,dialog')) {
+      e.preventDefault();
+      q.focus();
+    }
+  });
   // 窄屏导航常驻顶栏第二排，不再折叠，这里无需脚本开合
   // 顶栏检索 → 跳检索页（data-root 带出相对层级，深度 1 的页面才不会指到 works/search.html）
   var q = document.getElementById('q');
   if (q) {
     q.addEventListener('keydown', function(e){
-      if (e.key === 'Enter' && q.value.trim()) {
+      if (!e.isComposing && e.key === 'Enter' && q.value.trim()) {
         var root = q.getAttribute('data-root') || '';
         location.href = root + 'search.html?q=' + encodeURIComponent(q.value.trim());
       }
@@ -1085,7 +1114,7 @@ APP_JS = r"""
     var curIdx = Math.floor(Math.random() * ws.length);
     function paintToday(i){
       var w = ws[i];
-      today.innerHTML = '<div class="k">今日一篇</div><div><a class="t" href="' + w.u + '">' + w.t + '</a>' +
+      today.innerHTML = '<div><a class="t" href="' + w.u + '">' + w.t + '</a>' +
         (w.h ? '<div class="today-hook">' + w.h + '</div>' : '') +
         '<div class="m">' + w.d + ' · ' + w.c.toLocaleString() + ' 字 · 约 ' + w.r + '</div></div>';
     }
@@ -1158,7 +1187,7 @@ APP_JS = r"""
       });
       tabs.innerHTML = tb.join('');
       Array.prototype.forEach.call(tabs.querySelectorAll('button'), function(b){
-        b.addEventListener('click', function(){ render(+b.getAttribute('data-i')); });
+        b.addEventListener('click', function(){ render(+b.getAttribute('data-i')); tabs.querySelector('.on').focus({preventScroll:true}); });
       });
       var sideChips = s.sides.map(function(x){
         var m = s.aspectMain && x === s.aspectMain;
@@ -1216,11 +1245,11 @@ APP_JS = r"""
   // 原版注释：点正文里的〔N〕就地展开那条注释，不跳页底。
   // 不用 href 的原因：注释区默认折叠，跳过去也可能是收着的；就地弹更好读。
   (function(){
-    var pop = null;
+    var pop = null, opener;
     function close(){ if (pop) { pop.parentNode.removeChild(pop); pop = null; } }
     document.addEventListener('click', function(e){
       var a = e.target && e.target.closest ? e.target.closest('.nref a') : null;
-      if (!a) { close(); return; }
+      if (!a) { if (!pop || !pop.contains(e.target)) close(); return; }
       e.preventDefault();
       var src = document.getElementById(a.getAttribute('data-note') || '');
       if (!src) return;
@@ -1229,6 +1258,8 @@ APP_JS = r"""
       close();
       var box = document.createElement('div');
       box.className = 'note-pop';
+      box.tabIndex = -1;
+      box.setAttribute('role','note');
       var head = document.createElement('b');
       head.textContent = '注释 ' + a.textContent;
       var bodyT = document.createElement('div');
@@ -1236,7 +1267,9 @@ APP_JS = r"""
       box.appendChild(head);
       box.appendChild(bodyT);
       document.body.appendChild(box);
+      opener = a;
       pop = box;
+      box.focus({preventScroll:true});
 
       var r = a.getBoundingClientRect();
       var w = Math.min(380, window.innerWidth - 32);
@@ -1245,14 +1278,15 @@ APP_JS = r"""
       var left = r.left - 16;
       if (left + w > window.innerWidth - 16) left = window.innerWidth - w - 16;
       box.style.left = Math.max(12, left) + 'px';
-      if (r.bottom + 240 > window.innerHeight) {
+      box.style.maxHeight = Math.max(100, Math.min(window.innerHeight*.46, Math.max(r.top,window.innerHeight-r.bottom)-24))+'px';
+      if (r.top > window.innerHeight/2) {
         box.style.top = 'auto';
         box.style.bottom = (window.innerHeight - r.top + 8) + 'px';
       } else {
         box.style.top = (r.bottom + 8) + 'px';
       }
     });
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+    document.addEventListener('keydown', function(e){ if (pop && e.key === 'Escape') { close(); opener.focus({preventScroll:true}); } });
     window.addEventListener('scroll', close, { passive: true });
   })();
 
@@ -1285,6 +1319,7 @@ APP_JS = r"""
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
         if (b.parentNode) b.parentNode.classList.toggle('on', on);
       });
+      tabs.forEach(t=>t.setAttribute('aria-pressed',t.dataset.v===tab));
       if (countEl) countEl.textContent = favs.length;
       if (copyBtn) copyBtn.disabled = favs.length === 0;
       list.classList.toggle('only-fav', tab === 'fav');
@@ -1344,6 +1379,90 @@ APP_JS = r"""
 
     paint();
   })();
+
+  document.querySelectorAll('.qt-t').forEach(function(el){
+    el.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); el.click(); $('#qcard-theme').focus({preventScroll:true}); }
+    });
+  });
+
+  const dialog = $('#reader');
+  if (dialog) {
+    const list = $('#paragraphs'), panel = $('#layout'), article = $('.article');
+    const paras = Array.from(article.children);
+    const state = {size:18,face:'sans',space:'2.05'};
+    try {
+      const saved = JSON.parse(localStorage.getItem('zxl.typesetting'));
+      if (saved && Number.isInteger(saved.size) && saved.size>=16 && saved.size<=24
+          && ['sans','serif'].includes(saved.face) && ['1.75','2.05'].includes(saved.space)) {
+        Object.assign(state,saved);
+      }
+    } catch {}
+    function paint(){
+      article.style.fontSize = state.size+'px';
+      article.style.setProperty('--leading',state.space);
+      article.classList.toggle('serif',state.face==='serif');
+      $('#size').textContent = state.size;
+      $('#smaller').disabled = state.size<=16;
+      $('#larger').disabled = state.size>=24;
+      panel.querySelectorAll('[data-face],[data-space]').forEach(b=>{
+        const k = b.dataset.face ? 'face':'space';
+        b.setAttribute('aria-pressed', state[k]===b.dataset[k]);
+      });
+      progress();
+    }
+    function progress(){
+      const f = (innerHeight-article.getBoundingClientRect().top)/article.offsetHeight;
+      const pct = Math.min(100,Math.max(0, Math.floor(f*100)))+'%';
+      $('#percent').textContent = pct;
+      document.documentElement.style.setProperty('--progress',pct);
+    }
+    paint();
+    addEventListener('scroll',progress,{passive:true});
+    document.querySelector('.preface')?.addEventListener('toggle',progress);
+    addEventListener('resize',progress);
+    panel.addEventListener('click',e=>{
+      const b = e.target.closest('button');
+      if (!b) return;
+      const anchor = paras.find(p=>p.getBoundingClientRect().bottom>100);
+      const y = anchor?.getBoundingClientRect().top;
+      if (b.id==='smaller') state.size--;
+      else if (b.id==='larger') state.size++;
+      else Object.assign(state,b.dataset);
+      paint();
+      if(anchor) window.scrollBy({top:anchor.getBoundingClientRect().top-y,behavior:'instant'});
+      try { localStorage.setItem('zxl.typesetting',JSON.stringify(state)); } catch {}
+    });
+    function show(index){
+      list.hidden = !index;
+      panel.hidden = index;
+      $('#panel-name').textContent = index ? '段落导航' : '阅读排版';
+      if (index && !list.children.length) {
+        paras.forEach((p,i)=>{
+          const a = document.createElement('a');
+          a.href = '#'+p.id;
+          const num = document.createElement('span');
+          num.textContent = String(i+1).padStart(2,'0');
+          const copy = p.cloneNode(true);
+          copy.querySelector('.pno').remove();
+          a.append(num,copy.textContent.slice(0,40));
+          a.onclick = ()=>dialog.close();
+          list.append(a);
+        });
+      }
+      dialog.showModal();
+      if (index) {
+        const i = paras.findIndex(p=>p.getBoundingClientRect().bottom>100);
+        const item = list.children[i] || list.lastElementChild;
+        list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+        item.setAttribute('aria-current','location');
+        item.focus();
+      }
+    }
+    $('#jump').onclick = ()=>show(true);
+    $('#settings').onclick = ()=>show(false);
+    dialog.onclick = e=>{if(e.target===dialog)dialog.close();};
+  }
 
 })();
 """

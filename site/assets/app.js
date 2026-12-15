@@ -1,12 +1,18 @@
 
 (function(){
   var $ = function(s){ return document.querySelector(s); };
+  document.addEventListener('keydown', function(e){
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,textarea,dialog')) {
+      e.preventDefault();
+      q.focus();
+    }
+  });
   // 窄屏导航常驻顶栏第二排，不再折叠，这里无需脚本开合
   // 顶栏检索 → 跳检索页（data-root 带出相对层级，深度 1 的页面才不会指到 works/search.html）
   var q = document.getElementById('q');
   if (q) {
     q.addEventListener('keydown', function(e){
-      if (e.key === 'Enter' && q.value.trim()) {
+      if (!e.isComposing && e.key === 'Enter' && q.value.trim()) {
         var root = q.getAttribute('data-root') || '';
         location.href = root + 'search.html?q=' + encodeURIComponent(q.value.trim());
       }
@@ -19,7 +25,7 @@
     var curIdx = Math.floor(Math.random() * ws.length);
     function paintToday(i){
       var w = ws[i];
-      today.innerHTML = '<div class="k">今日一篇</div><div><a class="t" href="' + w.u + '">' + w.t + '</a>' +
+      today.innerHTML = '<div><a class="t" href="' + w.u + '">' + w.t + '</a>' +
         (w.h ? '<div class="today-hook">' + w.h + '</div>' : '') +
         '<div class="m">' + w.d + ' · ' + w.c.toLocaleString() + ' 字 · 约 ' + w.r + '</div></div>';
     }
@@ -92,7 +98,7 @@
       });
       tabs.innerHTML = tb.join('');
       Array.prototype.forEach.call(tabs.querySelectorAll('button'), function(b){
-        b.addEventListener('click', function(){ render(+b.getAttribute('data-i')); });
+        b.addEventListener('click', function(){ render(+b.getAttribute('data-i')); tabs.querySelector('.on').focus({preventScroll:true}); });
       });
       var sideChips = s.sides.map(function(x){
         var m = s.aspectMain && x === s.aspectMain;
@@ -150,11 +156,11 @@
   // 原版注释：点正文里的〔N〕就地展开那条注释，不跳页底。
   // 不用 href 的原因：注释区默认折叠，跳过去也可能是收着的；就地弹更好读。
   (function(){
-    var pop = null;
+    var pop = null, opener;
     function close(){ if (pop) { pop.parentNode.removeChild(pop); pop = null; } }
     document.addEventListener('click', function(e){
       var a = e.target && e.target.closest ? e.target.closest('.nref a') : null;
-      if (!a) { close(); return; }
+      if (!a) { if (!pop || !pop.contains(e.target)) close(); return; }
       e.preventDefault();
       var src = document.getElementById(a.getAttribute('data-note') || '');
       if (!src) return;
@@ -163,6 +169,8 @@
       close();
       var box = document.createElement('div');
       box.className = 'note-pop';
+      box.tabIndex = -1;
+      box.setAttribute('role','note');
       var head = document.createElement('b');
       head.textContent = '注释 ' + a.textContent;
       var bodyT = document.createElement('div');
@@ -170,7 +178,9 @@
       box.appendChild(head);
       box.appendChild(bodyT);
       document.body.appendChild(box);
+      opener = a;
       pop = box;
+      box.focus({preventScroll:true});
 
       var r = a.getBoundingClientRect();
       var w = Math.min(380, window.innerWidth - 32);
@@ -179,14 +189,15 @@
       var left = r.left - 16;
       if (left + w > window.innerWidth - 16) left = window.innerWidth - w - 16;
       box.style.left = Math.max(12, left) + 'px';
-      if (r.bottom + 240 > window.innerHeight) {
+      box.style.maxHeight = Math.max(100, Math.min(window.innerHeight*.46, Math.max(r.top,window.innerHeight-r.bottom)-24))+'px';
+      if (r.top > window.innerHeight/2) {
         box.style.top = 'auto';
         box.style.bottom = (window.innerHeight - r.top + 8) + 'px';
       } else {
         box.style.top = (r.bottom + 8) + 'px';
       }
     });
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+    document.addEventListener('keydown', function(e){ if (pop && e.key === 'Escape') { close(); opener.focus({preventScroll:true}); } });
     window.addEventListener('scroll', close, { passive: true });
   })();
 
@@ -219,6 +230,7 @@
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
         if (b.parentNode) b.parentNode.classList.toggle('on', on);
       });
+      tabs.forEach(t=>t.setAttribute('aria-pressed',t.dataset.v===tab));
       if (countEl) countEl.textContent = favs.length;
       if (copyBtn) copyBtn.disabled = favs.length === 0;
       list.classList.toggle('only-fav', tab === 'fav');
@@ -278,5 +290,89 @@
 
     paint();
   })();
+
+  document.querySelectorAll('.qt-t').forEach(function(el){
+    el.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); el.click(); $('#qcard-theme').focus({preventScroll:true}); }
+    });
+  });
+
+  const dialog = $('#reader');
+  if (dialog) {
+    const list = $('#paragraphs'), panel = $('#layout'), article = $('.article');
+    const paras = Array.from(article.children);
+    const state = {size:18,face:'sans',space:'2.05'};
+    try {
+      const saved = JSON.parse(localStorage.getItem('zxl.typesetting'));
+      if (saved && Number.isInteger(saved.size) && saved.size>=16 && saved.size<=24
+          && ['sans','serif'].includes(saved.face) && ['1.75','2.05'].includes(saved.space)) {
+        Object.assign(state,saved);
+      }
+    } catch {}
+    function paint(){
+      article.style.fontSize = state.size+'px';
+      article.style.setProperty('--leading',state.space);
+      article.classList.toggle('serif',state.face==='serif');
+      $('#size').textContent = state.size;
+      $('#smaller').disabled = state.size<=16;
+      $('#larger').disabled = state.size>=24;
+      panel.querySelectorAll('[data-face],[data-space]').forEach(b=>{
+        const k = b.dataset.face ? 'face':'space';
+        b.setAttribute('aria-pressed', state[k]===b.dataset[k]);
+      });
+      progress();
+    }
+    function progress(){
+      const f = (innerHeight-article.getBoundingClientRect().top)/article.offsetHeight;
+      const pct = Math.min(100,Math.max(0, Math.floor(f*100)))+'%';
+      $('#percent').textContent = pct;
+      document.documentElement.style.setProperty('--progress',pct);
+    }
+    paint();
+    addEventListener('scroll',progress,{passive:true});
+    document.querySelector('.preface')?.addEventListener('toggle',progress);
+    addEventListener('resize',progress);
+    panel.addEventListener('click',e=>{
+      const b = e.target.closest('button');
+      if (!b) return;
+      const anchor = paras.find(p=>p.getBoundingClientRect().bottom>100);
+      const y = anchor?.getBoundingClientRect().top;
+      if (b.id==='smaller') state.size--;
+      else if (b.id==='larger') state.size++;
+      else Object.assign(state,b.dataset);
+      paint();
+      if(anchor) window.scrollBy({top:anchor.getBoundingClientRect().top-y,behavior:'instant'});
+      try { localStorage.setItem('zxl.typesetting',JSON.stringify(state)); } catch {}
+    });
+    function show(index){
+      list.hidden = !index;
+      panel.hidden = index;
+      $('#panel-name').textContent = index ? '段落导航' : '阅读排版';
+      if (index && !list.children.length) {
+        paras.forEach((p,i)=>{
+          const a = document.createElement('a');
+          a.href = '#'+p.id;
+          const num = document.createElement('span');
+          num.textContent = String(i+1).padStart(2,'0');
+          const copy = p.cloneNode(true);
+          copy.querySelector('.pno').remove();
+          a.append(num,copy.textContent.slice(0,40));
+          a.onclick = ()=>dialog.close();
+          list.append(a);
+        });
+      }
+      dialog.showModal();
+      if (index) {
+        const i = paras.findIndex(p=>p.getBoundingClientRect().bottom>100);
+        const item = list.children[i] || list.lastElementChild;
+        list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+        item.setAttribute('aria-current','location');
+        item.focus();
+      }
+    }
+    $('#jump').onclick = ()=>show(true);
+    $('#settings').onclick = ()=>show(false);
+    dialog.onclick = e=>{if(e.target===dialog)dialog.close();};
+  }
 
 })();
