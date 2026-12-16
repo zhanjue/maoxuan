@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""知行录 · 毛泽东著作知识库 MVP — 静态站生成器。
+"""毛选书屋 · 毛泽东著作知识库 MVP — 静态站生成器。
 读 data/works.json + data/concepts.json → 生成 site/ 下全站。
 设计约束：数据全部内联（file:// 双击可用，无 fetch 依赖）；Ink 纸白主题；
 溯源单元 = 卷/篇/段；段号为本库对求是网电子文本的编号，非纸质版页码。
@@ -47,7 +47,7 @@ def read_time(chars):
 
 TOTAL_MINS = read_minutes(TOTAL_CHARS)
 # 一处定义，全站引用：篇数写死过一次「17 篇」，补到 18 篇时六处文案全错
-DESC = ("知行录：《毛泽东选集》第一卷结构化知识库。%d 篇正式出版文本，%d 个概念节点，"
+DESC = ("毛选书屋：《毛泽东选集》第一卷结构化知识库。%d 篇正式出版文本，%d 个概念节点，"
         "%d 条溯源引文，每一段都可回溯到卷/篇/段。" % (NW, len(CONCEPTS), TOTAL_QUOTES))
 
 def cn_num(n):
@@ -248,24 +248,24 @@ def page(title, body, depth, active=""):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>%s · 知行录</title>
+<title>%s · 毛选书屋</title>
 <meta name="description" content="%s">
-<link rel="preload" href="%sassets/heading.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="%sassets/style.css?v=101">%s
+<link rel="preload" href="%sassets/heading.woff2?v=1000" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="%sassets/style.css?v=1000">%s
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
-<a class="brand" href="%sindex.html"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="5" fill="#b13222"/><path d="M6 10q6-1 12 3q6-4 12-3v16q-6-1-12 3q-6-4-12-3ZM18 13v16M9 15l6 2m-6 2 6 2m6-4 6-2m-6 6 6-2" stroke="#fff9e9" stroke-width="1.7" fill="none"/></svg>知行录</a>
+<a class="brand" href="%sindex.html"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="5" fill="#b13222"/><path d="M6 10q6-1 12 3q6-4 12-3v16q-6-1-12 3q-6-4-12-3ZM18 13v16M9 15l6 2m-6 2 6 2m6-4 6-2m-6 6 6-2" stroke="#fff9e9" stroke-width="1.7" fill="none"/></svg>毛选书屋</a>
 <nav class="nav" id="nav" aria-label="主导航">%s</nav>
-<div class="searchbox"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="检索全文" placeholder="检索全文" enterkeyhint="search" autocomplete="off" data-root="%s"><kbd>/</kbd></div>
+<div class="searchbox"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="搜索篇名、原文或注释" aria-keyshortcuts="/" placeholder="搜索篇名、原文或注释" enterkeyhint="search" autocomplete="off" data-root="%s"><kbd>/</kbd></div>
 </div></header>
 %s
 <footer class="footer"><div class="wrap"><div class="bd">
 <p class="footer-colophon">第一卷全量 %d 篇 · %s 字正文 · 约 %s 读完 · %d 条原版注释</p>
-<p><b>知行录</b> · 正文与引文依据%s（求是网电子文本），逐字收录未改；导语、释义与导读为本站整理，只作检索与阅读工具。</p>
+<p><b>毛选书屋</b> · 正文与引文依据%s（求是网电子文本），逐字收录未改；导语、释义与导读为本站整理，只作检索与阅读工具。</p>
 <p>文中段号为本库段落编号，非纸质版页码；不作历史评价与政治表达。纠错联络：%s</p>
 </div></div></footer>
-<script src="%sassets/app.js"></script>
+<script src="%sassets/app.js?v=1000"></script>
 </body>
 </html>""" % (title, DESC, p, p, umami, p, "".join(nav), p, body, NW, "{:,}".format(TOTAL_CHARS), "%dh" % int(math.ceil(TOTAL_MINS / 60.0)), TOTAL_NOTES, SRC, CONTACT, p)
 
@@ -276,7 +276,25 @@ def write(path, content):
         f.write(content)
 
 # ---------- 1. 首页 ----------
-def build_index():
+def chronology():
+    by_year = collections.defaultdict(list)
+    for w in WORKS:
+        by_year[w["dateKey"][:4]].append(w)
+    buttons, panels = [], []
+    for year, group in by_year.items():
+        active = not buttons
+        ticks = "<i></i>" * len(group)
+        buttons.append(f'<button aria-controls="y{year}" aria-pressed="{str(active).lower()}" aria-label="{year} 年，{len(group)} 篇"><span>{ticks}</span>{year}</button>')
+        rows = "".join(f"""<a href="works/{w['id']}.html"><time datetime="{w['dateKey']}">{dk_disp(w['dateKey'])}</time>
+<strong>{esc(w['title'])}</strong><small>{len(w['paragraphs'])} 段　·　约 {read_time(w['charCount'])}</small><span aria-hidden="true">→</span></a>""" for w in group)
+        panels.append(f'<div class="year-list" id="y{year}"{"" if active else " hidden"}>{rows}</div>')
+    return f"""<section class="section chronology" id="years">
+<div class="year-title"><h2>年代索引</h2><span>每道刻痕代表一篇</span><a href="works.html">全卷目录 · {NW} 篇　→</a></div>
+<div class="ticks" role="group" aria-label="选择年份">{''.join(buttons)}</div>
+{''.join(panels)}</section>"""
+
+
+def intro_cards():
     picks = []
     for n, (idx, question) in enumerate([
         (1, "人多心不齐，怎么分清谁是真朋友？"),
@@ -292,7 +310,24 @@ def build_index():
 <div class="plate"><img alt="" src="assets/leaf{n}.webp" width="800" height="380"><span>0{n+1}</span></div>
 <h3>{title}</h3><p>{question}</p>
 <small>{w['dateKey'][:4]} 年　·　{read_time(w['charCount'])}<b aria-hidden="true">↗</b></small></a>""")
+    return "".join(picks)
+
+
+def build_index():
+    picks = []
+    for n, (idx, question) in enumerate([
+        (1, "怎样看清各阶级的利益和立场？"),
+        (6, "为什么说星星之火可以燎原？"),
+        (17, "认识从哪里来，又怎样检验？"),
+        (18, "多种矛盾并存时，怎样找出主要矛盾？")
+    ], 1):
+        w = WORKS[idx-1]
+        picks.append(f"""<a class="question" href="works/{w['id']}.html">
+<i>0{n}</i><div><strong>{question}</strong><small>《{esc(w['title'])}》· 约 {read_time(w['charCount'])}</small></div><span aria-hidden="true">→</span></a>""")
     body = """
+<script>
+  document.documentElement.dataset.cover = new URLSearchParams(location.search).get('cover') || '1';
+</script>
 <section class="cover"><div class="wrap">
 <div class="years">1925 <i></i> 1937</div>
 <h1>毛泽东选集<span>第一卷</span></h1>
@@ -304,12 +339,7 @@ def build_index():
 <div class="pick-head"><h2>四篇入门</h2><a href="pyramid.html">阅读指南　→</a></div>
 <div class="leaves">%s</div>
 </section>
-<section class="section">
-<div class="sec-hd-row"><div><h2>今日一篇</h2></div><button type="button" class="shuffle-btn" id="today-shuffle" data-umami-event="today-shuffle">换一篇 ↻</button></div>
-<div class="today" id="today" aria-live="polite"></div>
-</section>
-
-<section class="section">
+<section class="section methods">
 <h2>四种读法</h2>
 <p class="desc">按你的阅读任务选一个入口。</p>
 <div class="entries e4">
@@ -319,7 +349,13 @@ def build_index():
 <a class="entry" href="quotes.html"><span class="no">04</span><span class="go" aria-hidden="true">→</span><div class="t">摘金句</div><div class="d">%d 句逐字原文，支持收藏、复制与一键导出高清分享卡片。</div></a>
 </div>
 </section>
-</div>""" % ("".join(picks), len(QUOTES["items"]))
+<section class="section pair">
+<div class="questions"><h2>带着问题读</h2>%s</div>
+<div class="daily"><div class="daily-head"><strong>今日一篇</strong><button type="button" class="shuffle-btn" id="today-shuffle" data-umami-event="today-shuffle">⟳　换一篇</button></div>
+<div id="today" aria-live="polite"></div></div>
+</section>
+%s
+</div>""" % (intro_cards(), len(QUOTES["items"]), "".join(picks), chronology())
     # 今日一篇数据内联（附一句话入坑看点）
     brief = [{"t": w["title"], "d": date_disp(w), "c": w["charCount"], "r": read_time(w["charCount"]), "u": "works/%s.html" % w["id"], "h": WORK_HOOKS.get(w["id"], "")} for w in WORKS]
     body += '<script>window.__TODAY__=%s;</script>' % json.dumps(brief, ensure_ascii=False)
@@ -353,6 +389,18 @@ def build_works():
     write("works.html", page("读原文", body, 0, "works"))
 
 # ---------- 3. 阅读页 ----------
+# 无编号的小标题逐篇校对，避免把短引语、设问和列表项误作标题。
+SECTION_PARAS = {
+    2: {1, 3, 5, 12, 14, 16, 18, 23},
+    3: {12},  # 接上段「四　湘赣边界的割据局面」
+    4: {1, 9, 12, 28, 37, 42, 48, 53},
+    5: {2, 23, 33, 42, 46, 50, 59, 66},
+    12: {1, 33, 44, 56},
+    15: {1, 13, 24},
+    16: {2, 7, 15, 24, 26, 28, 30},
+}
+
+
 def build_work(w):
     idx = w["order"] - 1
     prev_w = WORKS[idx - 1] if idx > 0 else None
@@ -368,12 +416,20 @@ def build_work(w):
             used_notes.add(int(m))
     # 正文
     paras = []
-    import re as _re
     for i, p in enumerate(w["paragraphs"], 1):
-        is_sec = bool(_re.match(r"^[一二三四五六七八九十]+　|^第[一二三四五六七八九十]+章", p)) or (len(p) < 20 and p.endswith(("的问题", "失败", "策略", "时期")))
-        cls = "para sec" if is_sec else "para"
+        tag = None
+        if (p == w["period"] or i in SECTION_PARAS.get(w["order"], ())
+                or re.match(r"^[一二三四五六七八九十]+　|^第[一二三四五六七八九十]+章", p)):
+            tag = "h2"
+        elif re.match(r"^第[一二三四五六七八九十]+[节件]", p) or (w["order"] == 7 and i in range(44, 57, 2)):
+            tag = "h3"
+        rendered = add_note_refs(link_terms(p, 1), notemap)
+        if tag:
+            attrs = ' class="era"' if p == w["period"] else ''
+            rendered = f"<{tag}{attrs}>{rendered}</{tag}>"
+        cls = "para sec" if tag else "para"
         paras.append('<div class="%s" id="p%d">%s<a class="pno" aria-label="第 %d 段" href="#p%d">%d</a></div>' % (
-            cls, i, add_note_refs(link_terms(p, 1), notemap), i, i, i))
+            cls, i, rendered, i, i, i))
     intro = ""
     if w.get("intro"):
         intro = '<div class="intro-box"><span class="lb">题解</span>%s</div>' % esc(w["intro"])
@@ -428,11 +484,22 @@ def build_work(w):
 <span id="percent">0%%</span>
 <button id="jump"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h2M3 12h2M3 18h2"/></svg>段落</button>
 <button id="settings"><b>Aa</b>排版</button>
-<a href="#start"><svg viewBox="0 0 24 24"><path d="M12 21V5m-7 7 7-7 7 7"/></svg>篇首</a>
+<button id="bookmark"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></svg>书签</button>
+<button id="memo"><svg viewBox="0 0 24 24"><path d="M3 20l1-5L16 3q2-2 4 0t0 4L8 19zM14 5l5 5M12 21h10"/></svg>摘记</button>
+<button id="annotations"><svg viewBox="0 0 24 24"><path d="M2 5q5-3 10 0 5-3 10 0v15q-5-3-10 0-5-3-10 0zM12 5v15"/></svg>注释</button>
+<button id="focus" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><em>专注</em></button>
+<a href="#start" aria-label="回顶部" title="回顶部"><svg viewBox="0 0 24 24"><path d="M12 21V4m-7 7 7-7 7 7"/></svg></a>
 </aside>
 <dialog id="reader" aria-labelledby="panel-name">
 <form method="dialog"><strong id="panel-name">段落导航</strong><button aria-label="关闭">×</button></form>
 <div id="paragraphs"></div>
+<div id="library" hidden>
+<label>保存位置<select id="position"></select></label>
+<textarea id="thought" maxlength="3000" rows="4" placeholder="写下此段的摘记…" aria-label="摘记内容"></textarea>
+<button id="save-record"></button>
+<p id="feedback" role="status"></p>
+<div id="records"></div>
+</div>
 <div id="layout" hidden>
 <div>正文字号 <button id="smaller" aria-label="减小字号">−</button><output id="size"></output><button id="larger" aria-label="增大字号">＋</button></div>
 <div>正文字体 <button data-face="sans">黑体</button><button data-face="serif">宋体</button></div>
@@ -739,7 +806,7 @@ def build_redirects():
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>%s · 知行录</title>
+<title>%s · 毛选书屋</title>
 <link rel="canonical" href="%s%s">
 <meta http-equiv="refresh" content="0; url=%s%s">
 </head>
@@ -1048,41 +1115,50 @@ def build_quotes():
 <figcaption class="qt-src">《%s》 · <a href="works/%s.html#p%d">第 %d 段 ↗</a></figcaption>
 </figure>""" % (q["id"], q["id"], esc(q["tag"]), esc(q["text"]), esc(q["work"]), q["wid"], n, n))
     q0 = QUOTES["items"][0]
-    body = """<div class="narrow" style="padding-top:40px">
-<div class="crumb" style="font-size:14px;color:var(--ink-3)"><a href="index.html" style="color:var(--ink-3);text-decoration:none">首页</a> / 摘金句</div>
-<h1 style="font-family:var(--display);font-size:30px;font-weight:700">摘金句</h1>
-<p style="font-size:15.5px;color:var(--ink-2);margin:12px 0 18px;line-height:1.9">全卷 %d 句逐字原文。点句子生成分享卡片，点段号回原文。</p>
+    body = """<div class="wrap quotations">
+<header class="front plum"><div class="crumb"><a href="index.html">首页</a> / 摘金句</div>
+<h1>摘金句</h1>
+<p>全卷 %d 句逐字原文。点句子生成分享卡片，点段号回原文。</p></header>
+<div class="quote-desk">
 <div class="qstudio" id="qstudio">
-<figure class="qcard-prev" id="qcard-prev"><blockquote id="qcard-tx">「%s」</blockquote><footer><span id="qcard-src">《%s》 第 %d 段</span><span>知行录 · 卷一</span></footer></figure>
+<figure class="qcard-prev" id="qcard-prev"><blockquote id="qcard-tx">「%s」</blockquote><footer><span id="qcard-src">《%s》 第 %d 段</span><span>毛选书屋 · 卷一</span></footer></figure>
 <div class="qcard-acts">
 <button type="button" class="qcopy" id="qcard-theme">切换墨蓝 / 纸白</button>
 <button type="button" class="qcopy qcopy-pri" id="qcard-png" data-umami-event="quote-export-png">导出高清 PNG 卡片</button>
-</div></div>
-<div class="qt-bar">
+</div><button id="return-quote" hidden>返回所选句子 ↓</button></div>
+<section><div class="qt-bar">
 <button class="qv on" type="button" data-v="all">全部 <span>%d</span></button>
 <button class="qv" type="button" data-v="fav">收藏 <span id="favn">0</span></button>
 <button class="qcopy" type="button" id="qcopy" data-umami-event="quote-copy">复制收藏</button>
 </div>
 <div class="qt-list" id="qtlist">%s</div>
 <div class="qt-empty" id="qtempty" hidden>还没有收藏。点每句话右上角的书签，这里就会留下它。</div>
-<p class="qt-note">收藏只存在这台设备的浏览器里，不上传；要带走可点「复制收藏」或「导出高清 PNG 卡片」。</p>
+<p class="qt-note">收藏只存在这台设备的浏览器里，不上传；要带走可点「复制收藏」或「导出高清 PNG 卡片」。</p></section></div>
 </div>
-<script>(function(){var cur={t:%s,w:%s,p:%d};var box=document.getElementById('qcard-prev'),tx=document.getElementById('qcard-tx'),src=document.getElementById('qcard-src');function paint(){tx.textContent='「'+cur.t+'」';src.textContent='《'+cur.w+'》 第 '+cur.p+' 段';}document.getElementById('qtlist').addEventListener('click',function(e){if(e.target.closest('a,button'))return;var fig=e.target.closest('.qt');if(!fig)return;var qt=fig.querySelector('.qt-t'),a=fig.querySelector('.qt-src a');if(!qt)return;cur.t=qt.textContent.trim();cur.w=fig.querySelector('.qt-src').textContent.split('·')[0].trim().slice(1,-1);var m=a&&a.textContent.match(/\\d+/);cur.p=m?+m[0]:1;paint();box.scrollIntoView({block:'nearest'});});document.getElementById('qcard-theme').addEventListener('click',function(){box.classList.toggle('is-paper');});document.getElementById('qcard-png').addEventListener('click',function(){var paper=box.classList.contains('is-paper');var bg=paper?'#FAF8F3':'#18373d',fg=paper?'#1C1B19':'#F2EFE8',ln=paper?'#C5BFB1':'rgba(242,239,232,0.28)',acc=paper?'#af3526':'#E8B878';var W=1200,px=88,py=86,mw=W-px*2,lh=62,f='36px \"Kaiti SC\",\"STKaiti\",\"KaiTi\",\"Microsoft YaHei\",serif';var tctx=document.createElement('canvas').getContext('2d');tctx.font=f;var lines=[],line='';Array.from('「'+cur.t+'」').forEach(function(ch){if(tctx.measureText(line+ch).width>mw&&line){lines.push(line);line=ch;}else line+=ch;});if(line)lines.push(line);var H=Math.max(520,py*2+lines.length*lh+130);var c=document.createElement('canvas');c.width=W;c.height=H;var ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=ln;ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.fillStyle=acc;ctx.fillRect(px,py-18,48,4);ctx.fillStyle=fg;ctx.font=f;ctx.textBaseline='top';lines.forEach(function(s,i){ctx.fillText(s,px,py+14+i*lh);});var fy=H-py-44;ctx.strokeStyle=ln;ctx.beginPath();ctx.moveTo(px,fy-22);ctx.lineTo(W-px,fy-22);ctx.stroke();ctx.fillStyle=fg;ctx.font='600 22px \"PingFang SC\",\"Microsoft YaHei\",sans-serif';ctx.fillText('《'+cur.w+'》 第 '+cur.p+' 段',px,fy);ctx.textAlign='right';ctx.font='18px monospace';ctx.fillText('知行录 · 卷一',W-px,fy+3);var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='zhixinglu-'+cur.w+'-p'+cur.p+'.png';a.click();});})();</script>""" % (len(QUOTES["items"]), esc(q0["text"]), esc(q0["work"]), q0["para"], len(QUOTES["items"]), "".join(cards), json.dumps(q0["text"], ensure_ascii=False), json.dumps(q0["work"], ensure_ascii=False), q0["para"])
+<script>(function(){var cur={t:%s,w:%s,p:%d};var box=document.getElementById('qcard-prev'),tx=document.getElementById('qcard-tx'),src=document.getElementById('qcard-src');function paint(){tx.textContent='「'+cur.t+'」';src.textContent='《'+cur.w+'》 第 '+cur.p+' 段';}document.getElementById('qtlist').addEventListener('click',function(e){if(e.target.closest('a,button'))return;var fig=e.target.closest('.qt');if(!fig)return;var qt=fig.querySelector('.qt-t'),a=fig.querySelector('.qt-src a');if(!qt)return;cur.t=qt.textContent.trim();cur.w=fig.querySelector('.qt-src').textContent.split('·')[0].trim().slice(1,-1);var m=a&&a.textContent.match(/\\d+/);cur.p=m?+m[0]:1;paint();
+document.querySelector('.qt.selected')?.classList.remove('selected');
+fig.classList.add('selected');
+if(matchMedia('(max-width:900px)').matches) document.getElementById('qstudio').scrollIntoView({block:'start'});});document.getElementById('qcard-theme').addEventListener('click',function(){box.classList.toggle('is-paper');});document.getElementById('qcard-png').addEventListener('click',function(){var paper=box.classList.contains('is-paper');var bg=paper?'#FAF8F3':'#18373d',fg=paper?'#1C1B19':'#F2EFE8',ln=paper?'#C5BFB1':'rgba(242,239,232,0.28)',acc=paper?'#af3526':'#E8B878';var W=1200,px=88,py=86,mw=W-px*2,lh=62,f='36px \"Kaiti SC\",\"STKaiti\",\"KaiTi\",\"Microsoft YaHei\",serif';var tctx=document.createElement('canvas').getContext('2d');tctx.font=f;var lines=[],line='';Array.from('「'+cur.t+'」').forEach(function(ch){if(tctx.measureText(line+ch).width>mw&&line){lines.push(line);line=ch;}else line+=ch;});if(line)lines.push(line);var H=Math.max(520,py*2+lines.length*lh+130);var c=document.createElement('canvas');c.width=W;c.height=H;var ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=ln;ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.fillStyle=acc;ctx.fillRect(px,py-18,48,4);ctx.fillStyle=fg;ctx.font=f;ctx.textBaseline='top';lines.forEach(function(s,i){ctx.fillText(s,px,py+14+i*lh);});var fy=H-py-44;ctx.strokeStyle=ln;ctx.beginPath();ctx.moveTo(px,fy-22);ctx.lineTo(W-px,fy-22);ctx.stroke();ctx.fillStyle=fg;ctx.font='600 22px \"PingFang SC\",\"Microsoft YaHei\",sans-serif';ctx.fillText('《'+cur.w+'》 第 '+cur.p+' 段',px,fy);ctx.textAlign='right';ctx.font='18px monospace';ctx.fillText('毛选书屋 · 卷一',W-px,fy+3);var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='毛选书屋-'+cur.w+'-p'+cur.p+'.png';a.click();});})();</script>""" % (len(QUOTES["items"]), esc(q0["text"]), esc(q0["work"]), q0["para"], len(QUOTES["items"]), "".join(cards), json.dumps(q0["text"], ensure_ascii=False), json.dumps(q0["work"], ensure_ascii=False), q0["para"])
     write("quotes.html", page("摘金句", body, 0, "quotes"))
 
 # ---------- 9. 检索页 ----------
 def build_search():
     index = []
     for w in WORKS:
+        path = "works/%s.html" % w["id"]
+        index.append({"w": w["title"], "p": "篇名", "u": path, "t": w["title"]})
         for i, p in enumerate(w["paragraphs"], 1):
-            index.append({"w": w["title"], "p": i, "u": "works/%s.html#p%d" % (w["id"], i), "t": p})
+            index.append({"w": w["title"], "p": f"原文 · 第 {i} 段", "u": f"{path}#p{i}", "t": p})
+        for n, text in parse_notes(w["notes"]).items():
+            index.append({"w": w["title"], "p": f"注释 · 第 {n} 条", "u": f"{path}#n{n}", "t": text})
     body = """<div class="narrow" style="padding-top:40px">
 <h1 style="font-family:var(--display);font-size:30px;font-weight:700">全文检索</h1>
-<p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 4px">段落级检索——命中直接跳到段。全部 %s 个段落、%s 字。</p>
+<p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 4px">搜索篇名、原文或注释。全卷 %s 段正文、%s 条原版注释。</p>
 <input class="search-input" aria-label="检索关键词" id="sq" type="search" placeholder="输入关键词，如：实践、矛盾、调查、集中兵力……" autofocus>
-<div class="search-hint" id="hint">支持词片段匹配；点击结果跳转到阅读页对应段落。</div>
+<div id="scope" role="group" aria-label="筛选搜索结果"><button aria-pressed="true">全部</button><button>篇名</button><button>原文</button><button>注释</button></div>
+<div class="search-hint" id="hint" aria-live="polite">点击结果打开对应篇目、段落或原版注释。</div>
 <div id="results"></div>
-</div>""" % ("{:,}".format(len(index)), "{:,}".format(TOTAL_CHARS))
+</div>""" % ("{:,}".format(sum(len(w["paragraphs"]) for w in WORKS)), TOTAL_NOTES)
     body += '<script>window.__INDEX__=%s;</script>' % json.dumps(index, ensure_ascii=False)
     write("search.html", page("全文检索", body, 0, "search"))
 
@@ -1093,6 +1169,7 @@ APP_JS = r"""
   document.addEventListener('keydown', function(e){
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,textarea,dialog')) {
       e.preventDefault();
+      if (document.body.classList.contains('focused')) $('#focus').click();
       q.focus();
     }
   });
@@ -1107,6 +1184,14 @@ APP_JS = r"""
       }
     });
   }
+  document.querySelectorAll('.ticks button').forEach(button=>{
+    button.onclick = ()=>{
+      for (const item of button.parentElement.children) {
+        item.setAttribute('aria-pressed',item===button);
+        document.getElementById(item.getAttribute('aria-controls')).hidden = item!==button;
+      }
+    };
+  });
   // 今日一篇（带一句话入坑看点 + 换一篇）
   var today = document.getElementById('today');
   if (today && window.__TODAY__) {
@@ -1114,9 +1199,9 @@ APP_JS = r"""
     var curIdx = Math.floor(Math.random() * ws.length);
     function paintToday(i){
       var w = ws[i];
-      today.innerHTML = '<div><a class="t" href="' + w.u + '">' + w.t + '</a>' +
-        (w.h ? '<div class="today-hook">' + w.h + '</div>' : '') +
-        '<div class="m">' + w.d + ' · ' + w.c.toLocaleString() + ' 字 · 约 ' + w.r + '</div></div>';
+      today.innerHTML = '<a class="t" href="' + w.u + '">' + w.t + '</a>' +
+        '<div class="m">' + w.d + ' · ' + w.c.toLocaleString() + ' 字 · 约 ' + w.r + '</div>' +
+        '<p>' + w.h + '</p><a class="begin" href="' + w.u + '">开始阅读　→</a>';
     }
     paintToday(curIdx);
     var shuf = document.getElementById('today-shuffle');
@@ -1129,34 +1214,51 @@ APP_JS = r"""
   var sq = document.getElementById('sq');
   if (sq && window.__INDEX__) {
     var idx = window.__INDEX__, out = $('#results'), hint = $('#hint');
+    let scope = '全部', limit = 40;
+    const more = document.createElement('button');
+    more.id = 'more-results';
+    more.hidden = true;
+    more.textContent = '查看更多';
+    out.after(more);
+    more.onclick = () => {limit += 40; run(sq.value.trim());};
+    $('#scope').onclick = e => {
+      if (!e.target.matches('button')) return;
+      scope = e.target.textContent;
+      for (const b of $('#scope').children) b.setAttribute('aria-pressed', b===e.target);
+      limit = 40;
+      run(sq.value.trim());
+    };
     var pre = new URLSearchParams(location.search).get('q');
     if (pre) { sq.value = pre; run(pre); }
     var timer = null;
     sq.addEventListener('input', function(){
       clearTimeout(timer);
-      timer = setTimeout(function(){ run(sq.value.trim()); }, 120);
+      timer = setTimeout(function(){ limit = 40; run(sq.value.trim()); }, 120);
     });
     function esc(s){ var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
     function run(kw) {
-      if (!kw) { out.innerHTML = ''; hint.textContent = '支持词片段匹配；点击结果跳转到阅读页对应段落。'; return; }
+      more.hidden = true;
+      if (!kw) { out.innerHTML = ''; hint.textContent = '点击结果打开对应篇目、段落或原版注释。'; return; }
       var hits = [];
       for (var i = 0; i < idx.length; i++) {
         var it = idx[i];
+        if (scope!=='全部' && !it.p.startsWith(scope)) continue;
         var at = it.t.indexOf(kw);
         if (at >= 0) {
           var s = Math.max(0, at - 30), e = Math.min(it.t.length, at + kw.length + 40);
           var snip = (s>0?'……':'') + it.t.slice(s, e) + (e<it.t.length?'……':'');
-          hits.push({w: it.w, p: it.p, u: it.u, snip: snip, at: at - s});
-          if (hits.length >= 60) break;
+          hits.push({w: it.w, p: it.p, u: it.u, snip: snip});
         }
       }
-      hint.textContent = '命中 ' + hits.length + (hits.length >= 60 ? '+' : '') + ' 段';
-      out.innerHTML = hits.map(function(h){
+      hits.sort((a,b)=>Number(b.p==='篇名')-Number(a.p==='篇名'));
+      hint.textContent = '命中 ' + hits.length + ' 条';
+      more.hidden = hits.length <= limit;
+      out.innerHTML = hits.slice(0,limit).map(function(h){
         var snip = esc(h.snip);
         var mk = esc(kw);
         var at = h.snip.indexOf(kw);
         if (at >= 0) snip = esc(h.snip.slice(0, at)) + '<em>' + mk + '</em>' + esc(h.snip.slice(at + kw.length));
-        return '<a class="result" href="' + h.u + '"><div class="rw">' + esc(h.w) + ' · 第 ' + h.p + ' 段</div><div class="rt">' + snip + '</div></a>';
+        return '<a class="result" href="' + h.u + '"><div class="rw">' + esc(h.w) + ' · ' + h.p + '</div><div class="rt">' + snip + '</div></a>';
       }).join('') || '<div class="result-empty">没有命中。换个词试试——或去<a href="concepts.html" style="color:var(--teal)">概念图谱</a>按主题浏览。</div>';
     }
   }
@@ -1245,7 +1347,7 @@ APP_JS = r"""
   // 原版注释：点正文里的〔N〕就地展开那条注释，不跳页底。
   // 不用 href 的原因：注释区默认折叠，跳过去也可能是收着的；就地弹更好读。
   (function(){
-    var pop = null, opener;
+    var pop = null, opener, openedAt;
     function close(){ if (pop) { pop.parentNode.removeChild(pop); pop = null; } }
     document.addEventListener('click', function(e){
       var a = e.target && e.target.closest ? e.target.closest('.nref a') : null;
@@ -1268,6 +1370,7 @@ APP_JS = r"""
       box.appendChild(bodyT);
       document.body.appendChild(box);
       opener = a;
+      openedAt = window.scrollY;
       pop = box;
       box.focus({preventScroll:true});
 
@@ -1287,7 +1390,7 @@ APP_JS = r"""
       }
     });
     document.addEventListener('keydown', function(e){ if (pop && e.key === 'Escape') { close(); opener.focus({preventScroll:true}); } });
-    window.addEventListener('scroll', close, { passive: true });
+    window.addEventListener('scroll', ()=>{if(pop && Math.abs(window.scrollY-openedAt)>3) close();}, { passive: true });
   })();
 
   // 经典语录：本地收藏。只存 id，不存原文；localStorage 不可用时只在本次会话内有效。
@@ -1386,11 +1489,26 @@ APP_JS = r"""
     });
   });
 
+  if($('#qtlist')){
+    const back=$('#return-quote');
+    $('#qtlist').addEventListener('click',()=>{
+      back.hidden=!$('.qt.selected')?.offsetHeight;
+    });
+    back.onclick=()=>{
+      const selected=$('.qt.selected .qt-t');
+      if(selected){
+        selected.scrollIntoView({block:'center'});
+        selected.focus({preventScroll:true});
+      }
+    };
+    document.querySelectorAll('.qv').forEach(btn=>btn.addEventListener('click',()=>{back.hidden=true}));
+  }
+
   const dialog = $('#reader');
   if (dialog) {
     const list = $('#paragraphs'), panel = $('#layout'), article = $('.article');
     const paras = Array.from(article.children);
-    const state = {size:18,face:'sans',space:'2.05'};
+    const state = {size:innerWidth<680?18:20,face:'serif',space:'2.05'};
     try {
       const saved = JSON.parse(localStorage.getItem('zxl.typesetting'));
       if (saved && Number.isInteger(saved.size) && saved.size>=16 && saved.size<=24
@@ -1433,7 +1551,106 @@ APP_JS = r"""
       if(anchor) window.scrollBy({top:anchor.getBoundingClientRect().top-y,behavior:'instant'});
       try { localStorage.setItem('zxl.typesetting',JSON.stringify(state)); } catch {}
     });
+    const library = $('#library'), position = $('#position'), thought = $('#thought');
+    const notes = $('.notes-toggle');
+    function revealNote(){
+      if (!/^#n[0-9]+$/.test(location.hash)) return;
+      const note = document.getElementById(location.hash.slice(1));
+      if (notes && note) {
+        notes.open = true;
+        note.scrollIntoView({block:note.offsetHeight>innerHeight-220?'start':'center',behavior:'instant'});
+      }
+    }
+    addEventListener('hashchange',revealNote);
+    addEventListener('load',revealNote);
+    $('#annotations').onclick = ()=>{
+      notes.open = true;
+      notes.scrollIntoView({block:'start'});
+      notes.querySelector('summary').focus({preventScroll:true});
+    };
+    function toggleFocus(){
+      const top=article.getBoundingClientRect().top;
+      const on=document.body.classList.toggle('focused');
+      if (top<100) window.scrollBy({top:article.getBoundingClientRect().top-top,behavior:'instant'});
+      $('#focus').setAttribute('aria-pressed',on);
+      $('#focus em').textContent=on?'退出':'专注';
+    }
+    $('#focus').onclick = toggleFocus;
+    document.addEventListener('keydown',e=>{
+      if (e.key==='Escape' && !dialog.open && document.body.classList.contains('focused')) toggleFocus();
+    });
+
+    // 全卷共用书签与摘记。每段可保存一条摘记，再次打开可以修改。
+    const work=location.pathname.split('/').pop();
+    const title=$('.read-head h1').textContent;
+    function preview(p){
+      const copy=p.cloneNode(true);
+      copy.querySelector('.pno').remove();
+      return copy.textContent.slice(0,48);
+    }
+    function openLibrary(memo){
+      list.hidden=panel.hidden=true;
+      library.hidden=false;
+      const kind=memo?'摘记':'书签', key=memo?'zxl.memos':'zxl.bookmarks';
+      $('#panel-name').textContent='全卷'+kind;
+      const feedback=$('#feedback');
+      feedback.textContent='仅保存在本机浏览器中';
+      let records=[];
+      try {
+        records=JSON.parse(localStorage.getItem(key)||'[]').filter(r=>
+          /^v1-0(0[1-9]|1[0-8])\.html$/.test(r.work) && /^p[1-9]\d*$/.test(r.id));
+      } catch { feedback.textContent='无法读取本机记录'; }
+      const selected=getSelection()?.anchorNode?.parentElement?.closest('.para');
+      const current=selected || paras.find(p=>p.getBoundingClientRect().bottom>Math.min(190,innerHeight*.32)) || paras.at(-1);
+      if(!position.length) paras.forEach((p,i)=>position.add(new Option('第 '+(i+1)+' 段　'+preview(p),p.id)));
+      position.value=current.id;
+      thought.hidden=!memo;
+      const matches=r=>r.work===work && r.id===position.value;
+      function refresh(){
+        const existing=records.find(matches);
+        thought.value=existing?.text||'';
+        $('#save-record').textContent=existing&&memo?'更新摘记':'保存'+kind;
+        $('#save-record').disabled=!!existing&&!memo;
+        const container=$('#records');
+        container.replaceChildren();
+        for(const r of records){
+          const row=document.createElement('div'), link=document.createElement('a'), del=document.createElement('button');
+          link.href=r.work+'#'+r.id;
+          link.textContent=r.title+' · 第 '+r.id.slice(1)+' 段';
+          link.onclick=()=>dialog.close();
+          del.textContent='删除';
+          del.onclick=()=>{
+            if (memo&&!confirm('删除这条摘记？')) return;
+            save(records.filter(item=>item!==r),'已删除');
+          };
+          const body=document.createElement('p');
+          body.textContent=r.text || r.preview;
+          row.append(link,del,body);
+          container.append(row);
+        }
+      }
+      function save(next,message){
+        try {localStorage.setItem(key,JSON.stringify(next));}
+        catch {feedback.textContent='保存失败，请检查浏览器存储权限或空间';return;}
+        records=next;
+        feedback.textContent=message;
+        refresh();
+      }
+      position.onchange=refresh;
+      $('#save-record').onclick=()=>{
+        const id=position.value, text=memo?thought.value.trim():'';
+        if (memo&&!text){feedback.textContent='请先填写摘记';thought.focus();return;}
+        const record={work,id,title,text,preview:preview(document.getElementById(id))};
+        save([record,...records.filter(r=>!matches(r))],kind+'已保存');
+      };
+      refresh();
+      dialog.showModal();
+      dialog.scrollTop=0;
+    }
+    $('#bookmark').onclick=()=>openLibrary(false);
+    $('#memo').onclick=()=>openLibrary(true);
     function show(index){
+      library.hidden=true;
       list.hidden = !index;
       panel.hidden = index;
       $('#panel-name').textContent = index ? '段落导航' : '阅读排版';
@@ -1443,9 +1660,7 @@ APP_JS = r"""
           a.href = '#'+p.id;
           const num = document.createElement('span');
           num.textContent = String(i+1).padStart(2,'0');
-          const copy = p.cloneNode(true);
-          copy.querySelector('.pno').remove();
-          a.append(num,copy.textContent.slice(0,40));
+          a.append(num,preview(p));
           a.onclick = ()=>dialog.close();
           list.append(a);
         });

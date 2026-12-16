@@ -56,6 +56,20 @@ if len(vers) != 1:
     errors.append("CSS 版本号不一致：%s" % sorted(vers))
 css_ver = vers.pop() if vers else "?"
 
+# 搜索页和首页刻痕须覆盖全卷，包括没有对应正文上标的原版注释。
+search = open(os.path.join(SITE, "search.html"), encoding="utf-8").read()
+index = json.loads(search.split("window.__INDEX__=", 1)[1].split(";</script>", 1)[0])
+indexed = {hit["u"]: hit["t"] for hit in index}
+home = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
+for year in {w["dateKey"][:4] for w in works}:
+    group = [w["id"] for w in works if w["dateKey"].startswith(year)]
+    ticks = re.search(r'aria-controls="y%s"[^>]*><span>(.*?)</span>' % year, home)
+    panel = re.search(r'id="y%s"[^>]*>(.*?)</div>' % year, home, re.S)
+    if not ticks or ticks.group(1).count("<i>") != len(group):
+        errors.append("%s 年刻痕数量不符" % year)
+    if not panel or re.findall(r'href="works/([\w-]+)\.html"', panel.group(1)) != group:
+        errors.append("%s 年篇目排列不符" % year)
+
 # ---------- 4. 注释锚点配对 ----------
 n_ref = n_item = n_back = 0
 for w in works:
@@ -74,6 +88,15 @@ for w in works:
     refs = set(re.findall(r'class="nref" id="r(\d+)"', html))
     items = set(re.findall(r'class="note-item" id="n(\d+)"', html))
     backs = set(re.findall(r'class="note-back" href="#r(\d+)"', html))
+    path = "works/%s.html" % w["id"]
+    if indexed.get(path) != w["title"]:
+        errors.append("检索篇名不符 " + path)
+    for i, source in enumerate(w["paragraphs"], 1):
+        if indexed.get(path + "#p%d" % i) != source:
+            errors.append("检索正文不符 %s 第%d段" % (path, i))
+    for n in items:
+        if not indexed.get(path + "#n" + n):
+            errors.append("缺少注释检索 %s 第%s条" % (path, n))
     n_ref += len(refs); n_item += len(items); n_back += len(backs)
     if refs - items:
         errors.append("%s：正文上标无对应注释 %s" % (w["id"], sorted(refs - items)))

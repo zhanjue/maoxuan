@@ -4,6 +4,7 @@
   document.addEventListener('keydown', function(e){
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,textarea,dialog')) {
       e.preventDefault();
+      if (document.body.classList.contains('focused')) $('#focus').click();
       q.focus();
     }
   });
@@ -18,6 +19,14 @@
       }
     });
   }
+  document.querySelectorAll('.ticks button').forEach(button=>{
+    button.onclick = ()=>{
+      for (const item of button.parentElement.children) {
+        item.setAttribute('aria-pressed',item===button);
+        document.getElementById(item.getAttribute('aria-controls')).hidden = item!==button;
+      }
+    };
+  });
   // 今日一篇（带一句话入坑看点 + 换一篇）
   var today = document.getElementById('today');
   if (today && window.__TODAY__) {
@@ -25,9 +34,9 @@
     var curIdx = Math.floor(Math.random() * ws.length);
     function paintToday(i){
       var w = ws[i];
-      today.innerHTML = '<div><a class="t" href="' + w.u + '">' + w.t + '</a>' +
-        (w.h ? '<div class="today-hook">' + w.h + '</div>' : '') +
-        '<div class="m">' + w.d + ' · ' + w.c.toLocaleString() + ' 字 · 约 ' + w.r + '</div></div>';
+      today.innerHTML = '<a class="t" href="' + w.u + '">' + w.t + '</a>' +
+        '<div class="m">' + w.d + ' · ' + w.c.toLocaleString() + ' 字 · 约 ' + w.r + '</div>' +
+        '<p>' + w.h + '</p><a class="begin" href="' + w.u + '">开始阅读　→</a>';
     }
     paintToday(curIdx);
     var shuf = document.getElementById('today-shuffle');
@@ -40,34 +49,51 @@
   var sq = document.getElementById('sq');
   if (sq && window.__INDEX__) {
     var idx = window.__INDEX__, out = $('#results'), hint = $('#hint');
+    let scope = '全部', limit = 40;
+    const more = document.createElement('button');
+    more.id = 'more-results';
+    more.hidden = true;
+    more.textContent = '查看更多';
+    out.after(more);
+    more.onclick = () => {limit += 40; run(sq.value.trim());};
+    $('#scope').onclick = e => {
+      if (!e.target.matches('button')) return;
+      scope = e.target.textContent;
+      for (const b of $('#scope').children) b.setAttribute('aria-pressed', b===e.target);
+      limit = 40;
+      run(sq.value.trim());
+    };
     var pre = new URLSearchParams(location.search).get('q');
     if (pre) { sq.value = pre; run(pre); }
     var timer = null;
     sq.addEventListener('input', function(){
       clearTimeout(timer);
-      timer = setTimeout(function(){ run(sq.value.trim()); }, 120);
+      timer = setTimeout(function(){ limit = 40; run(sq.value.trim()); }, 120);
     });
     function esc(s){ var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
     function run(kw) {
-      if (!kw) { out.innerHTML = ''; hint.textContent = '支持词片段匹配；点击结果跳转到阅读页对应段落。'; return; }
+      more.hidden = true;
+      if (!kw) { out.innerHTML = ''; hint.textContent = '点击结果打开对应篇目、段落或原版注释。'; return; }
       var hits = [];
       for (var i = 0; i < idx.length; i++) {
         var it = idx[i];
+        if (scope!=='全部' && !it.p.startsWith(scope)) continue;
         var at = it.t.indexOf(kw);
         if (at >= 0) {
           var s = Math.max(0, at - 30), e = Math.min(it.t.length, at + kw.length + 40);
           var snip = (s>0?'……':'') + it.t.slice(s, e) + (e<it.t.length?'……':'');
-          hits.push({w: it.w, p: it.p, u: it.u, snip: snip, at: at - s});
-          if (hits.length >= 60) break;
+          hits.push({w: it.w, p: it.p, u: it.u, snip: snip});
         }
       }
-      hint.textContent = '命中 ' + hits.length + (hits.length >= 60 ? '+' : '') + ' 段';
-      out.innerHTML = hits.map(function(h){
+      hits.sort((a,b)=>Number(b.p==='篇名')-Number(a.p==='篇名'));
+      hint.textContent = '命中 ' + hits.length + ' 条';
+      more.hidden = hits.length <= limit;
+      out.innerHTML = hits.slice(0,limit).map(function(h){
         var snip = esc(h.snip);
         var mk = esc(kw);
         var at = h.snip.indexOf(kw);
         if (at >= 0) snip = esc(h.snip.slice(0, at)) + '<em>' + mk + '</em>' + esc(h.snip.slice(at + kw.length));
-        return '<a class="result" href="' + h.u + '"><div class="rw">' + esc(h.w) + ' · 第 ' + h.p + ' 段</div><div class="rt">' + snip + '</div></a>';
+        return '<a class="result" href="' + h.u + '"><div class="rw">' + esc(h.w) + ' · ' + h.p + '</div><div class="rt">' + snip + '</div></a>';
       }).join('') || '<div class="result-empty">没有命中。换个词试试——或去<a href="concepts.html" style="color:var(--teal)">概念图谱</a>按主题浏览。</div>';
     }
   }
@@ -156,7 +182,7 @@
   // 原版注释：点正文里的〔N〕就地展开那条注释，不跳页底。
   // 不用 href 的原因：注释区默认折叠，跳过去也可能是收着的；就地弹更好读。
   (function(){
-    var pop = null, opener;
+    var pop = null, opener, openedAt;
     function close(){ if (pop) { pop.parentNode.removeChild(pop); pop = null; } }
     document.addEventListener('click', function(e){
       var a = e.target && e.target.closest ? e.target.closest('.nref a') : null;
@@ -179,6 +205,7 @@
       box.appendChild(bodyT);
       document.body.appendChild(box);
       opener = a;
+      openedAt = window.scrollY;
       pop = box;
       box.focus({preventScroll:true});
 
@@ -198,7 +225,7 @@
       }
     });
     document.addEventListener('keydown', function(e){ if (pop && e.key === 'Escape') { close(); opener.focus({preventScroll:true}); } });
-    window.addEventListener('scroll', close, { passive: true });
+    window.addEventListener('scroll', ()=>{if(pop && Math.abs(window.scrollY-openedAt)>3) close();}, { passive: true });
   })();
 
   // 经典语录：本地收藏。只存 id，不存原文；localStorage 不可用时只在本次会话内有效。
@@ -297,11 +324,26 @@
     });
   });
 
+  if($('#qtlist')){
+    const back=$('#return-quote');
+    $('#qtlist').addEventListener('click',()=>{
+      back.hidden=!$('.qt.selected')?.offsetHeight;
+    });
+    back.onclick=()=>{
+      const selected=$('.qt.selected .qt-t');
+      if(selected){
+        selected.scrollIntoView({block:'center'});
+        selected.focus({preventScroll:true});
+      }
+    };
+    document.querySelectorAll('.qv').forEach(btn=>btn.addEventListener('click',()=>{back.hidden=true}));
+  }
+
   const dialog = $('#reader');
   if (dialog) {
     const list = $('#paragraphs'), panel = $('#layout'), article = $('.article');
     const paras = Array.from(article.children);
-    const state = {size:18,face:'sans',space:'2.05'};
+    const state = {size:innerWidth<680?18:20,face:'serif',space:'2.05'};
     try {
       const saved = JSON.parse(localStorage.getItem('zxl.typesetting'));
       if (saved && Number.isInteger(saved.size) && saved.size>=16 && saved.size<=24
@@ -344,7 +386,106 @@
       if(anchor) window.scrollBy({top:anchor.getBoundingClientRect().top-y,behavior:'instant'});
       try { localStorage.setItem('zxl.typesetting',JSON.stringify(state)); } catch {}
     });
+    const library = $('#library'), position = $('#position'), thought = $('#thought');
+    const notes = $('.notes-toggle');
+    function revealNote(){
+      if (!/^#n[0-9]+$/.test(location.hash)) return;
+      const note = document.getElementById(location.hash.slice(1));
+      if (notes && note) {
+        notes.open = true;
+        note.scrollIntoView({block:note.offsetHeight>innerHeight-220?'start':'center',behavior:'instant'});
+      }
+    }
+    addEventListener('hashchange',revealNote);
+    addEventListener('load',revealNote);
+    $('#annotations').onclick = ()=>{
+      notes.open = true;
+      notes.scrollIntoView({block:'start'});
+      notes.querySelector('summary').focus({preventScroll:true});
+    };
+    function toggleFocus(){
+      const top=article.getBoundingClientRect().top;
+      const on=document.body.classList.toggle('focused');
+      if (top<100) window.scrollBy({top:article.getBoundingClientRect().top-top,behavior:'instant'});
+      $('#focus').setAttribute('aria-pressed',on);
+      $('#focus em').textContent=on?'退出':'专注';
+    }
+    $('#focus').onclick = toggleFocus;
+    document.addEventListener('keydown',e=>{
+      if (e.key==='Escape' && !dialog.open && document.body.classList.contains('focused')) toggleFocus();
+    });
+
+    // 全卷共用书签与摘记。每段可保存一条摘记，再次打开可以修改。
+    const work=location.pathname.split('/').pop();
+    const title=$('.read-head h1').textContent;
+    function preview(p){
+      const copy=p.cloneNode(true);
+      copy.querySelector('.pno').remove();
+      return copy.textContent.slice(0,48);
+    }
+    function openLibrary(memo){
+      list.hidden=panel.hidden=true;
+      library.hidden=false;
+      const kind=memo?'摘记':'书签', key=memo?'zxl.memos':'zxl.bookmarks';
+      $('#panel-name').textContent='全卷'+kind;
+      const feedback=$('#feedback');
+      feedback.textContent='仅保存在本机浏览器中';
+      let records=[];
+      try {
+        records=JSON.parse(localStorage.getItem(key)||'[]').filter(r=>
+          /^v1-0(0[1-9]|1[0-8])\.html$/.test(r.work) && /^p[1-9]\d*$/.test(r.id));
+      } catch { feedback.textContent='无法读取本机记录'; }
+      const selected=getSelection()?.anchorNode?.parentElement?.closest('.para');
+      const current=selected || paras.find(p=>p.getBoundingClientRect().bottom>Math.min(190,innerHeight*.32)) || paras.at(-1);
+      if(!position.length) paras.forEach((p,i)=>position.add(new Option('第 '+(i+1)+' 段　'+preview(p),p.id)));
+      position.value=current.id;
+      thought.hidden=!memo;
+      const matches=r=>r.work===work && r.id===position.value;
+      function refresh(){
+        const existing=records.find(matches);
+        thought.value=existing?.text||'';
+        $('#save-record').textContent=existing&&memo?'更新摘记':'保存'+kind;
+        $('#save-record').disabled=!!existing&&!memo;
+        const container=$('#records');
+        container.replaceChildren();
+        for(const r of records){
+          const row=document.createElement('div'), link=document.createElement('a'), del=document.createElement('button');
+          link.href=r.work+'#'+r.id;
+          link.textContent=r.title+' · 第 '+r.id.slice(1)+' 段';
+          link.onclick=()=>dialog.close();
+          del.textContent='删除';
+          del.onclick=()=>{
+            if (memo&&!confirm('删除这条摘记？')) return;
+            save(records.filter(item=>item!==r),'已删除');
+          };
+          const body=document.createElement('p');
+          body.textContent=r.text || r.preview;
+          row.append(link,del,body);
+          container.append(row);
+        }
+      }
+      function save(next,message){
+        try {localStorage.setItem(key,JSON.stringify(next));}
+        catch {feedback.textContent='保存失败，请检查浏览器存储权限或空间';return;}
+        records=next;
+        feedback.textContent=message;
+        refresh();
+      }
+      position.onchange=refresh;
+      $('#save-record').onclick=()=>{
+        const id=position.value, text=memo?thought.value.trim():'';
+        if (memo&&!text){feedback.textContent='请先填写摘记';thought.focus();return;}
+        const record={work,id,title,text,preview:preview(document.getElementById(id))};
+        save([record,...records.filter(r=>!matches(r))],kind+'已保存');
+      };
+      refresh();
+      dialog.showModal();
+      dialog.scrollTop=0;
+    }
+    $('#bookmark').onclick=()=>openLibrary(false);
+    $('#memo').onclick=()=>openLibrary(true);
     function show(index){
+      library.hidden=true;
       list.hidden = !index;
       panel.hidden = index;
       $('#panel-name').textContent = index ? '段落导航' : '阅读排版';
@@ -354,9 +495,7 @@
           a.href = '#'+p.id;
           const num = document.createElement('span');
           num.textContent = String(i+1).padStart(2,'0');
-          const copy = p.cloneNode(true);
-          copy.querySelector('.pno').remove();
-          a.append(num,copy.textContent.slice(0,40));
+          a.append(num,preview(p));
           a.onclick = ()=>dialog.close();
           list.append(a);
         });
