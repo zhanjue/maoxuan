@@ -251,7 +251,7 @@ def page(title, body, depth, active=""):
 <title>%s · 毛选书屋</title>
 <meta name="description" content="%s">
 <link rel="preload" href="%sassets/heading.woff2?v=1000" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="%sassets/style.css?v=1000">%s
+<link rel="stylesheet" href="%sassets/style.css?v=1001">%s
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
@@ -325,10 +325,9 @@ def build_index():
         picks.append(f"""<a class="question" href="works/{w['id']}.html">
 <i>0{n}</i><div><strong>{question}</strong><small>《{esc(w['title'])}》· 约 {read_time(w['charCount'])}</small></div><span aria-hidden="true">→</span></a>""")
     body = """
-<script>
-  document.documentElement.dataset.cover = new URLSearchParams(location.search).get('cover') || '1';
-</script>
-<section class="cover"><div class="wrap">
+<section class="cover">
+<img class="cover-art" src="assets/cover.jpg" width="1344" height="756" alt="" fetchpriority="high">
+<div class="wrap">
 <div class="years">1925 <i></i> 1937</div>
 <h1>毛泽东选集<span>第一卷</span></h1>
 <p>人民出版社　·　18 篇著作　·　314 条原版注释</p>

@@ -721,24 +721,16 @@ html{scroll-padding-top:94px;line-break:strict}
 .searchbox input{width:100%;font:14px var(--text);padding:0 36px;height:38px;border:1px solid var(--line);border-radius:22px;background:#f5f3eb;color:var(--ink)}
 .searchbox input:focus{background:white;outline:2px solid var(--teal);padding-right:10px}
 .searchbox input:focus+kbd,.searchbox input:not(:placeholder-shown)+kbd{display:none}
-.cover{
- --art:url(cover-1.webp);
- --veil:linear-gradient(90deg,#f8f5ec 10%,#f8f5ece6 29%,transparent 51%);
- background-color:#f8f5ec;
- background-repeat:no-repeat;
- background-image:var(--veil),var(--art);
- background-position:right bottom;
- background-size:min(100%,1434px) 100%,auto 100%;
- border-bottom:1px solid var(--rule)
+.cover{display:grid;grid-template-columns:100%;background:#f8f5ec;border-bottom:1px solid var(--rule)}
+.cover-art{
+ grid-area:1/1;justify-self:end;align-self:center;
+ width:min(67vw,clamp(1100px,57vw,1344px));height:auto;
+ mask-image:linear-gradient(90deg,transparent,#000 32%)
 }
-[data-cover="2"] .cover{--art:url(cover-2.webp)}
-[data-cover="3"] .cover{--art:url(cover-3.webp)}
-[data-cover="4"] .cover{--art:url(cover-4.webp)}
-[data-cover="5"] .cover{--art:url(cover-5.webp)}
-@media(max-width:680px){
- [data-cover="5"] .cover{--veil:linear-gradient(#f8f5ec,transparent 5%)}
+.cover .wrap{
+ grid-area:1/1;position:relative;width:100%;padding-block:24px;
+ display:flex;flex-direction:column;justify-content:center;align-items:start
 }
-.cover .wrap{height:clamp(360px,30vw,478px);display:flex;flex-direction:column;justify-content:center;align-items:start}
 .years{display:flex;align-items:center;gap:14px;color:var(--red);font:600 17px Georgia,serif;letter-spacing:.16em}
 .years i{width:64px;background:currentColor;height:1px}
 .cover h1{display:flex;align-items:center;font:800 clamp(46px,5.15vw,78px)/1.32 var(--display);letter-spacing:.065em;margin:19px 0 15px -.05em}
@@ -846,21 +838,16 @@ html:has(dialog[open]){overflow:hidden}
  .wrap,.topbar-in{padding-inline:20px}
  .leaves{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}
  .cover p{font-size:14px;letter-spacing:0}
+ .cover .wrap{padding-block:18px}
  .cover h1{font-size:42px}
- .cover .wrap{height:320px}
  .open-book a{font-size:15px;padding:0 16px;min-height:44px}
  .work-row .dt{width:auto}
  .work-row .ct{display:none}
  .work-row .tt{font-size:18px}
 }
 @media(max-width:680px){
- .cover{
-  --art-height:clamp(210px,56vw,280px);
-  --veil:linear-gradient(#f8f5ec,transparent 12%);
-  background-size:100% var(--art-height),auto var(--art-height);
-  background-position:center bottom,83% bottom
- }
- .cover .wrap{height:auto;justify-content:flex-start;align-items:center;padding-block:27px calc(var(--art-height) + 10px)}
+ .cover-art{grid-area:2/1;width:100%;mask-image:linear-gradient(transparent,#000 10%)}
+ .cover .wrap{align-items:center;padding-block:27px 10px}
  .years{font-size:14px}
  .cover h1{font-size:clamp(36px,10.5vw,50px);margin:10px 0}
  .cover h1 span{font-size:12px}
@@ -967,16 +954,7 @@ html:has(dialog[open]){overflow:hidden}
 }
 
 @media(min-width:861px) and (max-width:1199px){
- .cover .wrap{height:clamp(320px,32vw,360px)}
- .cover{background-position:center,right -6vw bottom;--veil:linear-gradient(90deg,#f8f5ec 14%,#f8f5ecdf 31%,transparent 54%)}
  .cover p{font-size:14px}
-}
-@media(min-width:681px) and (max-width:860px){
- .cover{
-  --veil:linear-gradient(90deg,#f8f5ec 20%,#f8f5eced 37%,transparent 64%);
-  background-position:center,right -100px bottom
- }
- [data-cover="3"] .cover{background-position:center,right -150px bottom}
 }
 .pick h3 span{white-space:nowrap}
 
