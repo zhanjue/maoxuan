@@ -235,7 +235,7 @@ WORK_HOOKS = {
 
 def page(title, body, depth, active=""):
     p = "../" * depth
-    page_assets = '\n<link rel="stylesheet" href="assets/home.css?v=2">' if active == "index" else ""
+    page_assets = '\n<link rel="stylesheet" href="assets/home.css?v=3">' if active == "index" else ""
     nav = []
     for href, label, _ in NAV:
         cls = ' class="on" aria-current="page"' if href.startswith(active) and active else ""
