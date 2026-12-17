@@ -135,7 +135,7 @@ for w in works:
     if "guide-after" not in html:
         errors.append("%s：缺篇尾导读" % w["id"])
     n_q += len(rd.get("before", [])) + len(rd.get("after", []))
-    for item in rd.get("after", []):
+    for item in rd.get("before", []) + rd.get("after", []):
         for n, cue in zip(item.get("paras", []), item.get("cue", [])):
             if not (0 < n <= len(w["paragraphs"])):
                 errors.append("%s 导读段号越界 p%d" % (w["id"], n))

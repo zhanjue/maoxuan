@@ -31,11 +31,7 @@
   var today = document.getElementById('today');
   if (today && window.__TODAY__) {
     var ws = window.__TODAY__;
-    // Avoid repeating the four introductory works on first load only.
-    const featured = new Set(Array.from(document.querySelectorAll('.pick'), a => a.getAttribute('href')));
-    const others = ws.filter(w => !featured.has(w.u));
-    const pool = others.length ? others : ws;
-    var curIdx = ws.indexOf(pool[Math.floor(Math.random() * pool.length)]);
+    var curIdx = Math.floor(Math.random() * ws.length);
     function paintToday(i){
       var w = ws[i];
       today.innerHTML = '<a class="t" href="' + w.u + '">' + w.t + '</a>' +

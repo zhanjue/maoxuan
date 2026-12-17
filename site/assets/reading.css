@@ -1,0 +1,86 @@
+html:has(.preface){scroll-behavior:auto}
+.preface{background:#f8f3e8;border-block:1px solid #ded4bf;margin-bottom:8px;padding:0 18px 4px}
+.preface summary{cursor:pointer;color:var(--ink)}
+.preface .source small{margin:0}
+.preface>summary{font:700 18px/46px var(--display)}
+.preface>summary::marker{color:var(--red);font-size:14px}
+.preface>summary small{font:13px var(--text);color:var(--ink-3);margin-left:10px}
+.guide-before{list-style:none;margin:0;padding:0}
+.source{border-top:1px solid #e7decf}
+.source summary{display:grid;grid-template-columns:30px 1fr auto;gap:6px;align-items:baseline;padding:8px 0;min-height:44px;font:16px/1.7 var(--text)}
+.source summary::-webkit-details-marker{display:none}
+.source i{font:16px Georgia;color:var(--red)}
+.preface .source small{font-size:13px;color:var(--red);white-space:nowrap}
+.source summary:hover small{text-decoration:underline;text-underline-offset:4px}
+.source:not([open]) small span:last-child,.source[open] small span:first-child{display:none}
+.source div{display:flex;flex-wrap:wrap;gap:0 12px;padding-left:36px}
+.source a{font-size:14px;color:var(--red);line-height:40px;text-underline-offset:4px}
+@media(max-width:680px){
+ .preface{padding-inline:12px}
+ .source summary{grid-template-columns:22px 1fr auto;font-size:15px;line-height:1.6}
+ .source div{padding-left:28px}
+ .source a{line-height:44px}
+}
+
+/* 全卷目录与阅读历史 */
+.catalog .front{--leaf:url(leaf0.webp)}
+.encyclopedia .front{--leaf:url(leaf2.webp)}
+.catalog [hidden]{display:none}
+.topbar-in:has(#history-open){grid-template-columns:1fr auto 1fr 44px;column-gap:10px}
+#history-open,#history button{width:44px;height:44px;display:grid;place-items:center;position:relative;background:none;border:0;color:var(--ink);font-size:24px;cursor:pointer}
+#history-open.marked:after{content:"";position:absolute;top:7px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--paper)}
+#history{margin:auto;width:min(520px,92vw);max-height:75dvh;background:var(--paper);color:var(--ink);border:0;border-radius:6px;padding:0 20px 14px}
+#history::backdrop{background:#17252466}
+#history form,#history a,.resume{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 0;color:inherit;text-decoration:none;border-bottom:1px solid var(--rule)}
+#history form{padding:6px 0;font:700 20px var(--display)}
+#history-list{padding-top:12px}
+.resume{background:#f6eddd;border-color:#e3d6bf;padding:18px 22px;margin-bottom:20px}
+.resume span:first-child{padding-right:16px;border-right:1px solid #d3c4ae;white-space:nowrap}
+.resume strong{margin-right:auto;font:700 19px/1.55 var(--display)}
+#history a span,.resume span:last-child,#history a:hover,#history-open:hover,.resume:hover strong{color:var(--red);white-space:nowrap}
+#history a:hover,.resume:hover strong{white-space:normal}
+.duration{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.duration button{border:1px solid var(--rule);background:none;color:var(--ink);font:16px var(--text);min-height:44px;padding:0 15px;border-radius:4px;cursor:pointer}
+.duration button:hover{border-color:var(--red)}
+.duration button[aria-pressed=true],.encyclopedia .enc-tab.on{background:var(--red);color:#fff;border-color:var(--red)}
+.duration output{margin-left:auto;font-size:15px;color:var(--ink-2)}
+@media(max-width:1100px){
+ .topbar-in:has(#history-open) .searchbox{width:min(200px,22vw)}
+}
+@media(max-width:860px){
+ .topbar-in:has(#history-open){grid-template-columns:auto minmax(0,1fr) 40px;column-gap:6px}
+ .topbar-in:has(#history-open) .searchbox{width:min(100%,245px)}
+ .catalog .work-row .ct{display:block;width:auto;font-size:13px}
+}
+@media(max-width:680px){
+ .topbar-in:has(#history-open) .searchbox kbd{display:none}
+ .topbar-in:has(#history-open) input{padding-right:4px}
+ .duration{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+ .duration button{font-size:14px;padding:0 4px}
+ .duration output{grid-column:1/-1;font-size:13px}
+ .resume{display:grid;grid-template-columns:1fr auto;gap:5px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+ .resume span:first-child{border:0}
+ .resume span:last-child{grid-area:1/2}
+ .resume strong{grid-column:1/-1;font-size:17px}
+ .catalog .work-row .ct{grid-column:2;text-align:left}
+}
+
+/* 百科卡片的首条引文提示 */
+.encyclopedia .enc-tabs{background:#f7f1e6}
+.encyclopedia .cc{display:flex;flex-direction:column;border:1px solid #e4dac7;border-radius:5px;background:#fffaf0;padding:18px 20px;color:var(--ink)}
+.encyclopedia .cc .nm{font-size:21px;line-height:1.48;margin:0;text-wrap:balance}
+.encyclopedia .cc .one{display:block;overflow:visible;line-height:1.7;margin:9px 0 17px;text-wrap:pretty}
+.encyclopedia .cc small{margin-top:auto;display:flex;gap:8px;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid #e9dfce;color:#705e48;font:13px/1.6 var(--text)}
+.encyclopedia .cc small span{color:var(--red);font-size:18px}
+.encyclopedia .cc:is(:hover,:focus-visible){border-color:#c58970;background:#fffdf7;box-shadow:0 4px 14px #80512510;transform:none}
+.encyclopedia .cc:is(:hover,:focus-visible) .nm{color:var(--red)}
+@media(prefers-reduced-motion:no-preference){
+ .encyclopedia .cc small span{transition:transform .2s}
+ .encyclopedia .cc:is(:hover,:focus-visible) small span{transform:translateX(4px)}
+}
+@media(max-width:680px){
+ .encyclopedia .cc{padding:14px 16px}
+ .encyclopedia .cc .nm{font-size:19px}
+ .encyclopedia .cc .one{margin:6px 0 12px}
+ .encyclopedia .cc small{padding-top:7px}
+}

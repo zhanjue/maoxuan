@@ -235,11 +235,17 @@ WORK_HOOKS = {
 
 def page(title, body, depth, active=""):
     p = "../" * depth
+    page_assets = '\n<link rel="stylesheet" href="assets/home.css?v=2">' if active == "index" else ""
     nav = []
     for href, label, _ in NAV:
         cls = ' class="on" aria-current="page"' if href.startswith(active) and active else ""
         nav.append('<a href="%s%s"%s>%s</a>' % (p, href, cls, label))
-    asset_version = "1006" if active == "index" else "1002"
+    history = """<button id="history-open" type="button" title="阅读历史" aria-label="阅读历史" aria-haspopup="dialog">
+<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l4 2"/></svg></button>""" if active == "works" and not depth else ""
+    if active == "works" or (active == "concepts" and not depth):
+        page_assets = f'\n<link rel="stylesheet" href="{p}assets/reading.css?v=1">'
+    if active == "works":
+        page_assets += f'\n<script defer src="{p}assets/reading.js?v=1"></script>'
     umami = (
         '\n<script defer src="https://cloud.umami.is/script.js" data-website-id="%s"></script>' % UMAMI_WEBSITE_ID
         if UMAMI_WEBSITE_ID else ""
@@ -252,13 +258,13 @@ def page(title, body, depth, active=""):
 <title>%s · 毛选书屋</title>
 <meta name="description" content="%s">
 <link rel="preload" href="%sassets/heading.woff2?v=1000" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="%sassets/style.css?v=%s">%s
+<link rel="stylesheet" href="%sassets/style.css?v=1002">%s%s
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
 <a class="brand" href="%sindex.html"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="5" fill="#b13222"/><path d="M6 10q6-1 12 3q6-4 12-3v16q-6-1-12 3q-6-4-12-3ZM18 13v16M9 15l6 2m-6 2 6 2m6-4 6-2m-6 6 6-2" stroke="#fff9e9" stroke-width="1.7" fill="none"/></svg>毛选书屋</a>
 <nav class="nav" id="nav" aria-label="主导航">%s</nav>
-<div class="searchbox"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="搜索篇名、原文或注释" aria-keyshortcuts="/" placeholder="搜索篇名、原文或注释" enterkeyhint="search" autocomplete="off" data-root="%s"><kbd>/</kbd></div>
+<div class="searchbox"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="搜索篇名、原文或注释" aria-keyshortcuts="/" placeholder="搜索篇名、原文或注释" enterkeyhint="search" autocomplete="off" data-root="%s"><kbd>/</kbd></div>%s
 </div></header>
 %s
 <footer class="footer"><div class="wrap"><div class="bd">
@@ -266,9 +272,9 @@ def page(title, body, depth, active=""):
 <p><b>毛选书屋</b> · 正文与引文依据%s（求是网电子文本），逐字收录未改；导语、释义与导读为本站整理，只作检索与阅读工具。</p>
 <p>文中段号为本库段落编号，非纸质版页码；不作历史评价与政治表达。纠错联络：%s</p>
 </div></div></footer>
-<script src="%sassets/app.js?v=%s"></script>
+<script src="%sassets/app.js?v=1002"></script>
 </body>
-</html>""" % (title, DESC, p, p, asset_version, umami, p, "".join(nav), p, body, NW, "{:,}".format(TOTAL_CHARS), "%dh" % int(math.ceil(TOTAL_MINS / 60.0)), TOTAL_NOTES, SRC, CONTACT, p, asset_version)
+</html>""" % (title, DESC, p, p, page_assets, umami, p, "".join(nav), p, history, body, NW, "{:,}".format(TOTAL_CHARS), "%dh" % int(math.ceil(TOTAL_MINS / 60.0)), TOTAL_NOTES, SRC, CONTACT, p)
 
 def write(path, content):
     full = os.path.join(SITE, path)
@@ -315,6 +321,16 @@ def intro_cards():
 
 
 def build_index():
+    picks = []
+    for n, (idx, question) in enumerate([
+        (1, "怎样看清各阶级的利益和立场？"),
+        (6, "为什么说星星之火可以燎原？"),
+        (17, "认识从哪里来，又怎样检验？"),
+        (18, "多种矛盾并存时，怎样找出主要矛盾？")
+    ], 1):
+        w = WORKS[idx-1]
+        picks.append(f"""<a class="question" href="works/{w['id']}.html">
+<i>0{n}</i><div><strong>{question}</strong><small>《{esc(w['title'])}》· 约 {read_time(w['charCount'])}</small></div><span aria-hidden="true">→</span></a>""")
     body = """
 <section class="cover">
 <img class="cover-art" src="assets/cover.jpg" width="1344" height="756" alt="" fetchpriority="high">
@@ -326,22 +342,26 @@ def build_index():
 </div></section>
 <div class="wrap">
 <section class="section picks">
-<h2>四篇入门</h2>
+<div class="pick-head"><h2>四篇入门</h2><a href="pyramid.html">阅读指南　→</a></div>
 <div class="leaves">%s</div>
 </section>
-<nav class="section methods" aria-labelledby="method-title">
-<h2 id="method-title">四种读法</h2>
-<a href="pyramid.html"><i aria-hidden="true">01</i>阅读指南<span aria-hidden="true">→</span></a>
-<a href="#years"><i aria-hidden="true">02</i>按年代读<span aria-hidden="true">→</span></a>
-<a href="concepts.html"><i aria-hidden="true">03</i>查百科<span aria-hidden="true">→</span></a>
-<a href="quotes.html"><i aria-hidden="true">04</i>摘金句<span aria-hidden="true">→</span></a>
-</nav>
-<div class="section pair">
-%s
+<section class="section methods">
+<h2>四种读法</h2>
+<p class="desc">按你的阅读任务选一个入口。</p>
+<div class="entries e4">
+<a class="entry" href="pyramid.html"><span class="no">01</span><span class="go" aria-hidden="true">→</span><div class="t">怎么读</div><div class="d">全卷骨架、四篇读通路线，以及《矛盾论》《实践论》方法论工坊。</div></a>
+<a class="entry" href="works.html"><span class="no">02</span><span class="go" aria-hidden="true">→</span><div class="t">读原文</div><div class="d">18 篇按 1925–1937 排开，段号锚点 + 314 条原版注释随点随查。</div></a>
+<a class="entry" href="concepts.html"><span class="no">03</span><span class="go" aria-hidden="true">→</span><div class="t">查百科</div><div class="d">20 个核心概念与「注释里的另一本书」（人物小传、词条与年表）。</div></a>
+<a class="entry" href="quotes.html"><span class="no">04</span><span class="go" aria-hidden="true">→</span><div class="t">摘金句</div><div class="d">%d 句逐字原文，支持收藏、复制与一键导出高清分享卡片。</div></a>
+</div>
+</section>
+<section class="section pair">
+<div class="questions"><h2>带着问题读</h2>%s</div>
 <div class="daily"><div class="daily-head"><strong>今日一篇</strong><button type="button" class="shuffle-btn" id="today-shuffle" data-umami-event="today-shuffle">⟳　换一篇</button></div>
 <div id="today" aria-live="polite"></div></div>
-</div>
-</div>""" % (intro_cards(), chronology())
+</section>
+%s
+</div>""" % (intro_cards(), len(QUOTES["items"]), "".join(picks), chronology())
     # 今日一篇数据内联（附一句话入坑看点）
     brief = [{"t": w["title"], "d": date_disp(w), "c": w["charCount"], "r": read_time(w["charCount"]), "u": "works/%s.html" % w["id"], "h": WORK_HOOKS.get(w["id"], "")} for w in WORKS]
     body += '<script>window.__TODAY__=%s;</script>' % json.dumps(brief, ensure_ascii=False)
@@ -361,17 +381,29 @@ def build_works():
             continue
         rows = []
         for w in ws:
-            rows.append("""<a class="work-row" href="works/%s.html"><span class="no">%03d</span><span class="tt">%s</span><span class="dt">%s</span><span class="ct">%s 字 · 约 %s</span></a>""" % (
-                w["id"], w["order"], esc(w["title"]), esc(date_disp(w)), "{:,}".format(w["charCount"]), read_time(w["charCount"])))
+            rows.append("""<a class="work-row" data-minutes="%d" data-paras="%d" href="works/%s.html"><span class="no">%03d</span><span class="tt">%s</span><span class="dt">%s</span><span class="ct">%s 字 · 约 %s</span></a>""" % (
+                read_minutes(w["charCount"]), len(w["paragraphs"]), w["id"], w["order"], esc(w["title"]), esc(date_disp(w)), "{:,}".format(w["charCount"]), read_time(w["charCount"])))
         # 时期头只留时期名。原先后面挂「始—末 · N 篇 · N 字 · 读完约 N」一串，
         # 与每行右端的字数、时长重复，且灰字挤在标题旁读着累，去掉
         groups.append("""<div class="period-group"><div class="period-head"><span class="pn">%s</span></div>%s</div>""" % (
             esc(period), "".join(rows)))
-    body = """<div class="wrap" style="padding-top:40px">
-<h1 style="font-family:var(--display);font-size:30px;font-weight:700">读原文</h1>
-<p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 28px;line-height:1.9">%d 篇按 1925–1937 写作时间排开，点篇名进阅读页，段号即锚点。</p>
+    body = """<main class="wrap catalog">
+<header class="front">
+<h1>读原文</h1><p>全卷 %d 篇，按 1925–1937 年写作时间排列。点篇名阅读，点段号定位。</p>
+</header>
+<a class="resume" hidden><span>继续阅读</span><strong></strong><span></span></a>
+<dialog id="history" aria-labelledby="history-title">
+<form method="dialog"><strong id="history-title">阅读历史</strong><button aria-label="关闭">×</button></form>
+<div id="history-list"></div>
+</dialog>
+<div class="duration" role="group" aria-label="按阅读时长筛选">
+<button aria-pressed="true" data-time="all">全部篇目</button>
+<button aria-pressed="false" data-time="short">15 分钟内</button>
+<button aria-pressed="false" data-time="medium">16–30 分钟</button>
+<button aria-pressed="false" data-time="long">30 分钟以上</button>
+<output>%d 篇</output></div>
 %s
-</div>""" % (NW, "".join(groups))
+</main>""" % (NW, NW, "".join(groups))
     write("works.html", page("读原文", body, 0, "works"))
 
 # ---------- 3. 阅读页 ----------
@@ -449,25 +481,25 @@ def build_work(w):
         notes = ('<details class="notes-toggle" id="notes"><summary>原版注释 %d 条</summary>'
                  '<div class="notes-body">%s</div></details>') % (len(notemap), items)
 
-    # 篇内导读：读之前摆问题（不给位置），读完了回头核对（给段落）
+    # 篇内导读：题目与出处共同校对，读前按需展开段号。
     rd = READING.get(w["id"]) or {}
     guide_before = guide_after = ""
+    for item in rd.get("before", []) + rd.get("after", []):
+        if not item["paras"] or len(item["paras"]) != len(item["cue"]):
+            raise ValueError(f"{w['id']} 导读缺少出处：{item['q']}")
+        for n, cue in zip(item["paras"], item["cue"]):
+            if not 0 < n <= len(w["paragraphs"]) or not cue or cue not in w["paragraphs"][n-1]:
+                raise ValueError(f"{w['id']} 导读第 {n} 段锚词失配：{cue}")
     if rd.get("before"):
-        gi = "".join("<li>%s</li>" % esc(q) for q in rd["before"])
-        guide_before = ('<div class="guide guide-before">'
-                        '<div class="guide-hd"><span class="guide-lb">读之前</span>先摆着这几个问题'
-                        '<span class="guide-src">题目由本站整理</span></div>'
-                        '<ol class="guide-list">%s</ol>'
-                        '<div class="guide-ft">答案在正文里，这里不给位置。</div></div>') % gi
+        questions = []
+        for i, item in enumerate(rd["before"], 1):
+            links = "".join(f'<a href="#p{n}">第 {n} 段</a>' for n in item["paras"])
+            questions.append(f"""<li><details class="source">
+<summary><i aria-hidden="true">{i:02}</i><span>{esc(item['q'])}</span><small><span>查看出处</span><span>收起出处</span></small></summary>
+<div>{links}</div></details></li>""")
+        guide_before = ('<details class="preface" open><summary>读前问题 <small>本站导读</small></summary>'
+                        '<ol class="guide-before">%s</ol></details>') % "".join(questions)
     if rd.get("after"):
-        # 段号会随数据清理位移（清网页分页残留时整体前移过），cue 不会。
-        # 逐条核对锚词，失配当场报错退出——导读指向错误段落比没有导读更糟。
-        for _x in rd["after"]:
-            for _n, _cue in zip(_x.get("paras", []), _x.get("cue", [])):
-                _p = w["paragraphs"][_n - 1] if 0 < _n <= len(w["paragraphs"]) else ""
-                if _cue not in _p:
-                    raise SystemExit("导读锚词失配 %s 第%d段：期望含「%s」，实际「%s」"
-                                     % (w["id"], _n, _cue, _p[:40].replace("\n", " ")))
         gi = "".join(
             '<li>%s <span class="guide-at">%s</span></li>' % (
                 esc(x["q"]),
@@ -478,8 +510,6 @@ def build_work(w):
                        '<span class="guide-src">题目由本站整理</span></div>'
                        '<ol class="guide-list">%s</ol>'
                        '<div class="guide-ft">只指位置，不给答案。</div></div>') % gi
-    if guide_before:
-        guide_before = '<details class="preface"><summary>读前问题 <small>本站导读</small></summary>' + guide_before + '</details>'
     prev_html = '<a href="%s.html">← 上一篇 · %s</a>' % (prev_w["id"], esc(prev_w["title"])) if prev_w else "<span></span>"
     next_html = '<a class="next" href="%s.html">下一篇 · %s →</a>' % (next_w["id"], esc(next_w["title"])) if next_w else "<span></span>"
     body = """<div class="narrow read-wide" id="start">
@@ -750,11 +780,17 @@ def build_concepts_index():
         cats.setdefault(c["category"], []).append(c)
     blocks = []
     for cat, cs in cats.items():
-        items = "".join("""<a class="cc" href="concepts/%s.html"><div class="nm">%s</div><div class="one">%s</div></a>""" % (c["id"], esc(c["name"]), esc(c["oneliner"])) for c in cs)
+        cards = []
+        for c in cs:
+            ref = c["quotes"][0]
+            cards.append(f"""<a class="cc" href="concepts/{c['id']}.html">
+<strong class="nm">{esc(c['name'])}</strong><span class="one">{esc(c['oneliner'])}</span>
+<small>《{esc(ref['work'])}》第 {ref['para']} 段<span aria-hidden="true">→</span></small></a>""")
+        items = "".join(cards)
         blocks.append("""<div style="margin-bottom:34px"><div class="cat-head"><span class="pn">%s</span><span class="pr">%d 个节点</span></div><div class="concept-grid">%s</div></div>""" % (esc(cat), len(cs), items))
-    body = """<div class="wrap" style="padding-top:40px">
-<h1 style="font-family:var(--display);font-size:30px;font-weight:700">查百科</h1>
-<p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 18px">%d 个核心概念与 314 条原版注释提炼的人物、词条与年表，每条均挂回原文段落。</p>
+    body = """<div class="wrap encyclopedia">
+<header class="front">
+<h1>查百科</h1><p>%d 个核心概念与 314 条原版注释中的人物、词条和年表，均可回到原文核对。</p></header>
 <div class="enc-tabs" role="group" aria-label="切换百科视角">
 <button type="button" class="enc-tab on" data-enc="concepts">核心概念（%d）</button>
 <button type="button" class="enc-tab" data-enc="notes">注释百科（人物 · 词条 · 年表）</button>
@@ -1207,11 +1243,7 @@ APP_JS = r"""
   var today = document.getElementById('today');
   if (today && window.__TODAY__) {
     var ws = window.__TODAY__;
-    // Avoid repeating the four introductory works on first load only.
-    const featured = new Set(Array.from(document.querySelectorAll('.pick'), a => a.getAttribute('href')));
-    const others = ws.filter(w => !featured.has(w.u));
-    const pool = others.length ? others : ws;
-    var curIdx = ws.indexOf(pool[Math.floor(Math.random() * pool.length)]);
+    var curIdx = Math.floor(Math.random() * ws.length);
     function paintToday(i){
       var w = ws[i];
       today.innerHTML = '<a class="t" href="' + w.u + '">' + w.t + '</a>' +
