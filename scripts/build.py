@@ -248,6 +248,11 @@ def page(title, body, depth, active="", extra_head=""):
         page_assets += f'\n<script defer src="{p}assets/reading.js?v=1"></script>'
     if extra_head:
         page_assets += "\n" + extra_head
+    if active in ("concepts", "quotes") or title in ("怎么读", "读原文"):
+        page_assets += f'\n<link rel="stylesheet" href="{p}assets/edition.css">'
+        if title == "怎么读":
+            page_assets += '\n<link rel="stylesheet" href="assets/guide.css"><script defer src="assets/guide.js"></script>'
+        body = body.replace('<header class="front', f'<header class="front scene-{active}', 1)
     umami = (
         '\n<script defer src="https://cloud.umami.is/script.js" data-website-id="%s"></script>' % UMAMI_WEBSITE_ID
         if UMAMI_WEBSITE_ID else ""
@@ -446,11 +451,14 @@ def build_works():
                    esc(w["title"]), esc(hk), esc(date_disp(w)), "{:,}".format(w["charCount"]),
                    read_time(w["charCount"]))
             )
+        era, label = stage_title.split(" · ", 1)
+        heading, dates = label.rstrip("）").split("（")
+        period = f'<span class="era">{esc(era)}</span><span class="dates">{esc(dates)}</span>{esc(heading)}'
         groups.append(
             """<div class="period-group" data-stage="%s">
 <div class="period-head"><span class="pn">%s</span><span class="period-sub">%s</span><div class="period-contradiction"><b>当时主要矛盾</b>%s</div></div>
-%s
-</div>""" % (stage_no, esc(stage_title), esc(stage_sub), esc(stage_contra), "\n".join(rows))
+<div class="period-works">%s</div>
+</div>""" % (stage_no, period, esc(stage_sub), esc(stage_contra), "\n".join(rows))
         )
     body = """<main class="wrap catalog">
 <header class="front">
@@ -1173,30 +1181,18 @@ TOOL_QUOTES = [
 ]
 
 # ---------- 7.5 金字塔（先问，再答，三根柱子） ----------
-def concept_chip(cid):
-    c = CONCEPT_BY_ID[cid]
-    return '<a class="chip" href="concepts/%s.html">%s</a>' % (cid, esc(c["name"]))
+def guide_branch(b):
+    links = "".join('<a href="concepts/%s.html">%s</a>' % (cid, esc(CONCEPT_BY_ID[cid]["name"]))
+                    for cid in b["conceptIds"])
+    return """<article id="b-%s">
+<h4><b>%s</b>%s</h4>
+<p class="thread-question">%s</p>
+<p>%s</p>
+<p class="thread-logic">%s</p>
+<details><summary>相关概念 · %d</summary><div>%s</div></details>
+</article>""" % (b["slug"], esc(b["key"]), esc(b["name"]), esc(b["question"]), esc(b["claim"]),
+                 esc(b["logic"]), len(b["conceptIds"]), links)
 
-def branch_card(b, with_chips):
-    chips = ('<div class="pyr-br-concepts"><div class="pyr-br-concepts-lb">%d 个概念</div><div class="pyr-chips">%s</div></div>'
-             % (len(b["conceptIds"]), "".join(concept_chip(cid) for cid in b["conceptIds"]))) if with_chips else ""
-    return """<div class="pyr-br" id="b-%s">
-<div class="pyr-br-q">%s</div>
-<div class="pyr-br-hd"><span class="pyr-key">%s</span><span class="pyr-br-nm">%s</span></div>
-<div class="pyr-br-claim">%s</div>
-<div class="pyr-br-logic">%s</div>
-%s</div>""" % (b["slug"], esc(b["question"]), esc(b["key"]), esc(b["name"]),
-                 esc(b["claim"]), esc(b["logic"]), chips)
-
-def layer_block(level, q, inner, note, raw_note=False):
-    q_html = '<div class="td-q">%s</div>' % esc(q) if q else ""
-    n_html = '<div class="td-note">%s</div>' % (note if raw_note else esc(note)) if note else ""
-    return """<div class="td-layer">
-<div class="td-lv">%s</div>
-%s
-<div class="td-a">%s</div>
-%s
-</div>""" % (esc(level), q_html, inner, n_html)
 
 def route_section():
     """页末：四篇读通全书。形态沿用最初那版独立页——编号、日期、问句、引文、
@@ -1262,105 +1258,67 @@ def route_section():
 
 
 def shijian_section():
-    """《实践论》四阶段认识回路互动工坊。"""
+    """四步是本站导读，摘句逐条校验，未加载脚本也能读完整段。"""
     stages = [
-        ("01", "感性印象", "刚接触新事物时，只能看到表面现象、片面与外部联系（如初到延安考察头两天、工人早期砸机器）。", [("实践论", 6), ("实践论", 10), ("实践论", 11), ("实践论", 14)]),
-        ("02", "理性飞跃", "同类感觉在实践里反复多次后，经过去粗取精整理，头脑发生突变，生出概念、判断与推理。", [("实践论", 7), ("实践论", 14), ("实践论", 16)]),
-        ("03", "实践检验", "懂得规律只走完一半路；必须带着计划方案回到实践里改造世界，达到预想结果才算证实。", [("实践论", 4), ("实践论", 18), ("实践论", 19)]),
-        ("04", "循环往复", "客观过程向前推移，思想落后变右倾、超前变左倾空谈；实践、认识、再实践、再认识循环上升。", [("实践论", 20), ("实践论", 21), ("实践论", 22), ("实践论", 25)]),
+        ("感性印象", "我亲眼看到了什么？",
+         "刚接触新事物，看到的多是片面的现象和外部联系。初到延安的考察团头两天见到街道、屋宇，工人早期砸机器，都还处在这一步。",
+         "这叫做认识的感性阶段，就是感觉和印象的阶段。", 6, [6, 10, 11, 14]),
+        ("理性飞跃", "这些现象之间有什么联系？",
+         "在实践中反复接触同类现象，把积累的材料去粗取精、去伪存真，才能从一连串印象中形成概念，进而作出判断和推理。",
+         "循此继进，使用判断和推理的方法，就可产生出合乎论理的结论来。", 7, [7, 14, 16]),
+        ("实践检验", "照这个判断去做，结果如何？",
+         "懂得规律只走了一半。把判断变成计划，回到实践中去做，看能否得到预想的结果。若有出入，就要重新检查原先的判断。",
+         "认识从实践始，经过实践得到了理论的认识，还须再回到实践去。", 18, [4, 18, 19]),
+        ("循环往复", "情况变了，原来的判断还成立吗？",
+         "客观过程不断向前。思想停在旧阶段会落入右倾，把将来的可能当成眼前的现实又会陷入“左”翼空谈。带着新情况再去观察，每走一轮，认识也随之深化。",
+         "实践、认识、再实践、再认识，这种形式，循环往复以至无穷，而实践和认识之每一循环的内容，都比较地进到了高一级的程度。", 25, [20, 21, 22, 25]),
     ]
-    data = []
-    btns = []
-    for idx, (num, short, desc, refs) in enumerate(stages):
-        links = "".join('<a href="works/v1-017.html#p%d">《%s》第 %d 段 ↗</a>' % (pno, esc(t), pno) for t, pno in refs)
-        data.append({"desc": desc, "links": links})
-        btns.append('<button type="button" class="sj-step%s" data-sj="%d" data-umami-event="shijian-stage"><small>阶段 %s</small><strong>%s</strong></button>' % (" on" if idx == 0 else "", idx, num, short))
-    return """<section class="section" id="shijian" style="border-top:1px solid var(--line);margin-top:44px;padding-top:30px">
+    url = "works/%s.html" % WORK_BY_TITLE["实践论"]["id"]
+    tabs, panels, arcs = [], [], []
+    for idx, (name, question, desc, quote, source, refs) in enumerate(stages):
+        if source not in refs or quote not in para_of("实践论", source):
+            raise SystemExit("实践论导读摘句与第 %d 段不符" % source)
+        links = "".join('<a href="%s#p%d">第 %d 段 ↗</a>' % (url, n, n) for n in refs)
+        tabs.append(f"""<button type="button" id="stage-{idx}" data-sj="{idx}" data-umami-event="shijian-stage">
+<small>0{idx+1}</small>{name}</button>""")
+        panels.append(f"""<article id="stage-reading-{idx}">
+<h3><span>{name}</span>{question}</h3>
+<p>{desc}</p>
+<blockquote>{quote}<cite><a href="{url}#p{source}">《实践论》第 {source} 段 ↗</a></cite></blockquote>
+<div class="stage-links">对读原文　{links}</div>
+</article>""")
+        arcs.append(f"""<g transform="rotate({idx*90} 200 200)">
+<path d="M255 60 Q312 78 334 139 Q304 83 255 60Z"/>
+<path d="M265 58 Q309 75 332 122 Q304 75 265 58Z" opacity=".48"/>
+<path d="M338 143 L318 128 L332 133 L334 115Z"/>
+</g>""")
+    return f"""<section class="guide-sec" id="shijian">
 <h2>《实践论》四阶段认识回路</h2>
-<p class="desc">认识怎么从零散经验变成靠谱方法？点选四个阶段，直达《实践论》原段核对。</p>
-<div class="sj-row" id="sj-row">%s</div>
-<div class="sj-panel" id="sj-panel"><p>%s</p><div class="sj-links">%s</div></div>
-<script>(function(){var D=%s;var row=document.getElementById('sj-row'),p=document.getElementById('sj-panel');if(!row||!p)return;row.addEventListener('click',function(e){var b=e.target.closest('.sj-step');if(!b)return;var i=+b.getAttribute('data-sj');row.querySelectorAll('.sj-step').forEach(function(x){x.classList.toggle('on',x===b);});p.innerHTML='<p>'+D[i].desc+'</p><div class="sj-links">'+D[i].links+'</div>';});})();</script>
-</section>""" % ("".join(btns), esc(data[0]["desc"]), data[0]["links"], json.dumps(data, ensure_ascii=False))
-
-
-PYRAMID_CSS = """<style>
-.guide-sec{border-top:1px solid var(--line);margin-top:44px;padding-top:30px}
-.guide-sec h2{font-family:var(--display);font-size:24px;font-weight:700;color:var(--ink)}
-.guide-sec .desc{font-size:15px;color:var(--ink-3);margin:6px 0 18px}
-.starter-ladder{display:flex;flex-direction:column}
-.starter-rung{background:#fff;border:1px solid var(--line);border-left:3px solid var(--terracotta);border-radius:6px;padding:18px 20px}
-.starter-rung-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
-.starter-rung-title{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);margin:0;line-height:1.35}
-.starter-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;background:rgba(177,50,34,.1);color:var(--terracotta);font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.04em;flex-shrink:0}
-.starter-time{font-size:13px;color:var(--ink-3);white-space:nowrap}
-.starter-rows{display:flex;flex-direction:column;gap:10px}
-.starter-row{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:baseline}
-.starter-tag{display:inline-flex;align-items:center;justify-content:center;padding:2px 0;border-radius:4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-align:center}
-.starter-tag-q{background:rgba(177,50,34,.1);color:var(--terracotta)}
-.starter-tag-a{background:var(--paper-2);color:var(--ink-2);border:1px solid var(--line)}
-.starter-tag-go{background:rgba(28,110,104,.11);color:var(--teal)}
-.starter-val{font-size:14.5px;color:var(--ink-2);line-height:1.7}
-.starter-val-q{font-family:var(--display);font-size:16px;font-weight:700;color:var(--ink)}
-.starter-val a{color:var(--teal);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line-2)}
-.starter-val a:hover{border-bottom-color:var(--teal)}
-.starter-meta{font-size:13px;color:var(--ink-3)}
-.starter-seg{display:inline-block;margin-left:4px;font-size:13px;font-weight:600}
-.starter-conn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 0;color:var(--terracotta);font-size:13px;font-weight:600;position:relative}
-.starter-conn::before{content:"";position:absolute;top:0;bottom:0;left:28px;width:1px;border-left:1.5px dashed rgba(177,50,34,.35)}
-.starter-conn span{position:relative;display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line);color:var(--ink-3);font-size:12.5px;font-weight:500}
-.starter-conn i{font-style:normal;color:var(--terracotta);font-weight:700}
-.axis-pill{display:inline-flex;align-items:center;justify-content:center;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;line-height:1.4;letter-spacing:.04em;flex-shrink:0}
-.axis-dao{background:rgba(28,110,104,.11);color:var(--teal)}
-.axis-ren{background:rgba(177,50,34,.1);color:var(--terracotta)}
-.axis-lu{background:rgba(122,92,38,.12);color:#7a5c26}
-.lookup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.lookup-card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
-.lookup-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.lookup-q{font-family:var(--display);font-size:16px;font-weight:700;color:var(--ink);line-height:1.4}
-.lookup-tip{font-size:13.5px;color:var(--ink-2);line-height:1.65;margin-top:8px}
-.lookup-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
-.lookup-work{color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lookup-foot a{color:var(--teal);font-weight:600;text-decoration:none;flex-shrink:0}
-.lookup-foot a:hover{text-decoration:underline}
-.map-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;align-items:stretch}
-.map-col{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px}
-.map-col-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
-.map-col-title{display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:17px;font-weight:700;color:var(--ink)}
-.map-col-cnt{font-family:var(--mono);font-size:12.5px;color:var(--ink-3)}
-.map-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.map-item{padding-bottom:10px;border-bottom:1px dashed var(--line)}
-.map-item:last-child{padding-bottom:0;border-bottom:none}
-.map-item-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.map-item a{font-size:14.5px;font-weight:600;color:var(--ink);text-decoration:none;line-height:1.45}
-.map-item a:hover{color:var(--teal);text-decoration:underline}
-.map-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:3px;background:rgba(177,50,34,.1);color:var(--terracotta);font-size:11.5px;font-weight:700;vertical-align:1px}
-.map-no{font-family:var(--mono);font-size:12px;color:var(--ink-3);flex-shrink:0}
-.map-note{font-size:13px;color:var(--ink-3);line-height:1.55;margin-top:3px}
-.anti-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
-.anti-card{background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
-.anti-card h3{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);margin:0 0 6px}
-.anti-card p{font-size:13.5px;color:var(--ink-2);line-height:1.65;margin:0}
-@media (max-width:960px){
-  .lookup-grid{grid-template-columns:repeat(2,1fr)}
-  .map-grid{grid-template-columns:1fr}
-  .anti-grid{grid-template-columns:1fr}
-}
-@media (max-width:600px){
-  .lookup-grid{grid-template-columns:1fr}
-  .starter-rung{padding:15px 14px}
-  .starter-rung-hd{flex-wrap:wrap;gap:6px}
-  .starter-row{grid-template-columns:42px 1fr;gap:8px}
-  .starter-conn::before{left:20px}
-}
-</style>"""
+<p class="desc">选一件你想弄明白的事，沿圆环走一圈。四个阶段是本站整理的读法，点段号可回原文核对。</p>
+<div class="practice">
+<div id="sj-row" hidden>
+<svg viewBox="0 0 400 400" aria-hidden="true">
+<circle cx="200" cy="200" r="149" stroke="currentColor" stroke-width=".9" fill="none" opacity=".5"/>
+{''.join(arcs)}</svg>
+<div class="ring-heart" aria-hidden="true">知行<br>统一</div>
+{''.join(tabs)}
+</div>
+<div class="practice-reading">
+<div id="sj-panel">{''.join(panels)}</div>
+<div class="ring-controls" hidden>
+<button type="button" id="sj-prev">← 上一步</button>
+<button type="button" id="sj-next">下一步 →</button>
+</div>
+</div>
+</div>
+</section>"""
 
 
 def starter_section():
-    """板块 2：新手入门 · 3 步因果阶梯（4 篇 1 小时）。"""
+    """板块 2：新手入门<span>四篇 · 约一小时</span>。"""
     return """<section class="guide-sec" id="starter">
-<h2>新手入门 · 3 步因果阶梯（4 篇 1 小时）</h2>
-<p class="desc">顺着「分清敌友 → 逆风扎根 → 抓准关键」一层一层往下走，每步先看问题、再拿答案、最后按走法翻原文。</p>
+<h2>新手入门<span>四篇 · 约一小时</span></h2>
+<p class="desc">分清敌友，逆风扎根，再抓准关键。每一步先读问题，带着自己的回答去看原文。</p>
 <div class="starter-ladder">
 <article class="starter-rung">
 <div class="starter-rung-hd">
@@ -1374,7 +1332,7 @@ def starter_section():
 </div>
 </article>
 
-<div class="starter-conn" aria-hidden="true"><span><i>↓</i> 敌友分清了，接着解决逆风怎么活下来</span></div>
+<div class="starter-conn"><span><i>↓</i> 敌友分清了，接着解决逆风怎么活下来</span></div>
 
 <article class="starter-rung">
 <div class="starter-rung-hd">
@@ -1388,7 +1346,7 @@ def starter_section():
 </div>
 </article>
 
-<div class="starter-conn" aria-hidden="true"><span><i>↓</i> 站稳脚跟了，再把方法论与关键矛盾抓准</span></div>
+<div class="starter-conn"><span><i>↓</i> 站稳脚跟了，再把方法论与关键矛盾抓准</span></div>
 
 <article class="starter-rung">
 <div class="starter-rung-hd">
@@ -1398,7 +1356,7 @@ def starter_section():
 <div class="starter-rows">
 <div class="starter-row"><span class="starter-tag starter-tag-q">问</span><div class="starter-val starter-val-q">「局势千头万绪，怎么不乱阵脚？」</div></div>
 <div class="starter-row"><span class="starter-tag starter-tag-a">答</span><div class="starter-val">在实干中验证认识，先抓主要矛盾。</div></div>
-<div class="starter-row"><span class="starter-tag starter-tag-go">走法</span><div class="starter-val">再读 <a href="works/v1-017.html">《实践论》</a><span class="starter-meta">（约 25 分钟，<a class="starter-seg" href="works/v1-017.html#p4">第 4 段 ↗</a>）</span>；读完这 4 篇（约 1 小时）有手感后，再进阶啃 <a href="works/v1-018.html">《矛盾论》</a> 与 <a href="works/v1-013.html">《中国革命战争的战略问题》</a>。</div></div>
+<div class="starter-row"><span class="starter-tag starter-tag-go">走法</span><div class="starter-val">再读 <a href="works/v1-017.html">《实践论》</a><span class="starter-meta">（约 25 分钟，<a class="starter-seg" href="works/v1-017.html#p4">第 4 段 ↗</a>）</span>，沿<a href="#shijian">四阶段回路</a>检验自己的判断。读完这 4 篇（约 1 小时）后，可以进阶读 <a href="works/v1-018.html">《矛盾论》</a> 与 <a href="works/v1-013.html">《中国革命战争的战略问题》</a>。</div></div>
 </div>
 </article>
 </div>
@@ -1406,10 +1364,10 @@ def starter_section():
 
 
 def lookup_section():
-    """板块 3：遇事翻哪篇 · 6 个现实卡点速查。"""
+    """板块 3：遇事翻哪篇<span>六个常见难题</span>。"""
     return """<section class="guide-sec" id="lookup">
-<h2>遇事翻哪篇 · 6 个现实卡点速查</h2>
-<p class="desc">带着眼前的难题对号入座：每张卡给一句极简心法，直达对应原文段号核对。</p>
+<h2>遇事翻哪篇<span>六个常见难题</span></h2>
+<p class="desc">从眼前的难题出发，对照「道、人、路」三条线索，点段号查看原文。</p>
 <div class="lookup-grid">
 <article class="lookup-card">
 <div>
@@ -1463,10 +1421,10 @@ def lookup_section():
 
 
 def map18_section():
-    """板块 4：18 篇全景地图 · 按四组主题归位 + 3 条防劝退心法。"""
+    """板块 4：18 篇全景地图<span>四组主题</span> + 读书小记。"""
     return """<section class="guide-sec" id="map18">
-<h2>18 篇全景地图 · 按四组主题归位</h2>
-<p class="desc">第一卷全部 18 篇都在这里：按「看清人 / 找对路 / 带好队 / 练内功」四组归类，标出新手入门 4 篇，随时按需翻读。</p>
+<h2>18 篇全景地图<span>四组主题</span></h2>
+<p class="desc">按主题翻读第一卷，篇名前的序号对应原书次序。朱印标出四篇入门文章。</p>
 <div class="map-grid">
 <div class="map-col">
 <div class="map-col-hd"><div class="map-col-title"><span class="axis-pill axis-ren">01</span>看清人</div><span class="map-col-cnt">4 篇</span></div>
@@ -1511,17 +1469,17 @@ def map18_section():
 </div>
 </div>
 
-<div class="anti-grid" aria-label="3 条防劝退心法">
+<div class="anti-grid" aria-label="读书小记">
 <div class="anti-card">
-<h3>防劝退 01 · 不必从头啃到尾</h3>
+<h3>读书小记 01 · 不必从头啃到尾</h3>
 <p>按「新手 4 篇 → 遇事翻查 → 补读其余」跳着读，比按目录从第一页硬背有效得多。</p>
 </div>
 <div class="anti-card">
-<h3>防劝退 02 · 遇历史细枝先跳过</h3>
+<h3>读书小记 02 · 遇历史细枝先跳过</h3>
 <p>旧军阀、地名和具体战役细节不影响抓方法，先看「他怎么问、怎么拆、怎么定」。</p>
 </div>
 <div class="anti-card">
-<h3>防劝退 03 · 带着自己的难题读</h3>
+<h3>读书小记 03 · 带着自己的难题读</h3>
 <p>把「红军 / 对手 / 根据地」换成眼前的「团队 / 竞品 / 业务盘子」，每篇都能读出解法。</p>
 </div>
 </div>
@@ -1529,39 +1487,49 @@ def map18_section():
 
 
 def build_pyramid():
-    td = PYRAMID["topdown"]
-    blocks = []
-    for i, L in enumerate(td["layers"]):
-        if L["a"] == "question":
-            blocks.append("""<div class="td-layer">
-<div class="td-lv">%s</div>
-<div class="td-q">%s</div>
-<div class="td-note">%s</div>
-</div>""" % (esc(L["level"]), esc(PYRAMID["apex"]["question"]), esc(L["note"])))
-        elif L["a"] == "answer":
-            inner = """<div class="pyr-apex"><div class="pyr-apex-t">%s</div></div>""" % esc(PYRAMID["apex"]["answer"])
-            apex_note = esc(PYRAMID["apex"]["note"])
-            blocks.append(layer_block(L["level"], "", inner, apex_note, raw_note=True))
-        else:
-            blocks.append("""<div class="td-layer-open">
-<div class="td-lv">%s</div>
-<div class="pyr-branches">%s</div>
-<div class="td-note">%s</div>
-</div>""" % (esc("第三层"), "".join(branch_card(b, True) for b in PYRAMID["branches"]), esc(L["note"])))
-        if i < len(td["layers"]) - 1:
-            blocks.append('<div class="td-conn"><span>%s</span></div>' % esc(L.get("conn", "拆开下一层")))
-    body = """<div class="wrap" style="padding-top:40px">
-<div class="crumb" style="font-size:14px;color:var(--ink-3)"><a href="index.html" style="color:var(--ink-3);text-decoration:none">首页</a> / 怎么读</div>
-<h1 style="font-family:var(--display);font-size:30px;font-weight:700">怎么读<span class="lead">%s篇，一个答案</span></h1>
-<p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 20px">先看三层总纲摸清全卷骨架，再按新手 4 篇上手或遇事速查，接着浏览 18 篇全景地图，最后用《实践论》四阶段认识回路核对方法。</p>
-<nav class="guide-links" aria-label="导读章节"><a href="#top-down">三层总纲</a><a href="#starter">新手入门</a><a href="#lookup">遇事翻哪篇</a><a href="#map18">18 篇地图</a><a href="#shijian">实践论回路</a></nav>
-<div id="top-down">%s</div>
-%s
-%s
-%s
-%s
-</div>""" % (cn_num(NW), "".join(blocks), starter_section(), lookup_section(), map18_section(), shijian_section())
-    write("pyramid.html", page("怎么读", body, 0, "pyramid", extra_head=PYRAMID_CSS))
+    question, answer, branches = PYRAMID["topdown"]["layers"]
+    apex = PYRAMID["apex"]
+    chapters = [("top-down", "三层总纲", "总纲"), ("starter", "新手入门", "入门"),
+                ("lookup", "遇事翻哪篇", "速查"), ("map18", "%d 篇地图" % NW, "地图"),
+                ("shijian", "实践论回路", "回路")]
+    toc = "".join(f'<a href="#{anchor}" aria-label="{title}"><i>{cn_num(i)}</i><span>{title}</span><b>{short}</b></a>'
+                  for i, (anchor, title, short) in enumerate(chapters, 1))
+    body = f"""<main class="wrap read-guide">
+<header class="front">
+<div class="crumb"><a href="index.html">首页</a> / 怎么读</div>
+<h1>怎么读<span class="lead">{cn_num(NW)}篇，一个答案</span></h1>
+<p>先看全卷在追问什么，再从四篇入门。带着问题来，可以直接翻到相应的原文。</p>
+</header>
+<div class="guide-body">
+<nav class="chapter-index" aria-label="导读章节">{toc}</nav>
+<div class="guide-chapters">
+<section id="top-down" aria-label="三层总纲">
+<div class="guide-layer">
+<div class="layer-label">{esc(question["level"])}</div>
+<h2>{esc(apex["question"])}</h2>
+<p>{esc(question["note"])}</p>
+</div>
+<div class="guide-layer">
+<div class="layer-label">{esc(answer["level"])}</div>
+<p class="guide-thesis">{esc(apex["answer"])}</p>
+<p>{esc(apex["note"])}</p>
+</div>
+<div class="guide-layer">
+<div class="layer-label">{esc(branches["level"])} · 解</div>
+<h3>{esc(branches["q"])}</h3>
+<p>{esc(branches["note"])}</p>
+<div class="threads">{''.join(guide_branch(b) for b in PYRAMID["branches"])}</div>
+</div>
+</section>
+{starter_section()}
+{lookup_section()}
+{map18_section()}
+{shijian_section()}
+</div>
+</div>
+</main>"""
+    write("pyramid.html", page("怎么读", body, 0, "pyramid"))
+
 
 # ---------- 8. 经典语录 ----------
 QUOTES_CSS = """<style>
@@ -1618,7 +1586,7 @@ def build_quotes():
 <button class="qcopy" type="button" id="qcopy" data-umami-event="quote-copy">复制收藏</button>
 </div>
 <div class="qt-tags-bar" id="qt-tags-bar" role="group" aria-label="按主题筛选金句">%s</div>
-<div class="qt-list" id="qtlist">%s</div>
+<p id="empty-topic" hidden>这个主题下还没有收藏，试试全部主题。</p><div class="qt-list" id="qtlist">%s</div>
 <div class="qt-empty" id="qtempty" hidden>还没有收藏。点每句话右上角的书签，这里就会留下它。</div>
 <p class="qt-note">收藏仅保存在本机浏览器中，可随时复制或导出分享卡。</p></section></div>
 </div>
@@ -1629,12 +1597,32 @@ var copyCurBtn=document.getElementById('qcard-copy');
 var activeTag='all';
 var tagBtns=document.querySelectorAll('.qt-tag-btn');
 function paint(){tx.textContent='「'+cur.t+'」';src.textContent='《'+cur.w+'》 第 '+cur.p+' 段';}
+function previewQuote(fig){
+  var qt=fig.querySelector('.qt-t'),a=fig.querySelector('.qt-src a');if(!qt)return;
+  cur.t=qt.textContent.trim();
+  cur.w=fig.querySelector('.qt-src').textContent.split('·')[0].trim().slice(1,-1);
+  var m=a&&a.textContent.match(/\\d+/);cur.p=m?+m[0]:1;paint();
+  document.querySelector('.qt.selected')?.classList.remove('selected');
+  fig.classList.add('selected');
+}
+function syncQuote(){
+  const list=document.getElementById('qtlist');
+  const visible=[...list.querySelectorAll('.qt')].filter(f=>f.getClientRects().length);
+  const studio=document.getElementById('qstudio');
+  studio.hidden=!visible.length;
+  if(visible.length) previewQuote(visible.find(f=>f.classList.contains('selected'))||visible[0]);
+  const hint=document.getElementById('empty-topic');
+  hint.hidden=!!visible.length||!list.querySelector('.qt.on');
+}
+document.querySelectorAll('.qv,.qt .fav').forEach(b=>b.addEventListener('click',()=>queueMicrotask(syncQuote)));
+document.addEventListener('DOMContentLoaded',syncQuote);
 function setTag(tg){
   activeTag=(tg===activeTag&&tg!=='all')?'all':tg;
   tagBtns.forEach(function(b){var on=b.getAttribute('data-tag')===activeTag;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
   document.querySelectorAll('#qtlist .qt').forEach(function(fig){
     fig.hidden=(activeTag!=='all'&&fig.getAttribute('data-tag')!==activeTag);
   });
+  syncQuote();
 }
 tagBtns.forEach(function(b){b.addEventListener('click',function(){setTag(b.getAttribute('data-tag'));});});
 document.getElementById('qtlist').addEventListener('click',function(e){
@@ -1642,12 +1630,7 @@ document.getElementById('qtlist').addEventListener('click',function(e){
   if(tgEl){var figT=tgEl.closest('.qt');if(figT) setTag(figT.getAttribute('data-tag'));return;}
   if(e.target.closest('a,button'))return;
   var fig=e.target.closest('.qt');if(!fig)return;
-  var qt=fig.querySelector('.qt-t'),a=fig.querySelector('.qt-src a');if(!qt)return;
-  cur.t=qt.textContent.trim();
-  cur.w=fig.querySelector('.qt-src').textContent.split('·')[0].trim().slice(1,-1);
-  var m=a&&a.textContent.match(/\\d+/);cur.p=m?+m[0]:1;paint();
-  document.querySelector('.qt.selected')?.classList.remove('selected');
-  fig.classList.add('selected');
+  previewQuote(fig);
   if(matchMedia('(max-width:900px)').matches) document.getElementById('qstudio').scrollIntoView({block:'start'});
 });
 if(copyCurBtn){

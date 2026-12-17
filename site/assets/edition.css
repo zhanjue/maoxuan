@@ -1,0 +1,112 @@
+/* Illustrated chapter openers */
+.front.scene-works{--scene:url(daily-reeds.webp)}
+.front.scene-concepts{--scene:url(scene-concepts.webp)}
+.front.scene-pyramid{--scene:url(cover-ink-wide.jpg)}
+.front.scene-quotes{--scene:url(scene-quotes.webp)}
+header.front[class*=scene-]{
+ padding:32px 0 30px;margin:0 0 26px;isolation:isolate;position:relative;
+ border-bottom:1px solid var(--line-2);background:none
+}
+header.front[class*=scene-]::after{
+ background:var(--scene) right center/contain no-repeat;width:54%;
+ mask-image:linear-gradient(90deg,transparent,#000 38%),linear-gradient(transparent,#000 12%,#000 92%,transparent);
+ mask-composite:intersect;opacity:.94
+}
+.front[class*=scene-] h1{font:800 clamp(32px,3.2vw,46px)/1.35 var(--display);letter-spacing:.09em}
+.front[class*=scene-] h1:before{width:5px;margin-right:15px}
+.front .lead{font:500 18px var(--display);color:var(--ink-2);letter-spacing:.06em;margin-left:20px}
+.front[class*=scene-] p{max-width:59%;font-size:15px;line-height:1.8}
+/* Chronological index */
+.catalog .period-group:not([hidden]){
+ display:grid;grid-template-columns:minmax(260px,28%) 1fr;gap:4%;
+ padding:30px 0 40px;margin:0;border-top:1px solid var(--ink)
+}
+.catalog .period-head:before{display:none}
+.catalog .era{border-left:3px solid var(--red);padding-left:10px;line-height:1.25}
+.catalog .period-head{display:block;align-self:start;padding:0 6% 0 0;border:0;margin:0;position:sticky;top:104px}
+.catalog .period-head .pn{display:block;font:700 21px/1.55 var(--display);letter-spacing:.025em}
+.catalog .era{display:block;font:500 13px var(--text);letter-spacing:.18em;color:var(--ink-2)}
+.catalog .dates{display:block;color:var(--red);font:normal 34px/1.3 Georgia,serif;letter-spacing:.025em;margin:5px 0 12px}
+.catalog .period-sub{display:block;font:15px/1.8 var(--text);margin:9px 0 18px;color:var(--ink-2)}
+.catalog .period-contradiction{line-height:1.85;border-top:1px solid var(--line);padding-top:14px}
+.catalog .period-contradiction b{display:block;margin-bottom:4px;letter-spacing:.12em}
+.catalog .period-works{min-width:0}
+.catalog .period-works .work-row{margin:0;padding:19px 10px;border-bottom:1px solid var(--line);border-top:0;transition:background .16s}
+.catalog .period-works .work-row:hover{background:#efe9db80}
+.catalog .work-row .no{font:italic 17px/1.6 Georgia;color:var(--red)}
+.catalog .period-works .tt{font:700 20px/1.55 var(--display)}
+.catalog .work-row .hk{margin-top:5px;color:var(--ink-2)}
+.catalog .duration{margin:18px 0 24px}
+.catalog .duration button{border-radius:3px}
+.catalog .duration button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+/* Reference spreads */
+.encyclopedia .cat-head{padding:0 0 12px;border-bottom:1px solid var(--ink);margin-bottom:0}
+.encyclopedia .cat-head .pn{font:700 24px var(--display)}
+.encyclopedia .cat-head .pr{color:var(--red);font-size:13px}
+.encyclopedia .concept-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 5%;counter-reset:folio}
+.encyclopedia .concept-grid .cc{
+ position:relative;background:none;border:0;border-bottom:1px solid var(--line);
+ padding:21px 8px 18px 44px;border-radius:0;box-shadow:none;transform:none;counter-increment:folio
+}
+.encyclopedia .concept-grid .cc:before{content:counter(folio,decimal-leading-zero);position:absolute;left:2px;top:25px;font:italic 19px Georgia;color:var(--red)}
+.encyclopedia .cc .nm{font:700 21px/1.45 var(--display)}
+.encyclopedia .cc .one{margin:7px 0 12px;font-size:15px;line-height:1.78;color:var(--ink-2)}
+.encyclopedia .cc:is(:hover,:focus-visible) .nm{color:var(--red)}
+.encyclopedia .cc small{border:0;padding:0;color:var(--ink-3)}
+.encyclopedia .enc-filter-input{background:transparent;border-radius:3px}
+.encyclopedia .cat-pill,.quote-desk .qt-tag-btn{border-radius:3px;background:transparent}
+.encyclopedia .cat-pill.on,.quote-desk .qt-tag-btn.on{background:var(--ink);color:var(--paper)}
+.narrow .concept-head{padding:24px 0 30px;border-bottom:1px solid var(--ink)}
+.narrow .concept-head .cat{color:var(--red);font-weight:600}
+.narrow .concept-head h1{font-size:clamp(28px,4vw,44px);line-height:1.4}
+.narrow .concept-head .oneliner{font:18px/1.9 var(--display);margin-top:15px}
+.narrow .essence{counter-reset:point;background:none;border:0;padding:0}
+.narrow .essence li{counter-increment:point;padding:15px 0 15px 44px;border-bottom:1px solid var(--line);line-height:1.9}
+.narrow .essence li:before{content:counter(point,decimal-leading-zero);width:auto;height:auto;background:none;top:18px;color:var(--red);font:italic 18px Georgia}
+/* Quotation folio */
+.quote-desk .qt-tags-bar{gap:6px;margin-bottom:14px}
+.quote-desk .qt-list{counter-reset:line}
+.quote-desk .qstudio[hidden],.quote-desk .qt[hidden]{display:none}
+.quote-desk .qt+.qt{border-top:0}
+.quote-desk .qt{counter-increment:line;padding:20px 42px 20px 52px;border-bottom:1px solid var(--line);margin:0}
+.quote-desk .qt:before{content:counter(line,decimal-leading-zero);position:absolute;left:11px;top:22px;color:var(--ink-3);font:italic 18px Georgia}
+.quote-desk .qt.selected{background:#efe9db99}
+.quote-desk .qt.selected:before,.quote-desk .qt-tag{color:var(--red)}
+.quote-desk .qt-t{font:500 19px/1.8 var(--display)}
+.quote-desk .qt-src{font-size:13px;color:var(--ink-3)}
+.quote-desk .qstudio{scroll-margin-top:110px}
+.quote-desk .qcard-prev{border-radius:2px;box-shadow:0 9px 24px #38260712}
+@media(max-width:1020px){
+ .catalog .period-group:not([hidden]){display:block;padding:24px 0}
+ .catalog .period-head{position:static;padding:0;margin-bottom:10px}
+ .catalog .era,.catalog .dates{display:inline-block;margin:0 14px 5px 0}
+ .catalog .dates{font-size:23px}
+ .catalog .period-sub{margin:6px 0}
+ .catalog .period-contradiction{border:0;padding:0}
+ .catalog .period-contradiction b{display:inline}
+}
+@media(max-width:760px){
+ header.front[class*=scene-]{padding:21px 0;margin-bottom:18px}
+ header.front[class*=scene-]::after{width:61%;background-position:right top}
+ .front[class*=scene-] p{max-width:100%;margin-top:17px;font-size:14px}
+ .front .lead{display:block;margin:12px 0 0;font-size:16px}
+ .encyclopedia .concept-grid{grid-template-columns:1fr}
+ .encyclopedia .concept-grid .cc{padding:16px 0 16px 36px}
+ .encyclopedia .concept-grid .cc:before{top:20px}
+ .catalog .period-head .pn{font-size:19px}
+ .catalog .dates{display:block;margin:3px 0}
+ .catalog .period-works .work-row{padding:14px 0}
+ .catalog .period-works .tt{font-size:18px}
+ .quote-desk .qt{padding:16px 34px 16px 34px}
+ .quote-desk .qt:before{left:3px;top:19px;font-size:16px}
+ .quote-desk .qt-t{font-size:17px}
+}
+.catalog .period-head .era{text-align:left;margin:0 0 7px;padding:0 0 0 10px;line-height:1.2}
+header.front.scene-concepts:after,header.front.scene-quotes:after{width:min(52%,410px);background-size:cover}
+header.front.scene-quotes:after{background-position:right 88%}
+@media(max-width:760px){
+ header.front[class*=scene-]::after{top:6px;height:80px;width:57%;background-position:right center}
+ header.front.scene-quotes:after{background-position:right 87%}
+ .catalog .period-head .era{display:block}
+}
+.catalog .period-works .work-row[hidden],.encyclopedia .concept-grid .cc[hidden]{display:none}

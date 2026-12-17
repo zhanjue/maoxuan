@@ -7,76 +7,8 @@
 <meta name="description" content="毛选书屋：《毛泽东选集》第一卷结构化知识库。18 篇正式出版文本，20 个概念节点，46 条溯源引文，每一段都可回溯到卷/篇/段。">
 <link rel="preload" href="assets/heading.woff2?v=1000" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css?v=1002">
-<style>
-.guide-sec{border-top:1px solid var(--line);margin-top:44px;padding-top:30px}
-.guide-sec h2{font-family:var(--display);font-size:24px;font-weight:700;color:var(--ink)}
-.guide-sec .desc{font-size:15px;color:var(--ink-3);margin:6px 0 18px}
-.starter-ladder{display:flex;flex-direction:column}
-.starter-rung{background:#fff;border:1px solid var(--line);border-left:3px solid var(--terracotta);border-radius:6px;padding:18px 20px}
-.starter-rung-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
-.starter-rung-title{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);margin:0;line-height:1.35}
-.starter-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;background:rgba(177,50,34,.1);color:var(--terracotta);font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.04em;flex-shrink:0}
-.starter-time{font-size:13px;color:var(--ink-3);white-space:nowrap}
-.starter-rows{display:flex;flex-direction:column;gap:10px}
-.starter-row{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:baseline}
-.starter-tag{display:inline-flex;align-items:center;justify-content:center;padding:2px 0;border-radius:4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-align:center}
-.starter-tag-q{background:rgba(177,50,34,.1);color:var(--terracotta)}
-.starter-tag-a{background:var(--paper-2);color:var(--ink-2);border:1px solid var(--line)}
-.starter-tag-go{background:rgba(28,110,104,.11);color:var(--teal)}
-.starter-val{font-size:14.5px;color:var(--ink-2);line-height:1.7}
-.starter-val-q{font-family:var(--display);font-size:16px;font-weight:700;color:var(--ink)}
-.starter-val a{color:var(--teal);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line-2)}
-.starter-val a:hover{border-bottom-color:var(--teal)}
-.starter-meta{font-size:13px;color:var(--ink-3)}
-.starter-seg{display:inline-block;margin-left:4px;font-size:13px;font-weight:600}
-.starter-conn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 0;color:var(--terracotta);font-size:13px;font-weight:600;position:relative}
-.starter-conn::before{content:"";position:absolute;top:0;bottom:0;left:28px;width:1px;border-left:1.5px dashed rgba(177,50,34,.35)}
-.starter-conn span{position:relative;display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line);color:var(--ink-3);font-size:12.5px;font-weight:500}
-.starter-conn i{font-style:normal;color:var(--terracotta);font-weight:700}
-.axis-pill{display:inline-flex;align-items:center;justify-content:center;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;line-height:1.4;letter-spacing:.04em;flex-shrink:0}
-.axis-dao{background:rgba(28,110,104,.11);color:var(--teal)}
-.axis-ren{background:rgba(177,50,34,.1);color:var(--terracotta)}
-.axis-lu{background:rgba(122,92,38,.12);color:#7a5c26}
-.lookup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.lookup-card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
-.lookup-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.lookup-q{font-family:var(--display);font-size:16px;font-weight:700;color:var(--ink);line-height:1.4}
-.lookup-tip{font-size:13.5px;color:var(--ink-2);line-height:1.65;margin-top:8px}
-.lookup-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
-.lookup-work{color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lookup-foot a{color:var(--teal);font-weight:600;text-decoration:none;flex-shrink:0}
-.lookup-foot a:hover{text-decoration:underline}
-.map-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;align-items:stretch}
-.map-col{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px}
-.map-col-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
-.map-col-title{display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:17px;font-weight:700;color:var(--ink)}
-.map-col-cnt{font-family:var(--mono);font-size:12.5px;color:var(--ink-3)}
-.map-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.map-item{padding-bottom:10px;border-bottom:1px dashed var(--line)}
-.map-item:last-child{padding-bottom:0;border-bottom:none}
-.map-item-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.map-item a{font-size:14.5px;font-weight:600;color:var(--ink);text-decoration:none;line-height:1.45}
-.map-item a:hover{color:var(--teal);text-decoration:underline}
-.map-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:3px;background:rgba(177,50,34,.1);color:var(--terracotta);font-size:11.5px;font-weight:700;vertical-align:1px}
-.map-no{font-family:var(--mono);font-size:12px;color:var(--ink-3);flex-shrink:0}
-.map-note{font-size:13px;color:var(--ink-3);line-height:1.55;margin-top:3px}
-.anti-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
-.anti-card{background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
-.anti-card h3{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);margin:0 0 6px}
-.anti-card p{font-size:13.5px;color:var(--ink-2);line-height:1.65;margin:0}
-@media (max-width:960px){
-  .lookup-grid{grid-template-columns:repeat(2,1fr)}
-  .map-grid{grid-template-columns:1fr}
-  .anti-grid{grid-template-columns:1fr}
-}
-@media (max-width:600px){
-  .lookup-grid{grid-template-columns:1fr}
-  .starter-rung{padding:15px 14px}
-  .starter-rung-hd{flex-wrap:wrap;gap:6px}
-  .starter-row{grid-template-columns:42px 1fr;gap:8px}
-  .starter-conn::before{left:20px}
-}
-</style>
+<link rel="stylesheet" href="assets/edition.css">
+<link rel="stylesheet" href="assets/guide.css"><script defer src="assets/guide.js"></script>
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
@@ -84,43 +16,54 @@
 <nav class="nav" id="nav" aria-label="主导航"><a href="index.html">首页</a><a href="pyramid.html" class="on" aria-current="page">怎么读</a><a href="works.html">读原文</a><a href="concepts.html">查百科</a><a href="quotes.html">摘金句</a></nav>
 <div class="searchbox"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="搜索篇名、原文或注释" aria-keyshortcuts="/" placeholder="搜索篇名、原文或注释" enterkeyhint="search" autocomplete="off" data-root=""><kbd>/</kbd></div>
 </div></header>
-<div class="wrap" style="padding-top:40px">
-<div class="crumb" style="font-size:14px;color:var(--ink-3)"><a href="index.html" style="color:var(--ink-3);text-decoration:none">首页</a> / 怎么读</div>
-<h1 style="font-family:var(--display);font-size:30px;font-weight:700">怎么读<span class="lead">十八篇，一个答案</span></h1>
-<p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 20px">先看三层总纲摸清全卷骨架，再按新手 4 篇上手或遇事速查，接着浏览 18 篇全景地图，最后用《实践论》四阶段认识回路核对方法。</p>
-<nav class="guide-links" aria-label="导读章节"><a href="#top-down">三层总纲</a><a href="#starter">新手入门</a><a href="#lookup">遇事翻哪篇</a><a href="#map18">18 篇地图</a><a href="#shijian">实践论回路</a></nav>
-<div id="top-down"><div class="td-layer">
-<div class="td-lv">第一层 · 问</div>
-<div class="td-q">中国的民主革命，路在何方？</div>
-<div class="td-note">1925 年问敌友，1928 年问政权，1930 年问星火能否燎原，1937 年问方法。</div>
-</div><div class="td-conn"><span>先答这一问</span></div><div class="td-layer">
-<div class="td-lv">第二层 · 答</div>
-
-<div class="td-a"><div class="pyr-apex"><div class="pyr-apex-t">在无产阶级领导下，以农民为主力军，在农村建立工农武装割据，以弱胜强、积小胜为大胜，走农村包围城市、夺取全国政权的路。</div></div></div>
-<div class="td-note">本句为本站概括，非原文（本卷原文用「工农武装割据」，未提「农村包围城市」）。</div>
-</div><div class="td-conn"><span>往下拆：这句话由三样东西撑着</span></div><div class="td-layer-open">
-<div class="td-lv">第三层</div>
-<div class="pyr-branches"><div class="pyr-br" id="b-dao">
-<div class="pyr-br-q">这条路凭什么是对的？</div>
-<div class="pyr-br-hd"><span class="pyr-key">道</span><span class="pyr-br-nm">认识与方法</span></div>
-<div class="pyr-br-claim">不凭本本，凭实际：实践出认识，矛盾要分析，没有调查就没有发言权。</div>
-<div class="pyr-br-logic">先解决「想得对」：路从中国实际里长出来，不从公式里推出来。</div>
-<div class="pyr-br-concepts"><div class="pyr-br-concepts-lb">7 个概念</div><div class="pyr-chips"><a class="chip" href="concepts/shijian.html">实践</a><a class="chip" href="concepts/maodun.html">矛盾（对立统一法则）</a><a class="chip" href="concepts/pubianxing.html">矛盾的普遍性</a><a class="chip" href="concepts/teshuxing.html">矛盾的特殊性</a><a class="chip" href="concepts/zhuyaomaodun.html">主要的矛盾和主要的矛盾方面</a><a class="chip" href="concepts/diaocha.html">调查研究</a><a class="chip" href="concepts/benbenzhuyi.html">本本主义</a></div></div></div><div class="pyr-br" id="b-ren">
-<div class="pyr-br-q">这条路靠谁走？</div>
-<div class="pyr-br-hd"><span class="pyr-key">人</span><span class="pyr-br-nm">力量与同盟</span></div>
-<div class="pyr-br-claim">分清敌友，以农民为主力，靠建党、群众路线和统一战线调动民众。</div>
-<div class="pyr-br-logic">再解决「人找对」：党是向导，群众是主力，同盟是增量。</div>
-<div class="pyr-br-concepts"><div class="pyr-br-concepts-lb">5 个概念</div><div class="pyr-chips"><a class="chip" href="concepts/jiejifenxi.html">阶级分析</a><a class="chip" href="concepts/nongmin.html">农民问题</a><a class="chip" href="concepts/tongyizhanxian.html">统一战线</a><a class="chip" href="concepts/jiuzhengcuowu.html">纠正党内错误思想</a><a class="chip" href="concepts/qunzhongluxian.html">群众路线</a></div></div></div><div class="pyr-br" id="b-lu">
-<div class="pyr-br-q">这条路怎么走？</div>
-<div class="pyr-br-hd"><span class="pyr-key">路</span><span class="pyr-br-nm">道路与打法</span></div>
-<div class="pyr-br-claim">在白色政权包围中建农村根据地，以运动战、土地革命与经济建设持久作战。</div>
-<div class="pyr-br-logic">最后解决「打法对」：弱军如何立住脚、以弱胜强。</div>
-<div class="pyr-br-concepts"><div class="pyr-br-concepts-lb">8 个概念</div><div class="pyr-chips"><a class="chip" href="concepts/gewuzhanshi.html">工农武装割据</a><a class="chip" href="concepts/xingxingzhihuo.html">星星之火，可以燎原</a><a class="chip" href="concepts/jinggangshan.html">井冈山割据</a><a class="chip" href="concepts/jizhongbingli.html">集中兵力</a><a class="chip" href="concepts/jijifangyu.html">积极防御</a><a class="chip" href="concepts/yundongzhan.html">运动战</a><a class="chip" href="concepts/nongcunjiej.html">农村阶级分析</a><a class="chip" href="concepts/jingji.html">经济工作</a></div></div></div></div>
-<div class="td-note">点开下方概念，可看对应原话与段号。</div>
-</div></div>
+<main class="wrap read-guide">
+<header class="front scene-pyramid">
+<div class="crumb"><a href="index.html">首页</a> / 怎么读</div>
+<h1>怎么读<span class="lead">十八篇，一个答案</span></h1>
+<p>先看全卷在追问什么，再从四篇入门。带着问题来，可以直接翻到相应的原文。</p>
+</header>
+<div class="guide-body">
+<nav class="chapter-index" aria-label="导读章节"><a href="#top-down" aria-label="三层总纲"><i>一</i><span>三层总纲</span><b>总纲</b></a><a href="#starter" aria-label="新手入门"><i>二</i><span>新手入门</span><b>入门</b></a><a href="#lookup" aria-label="遇事翻哪篇"><i>三</i><span>遇事翻哪篇</span><b>速查</b></a><a href="#map18" aria-label="18 篇地图"><i>四</i><span>18 篇地图</span><b>地图</b></a><a href="#shijian" aria-label="实践论回路"><i>五</i><span>实践论回路</span><b>回路</b></a></nav>
+<div class="guide-chapters">
+<section id="top-down" aria-label="三层总纲">
+<div class="guide-layer">
+<div class="layer-label">第一层 · 问</div>
+<h2>中国的民主革命，路在何方？</h2>
+<p>1925 年问敌友，1928 年问政权，1930 年问星火能否燎原，1937 年问方法。</p>
+</div>
+<div class="guide-layer">
+<div class="layer-label">第二层 · 答</div>
+<p class="guide-thesis">在无产阶级领导下，以农民为主力军，在农村建立工农武装割据，以弱胜强、积小胜为大胜，走农村包围城市、夺取全国政权的路。</p>
+<p>本句为本站概括，非原文（本卷原文用「工农武装割据」，未提「农村包围城市」）。</p>
+</div>
+<div class="guide-layer">
+<div class="layer-label">第三层 · 解</div>
+<h3>这一句凭什么成立？</h3>
+<p>点开下方概念，可看对应原话与段号。</p>
+<div class="threads"><article id="b-dao">
+<h4><b>道</b>认识与方法</h4>
+<p class="thread-question">这条路凭什么是对的？</p>
+<p>不凭本本，凭实际：实践出认识，矛盾要分析，没有调查就没有发言权。</p>
+<p class="thread-logic">先解决「想得对」：路从中国实际里长出来，不从公式里推出来。</p>
+<details><summary>相关概念 · 7</summary><div><a href="concepts/shijian.html">实践</a><a href="concepts/maodun.html">矛盾（对立统一法则）</a><a href="concepts/pubianxing.html">矛盾的普遍性</a><a href="concepts/teshuxing.html">矛盾的特殊性</a><a href="concepts/zhuyaomaodun.html">主要的矛盾和主要的矛盾方面</a><a href="concepts/diaocha.html">调查研究</a><a href="concepts/benbenzhuyi.html">本本主义</a></div></details>
+</article><article id="b-ren">
+<h4><b>人</b>力量与同盟</h4>
+<p class="thread-question">这条路靠谁走？</p>
+<p>分清敌友，以农民为主力，靠建党、群众路线和统一战线调动民众。</p>
+<p class="thread-logic">再解决「人找对」：党是向导，群众是主力，同盟是增量。</p>
+<details><summary>相关概念 · 5</summary><div><a href="concepts/jiejifenxi.html">阶级分析</a><a href="concepts/nongmin.html">农民问题</a><a href="concepts/tongyizhanxian.html">统一战线</a><a href="concepts/jiuzhengcuowu.html">纠正党内错误思想</a><a href="concepts/qunzhongluxian.html">群众路线</a></div></details>
+</article><article id="b-lu">
+<h4><b>路</b>道路与打法</h4>
+<p class="thread-question">这条路怎么走？</p>
+<p>在白色政权包围中建农村根据地，以运动战、土地革命与经济建设持久作战。</p>
+<p class="thread-logic">最后解决「打法对」：弱军如何立住脚、以弱胜强。</p>
+<details><summary>相关概念 · 8</summary><div><a href="concepts/gewuzhanshi.html">工农武装割据</a><a href="concepts/xingxingzhihuo.html">星星之火，可以燎原</a><a href="concepts/jinggangshan.html">井冈山割据</a><a href="concepts/jizhongbingli.html">集中兵力</a><a href="concepts/jijifangyu.html">积极防御</a><a href="concepts/yundongzhan.html">运动战</a><a href="concepts/nongcunjiej.html">农村阶级分析</a><a href="concepts/jingji.html">经济工作</a></div></details>
+</article></div>
+</div>
+</section>
 <section class="guide-sec" id="starter">
-<h2>新手入门 · 3 步因果阶梯（4 篇 1 小时）</h2>
-<p class="desc">顺着「分清敌友 → 逆风扎根 → 抓准关键」一层一层往下走，每步先看问题、再拿答案、最后按走法翻原文。</p>
+<h2>新手入门<span>四篇 · 约一小时</span></h2>
+<p class="desc">分清敌友，逆风扎根，再抓准关键。每一步先读问题，带着自己的回答去看原文。</p>
 <div class="starter-ladder">
 <article class="starter-rung">
 <div class="starter-rung-hd">
@@ -134,7 +77,7 @@
 </div>
 </article>
 
-<div class="starter-conn" aria-hidden="true"><span><i>↓</i> 敌友分清了，接着解决逆风怎么活下来</span></div>
+<div class="starter-conn"><span><i>↓</i> 敌友分清了，接着解决逆风怎么活下来</span></div>
 
 <article class="starter-rung">
 <div class="starter-rung-hd">
@@ -148,7 +91,7 @@
 </div>
 </article>
 
-<div class="starter-conn" aria-hidden="true"><span><i>↓</i> 站稳脚跟了，再把方法论与关键矛盾抓准</span></div>
+<div class="starter-conn"><span><i>↓</i> 站稳脚跟了，再把方法论与关键矛盾抓准</span></div>
 
 <article class="starter-rung">
 <div class="starter-rung-hd">
@@ -158,14 +101,14 @@
 <div class="starter-rows">
 <div class="starter-row"><span class="starter-tag starter-tag-q">问</span><div class="starter-val starter-val-q">「局势千头万绪，怎么不乱阵脚？」</div></div>
 <div class="starter-row"><span class="starter-tag starter-tag-a">答</span><div class="starter-val">在实干中验证认识，先抓主要矛盾。</div></div>
-<div class="starter-row"><span class="starter-tag starter-tag-go">走法</span><div class="starter-val">再读 <a href="works/v1-017.html">《实践论》</a><span class="starter-meta">（约 25 分钟，<a class="starter-seg" href="works/v1-017.html#p4">第 4 段 ↗</a>）</span>；读完这 4 篇（约 1 小时）有手感后，再进阶啃 <a href="works/v1-018.html">《矛盾论》</a> 与 <a href="works/v1-013.html">《中国革命战争的战略问题》</a>。</div></div>
+<div class="starter-row"><span class="starter-tag starter-tag-go">走法</span><div class="starter-val">再读 <a href="works/v1-017.html">《实践论》</a><span class="starter-meta">（约 25 分钟，<a class="starter-seg" href="works/v1-017.html#p4">第 4 段 ↗</a>）</span>，沿<a href="#shijian">四阶段回路</a>检验自己的判断。读完这 4 篇（约 1 小时）后，可以进阶读 <a href="works/v1-018.html">《矛盾论》</a> 与 <a href="works/v1-013.html">《中国革命战争的战略问题》</a>。</div></div>
 </div>
 </article>
 </div>
 </section>
 <section class="guide-sec" id="lookup">
-<h2>遇事翻哪篇 · 6 个现实卡点速查</h2>
-<p class="desc">带着眼前的难题对号入座：每张卡给一句极简心法，直达对应原文段号核对。</p>
+<h2>遇事翻哪篇<span>六个常见难题</span></h2>
+<p class="desc">从眼前的难题出发，对照「道、人、路」三条线索，点段号查看原文。</p>
 <div class="lookup-grid">
 <article class="lookup-card">
 <div>
@@ -217,8 +160,8 @@
 </div>
 </section>
 <section class="guide-sec" id="map18">
-<h2>18 篇全景地图 · 按四组主题归位</h2>
-<p class="desc">第一卷全部 18 篇都在这里：按「看清人 / 找对路 / 带好队 / 练内功」四组归类，标出新手入门 4 篇，随时按需翻读。</p>
+<h2>18 篇全景地图<span>四组主题</span></h2>
+<p class="desc">按主题翻读第一卷，篇名前的序号对应原书次序。朱印标出四篇入门文章。</p>
 <div class="map-grid">
 <div class="map-col">
 <div class="map-col-hd"><div class="map-col-title"><span class="axis-pill axis-ren">01</span>看清人</div><span class="map-col-cnt">4 篇</span></div>
@@ -263,29 +206,84 @@
 </div>
 </div>
 
-<div class="anti-grid" aria-label="3 条防劝退心法">
+<div class="anti-grid" aria-label="读书小记">
 <div class="anti-card">
-<h3>防劝退 01 · 不必从头啃到尾</h3>
+<h3>读书小记 01 · 不必从头啃到尾</h3>
 <p>按「新手 4 篇 → 遇事翻查 → 补读其余」跳着读，比按目录从第一页硬背有效得多。</p>
 </div>
 <div class="anti-card">
-<h3>防劝退 02 · 遇历史细枝先跳过</h3>
+<h3>读书小记 02 · 遇历史细枝先跳过</h3>
 <p>旧军阀、地名和具体战役细节不影响抓方法，先看「他怎么问、怎么拆、怎么定」。</p>
 </div>
 <div class="anti-card">
-<h3>防劝退 03 · 带着自己的难题读</h3>
+<h3>读书小记 03 · 带着自己的难题读</h3>
 <p>把「红军 / 对手 / 根据地」换成眼前的「团队 / 竞品 / 业务盘子」，每篇都能读出解法。</p>
 </div>
 </div>
 </section>
-<section class="section" id="shijian" style="border-top:1px solid var(--line);margin-top:44px;padding-top:30px">
+<section class="guide-sec" id="shijian">
 <h2>《实践论》四阶段认识回路</h2>
-<p class="desc">认识怎么从零散经验变成靠谱方法？点选四个阶段，直达《实践论》原段核对。</p>
-<div class="sj-row" id="sj-row"><button type="button" class="sj-step on" data-sj="0" data-umami-event="shijian-stage"><small>阶段 01</small><strong>感性印象</strong></button><button type="button" class="sj-step" data-sj="1" data-umami-event="shijian-stage"><small>阶段 02</small><strong>理性飞跃</strong></button><button type="button" class="sj-step" data-sj="2" data-umami-event="shijian-stage"><small>阶段 03</small><strong>实践检验</strong></button><button type="button" class="sj-step" data-sj="3" data-umami-event="shijian-stage"><small>阶段 04</small><strong>循环往复</strong></button></div>
-<div class="sj-panel" id="sj-panel"><p>刚接触新事物时，只能看到表面现象、片面与外部联系（如初到延安考察头两天、工人早期砸机器）。</p><div class="sj-links"><a href="works/v1-017.html#p6">《实践论》第 6 段 ↗</a><a href="works/v1-017.html#p10">《实践论》第 10 段 ↗</a><a href="works/v1-017.html#p11">《实践论》第 11 段 ↗</a><a href="works/v1-017.html#p14">《实践论》第 14 段 ↗</a></div></div>
-<script>(function(){var D=[{"desc": "刚接触新事物时，只能看到表面现象、片面与外部联系（如初到延安考察头两天、工人早期砸机器）。", "links": "<a href=\"works/v1-017.html#p6\">《实践论》第 6 段 ↗</a><a href=\"works/v1-017.html#p10\">《实践论》第 10 段 ↗</a><a href=\"works/v1-017.html#p11\">《实践论》第 11 段 ↗</a><a href=\"works/v1-017.html#p14\">《实践论》第 14 段 ↗</a>"}, {"desc": "同类感觉在实践里反复多次后，经过去粗取精整理，头脑发生突变，生出概念、判断与推理。", "links": "<a href=\"works/v1-017.html#p7\">《实践论》第 7 段 ↗</a><a href=\"works/v1-017.html#p14\">《实践论》第 14 段 ↗</a><a href=\"works/v1-017.html#p16\">《实践论》第 16 段 ↗</a>"}, {"desc": "懂得规律只走完一半路；必须带着计划方案回到实践里改造世界，达到预想结果才算证实。", "links": "<a href=\"works/v1-017.html#p4\">《实践论》第 4 段 ↗</a><a href=\"works/v1-017.html#p18\">《实践论》第 18 段 ↗</a><a href=\"works/v1-017.html#p19\">《实践论》第 19 段 ↗</a>"}, {"desc": "客观过程向前推移，思想落后变右倾、超前变左倾空谈；实践、认识、再实践、再认识循环上升。", "links": "<a href=\"works/v1-017.html#p20\">《实践论》第 20 段 ↗</a><a href=\"works/v1-017.html#p21\">《实践论》第 21 段 ↗</a><a href=\"works/v1-017.html#p22\">《实践论》第 22 段 ↗</a><a href=\"works/v1-017.html#p25\">《实践论》第 25 段 ↗</a>"}];var row=document.getElementById('sj-row'),p=document.getElementById('sj-panel');if(!row||!p)return;row.addEventListener('click',function(e){var b=e.target.closest('.sj-step');if(!b)return;var i=+b.getAttribute('data-sj');row.querySelectorAll('.sj-step').forEach(function(x){x.classList.toggle('on',x===b);});p.innerHTML='<p>'+D[i].desc+'</p><div class="sj-links">'+D[i].links+'</div>';});})();</script>
+<p class="desc">选一件你想弄明白的事，沿圆环走一圈。四个阶段是本站整理的读法，点段号可回原文核对。</p>
+<div class="practice">
+<div id="sj-row" hidden>
+<svg viewBox="0 0 400 400" aria-hidden="true">
+<circle cx="200" cy="200" r="149" stroke="currentColor" stroke-width=".9" fill="none" opacity=".5"/>
+<g transform="rotate(0 200 200)">
+<path d="M255 60 Q312 78 334 139 Q304 83 255 60Z"/>
+<path d="M265 58 Q309 75 332 122 Q304 75 265 58Z" opacity=".48"/>
+<path d="M338 143 L318 128 L332 133 L334 115Z"/>
+</g><g transform="rotate(90 200 200)">
+<path d="M255 60 Q312 78 334 139 Q304 83 255 60Z"/>
+<path d="M265 58 Q309 75 332 122 Q304 75 265 58Z" opacity=".48"/>
+<path d="M338 143 L318 128 L332 133 L334 115Z"/>
+</g><g transform="rotate(180 200 200)">
+<path d="M255 60 Q312 78 334 139 Q304 83 255 60Z"/>
+<path d="M265 58 Q309 75 332 122 Q304 75 265 58Z" opacity=".48"/>
+<path d="M338 143 L318 128 L332 133 L334 115Z"/>
+</g><g transform="rotate(270 200 200)">
+<path d="M255 60 Q312 78 334 139 Q304 83 255 60Z"/>
+<path d="M265 58 Q309 75 332 122 Q304 75 265 58Z" opacity=".48"/>
+<path d="M338 143 L318 128 L332 133 L334 115Z"/>
+</g></svg>
+<div class="ring-heart" aria-hidden="true">知行<br>统一</div>
+<button type="button" id="stage-0" data-sj="0" data-umami-event="shijian-stage">
+<small>01</small>感性印象</button><button type="button" id="stage-1" data-sj="1" data-umami-event="shijian-stage">
+<small>02</small>理性飞跃</button><button type="button" id="stage-2" data-sj="2" data-umami-event="shijian-stage">
+<small>03</small>实践检验</button><button type="button" id="stage-3" data-sj="3" data-umami-event="shijian-stage">
+<small>04</small>循环往复</button>
+</div>
+<div class="practice-reading">
+<div id="sj-panel"><article id="stage-reading-0">
+<h3><span>感性印象</span>我亲眼看到了什么？</h3>
+<p>刚接触新事物，看到的多是片面的现象和外部联系。初到延安的考察团头两天见到街道、屋宇，工人早期砸机器，都还处在这一步。</p>
+<blockquote>这叫做认识的感性阶段，就是感觉和印象的阶段。<cite><a href="works/v1-017.html#p6">《实践论》第 6 段 ↗</a></cite></blockquote>
+<div class="stage-links">对读原文　<a href="works/v1-017.html#p6">第 6 段 ↗</a><a href="works/v1-017.html#p10">第 10 段 ↗</a><a href="works/v1-017.html#p11">第 11 段 ↗</a><a href="works/v1-017.html#p14">第 14 段 ↗</a></div>
+</article><article id="stage-reading-1">
+<h3><span>理性飞跃</span>这些现象之间有什么联系？</h3>
+<p>在实践中反复接触同类现象，把积累的材料去粗取精、去伪存真，才能从一连串印象中形成概念，进而作出判断和推理。</p>
+<blockquote>循此继进，使用判断和推理的方法，就可产生出合乎论理的结论来。<cite><a href="works/v1-017.html#p7">《实践论》第 7 段 ↗</a></cite></blockquote>
+<div class="stage-links">对读原文　<a href="works/v1-017.html#p7">第 7 段 ↗</a><a href="works/v1-017.html#p14">第 14 段 ↗</a><a href="works/v1-017.html#p16">第 16 段 ↗</a></div>
+</article><article id="stage-reading-2">
+<h3><span>实践检验</span>照这个判断去做，结果如何？</h3>
+<p>懂得规律只走了一半。把判断变成计划，回到实践中去做，看能否得到预想的结果。若有出入，就要重新检查原先的判断。</p>
+<blockquote>认识从实践始，经过实践得到了理论的认识，还须再回到实践去。<cite><a href="works/v1-017.html#p18">《实践论》第 18 段 ↗</a></cite></blockquote>
+<div class="stage-links">对读原文　<a href="works/v1-017.html#p4">第 4 段 ↗</a><a href="works/v1-017.html#p18">第 18 段 ↗</a><a href="works/v1-017.html#p19">第 19 段 ↗</a></div>
+</article><article id="stage-reading-3">
+<h3><span>循环往复</span>情况变了，原来的判断还成立吗？</h3>
+<p>客观过程不断向前。思想停在旧阶段会落入右倾，把将来的可能当成眼前的现实又会陷入“左”翼空谈。带着新情况再去观察，每走一轮，认识也随之深化。</p>
+<blockquote>实践、认识、再实践、再认识，这种形式，循环往复以至无穷，而实践和认识之每一循环的内容，都比较地进到了高一级的程度。<cite><a href="works/v1-017.html#p25">《实践论》第 25 段 ↗</a></cite></blockquote>
+<div class="stage-links">对读原文　<a href="works/v1-017.html#p20">第 20 段 ↗</a><a href="works/v1-017.html#p21">第 21 段 ↗</a><a href="works/v1-017.html#p22">第 22 段 ↗</a><a href="works/v1-017.html#p25">第 25 段 ↗</a></div>
+</article></div>
+<div class="ring-controls" hidden>
+<button type="button" id="sj-prev">← 上一步</button>
+<button type="button" id="sj-next">下一步 →</button>
+</div>
+</div>
+</div>
 </section>
 </div>
+</div>
+</main>
 <footer class="footer"><div class="wrap"><div class="bd">
 <p><b>毛选书屋</b> · 依据人民出版社《毛泽东选集》第一卷（求是网电子文本）逐字收录；导读与释义为本站整理，段号为本站段落编号。</p>
 <p>纠错联络：1035775998 at qq.com</p>

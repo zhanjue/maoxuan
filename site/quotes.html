@@ -16,6 +16,7 @@
 .qt-tag:hover{color:var(--teal);text-decoration:underline}
 .qcard-acts{flex-wrap:wrap}
 </style>
+<link rel="stylesheet" href="assets/edition.css">
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
@@ -24,7 +25,7 @@
 <div class="searchbox"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="搜索篇名、原文或注释" aria-keyshortcuts="/" placeholder="搜索篇名、原文或注释" enterkeyhint="search" autocomplete="off" data-root=""><kbd>/</kbd></div>
 </div></header>
 <div class="wrap quotations">
-<header class="front plum"><div class="crumb"><a href="index.html">首页</a> / 摘金句</div>
+<header class="front scene-quotes plum"><div class="crumb"><a href="index.html">首页</a> / 摘金句</div>
 <h1>摘金句</h1>
 <p>全卷 31 句逐字原文。点句子生成分享卡片，点段号回原文。</p></header>
 <div class="quote-desk">
@@ -41,7 +42,7 @@
 <button class="qcopy" type="button" id="qcopy" data-umami-event="quote-copy">复制收藏</button>
 </div>
 <div class="qt-tags-bar" id="qt-tags-bar" role="group" aria-label="按主题筛选金句"><button type="button" class="qt-tag-btn on" data-tag="all" aria-pressed="true">全部主题</button><button type="button" class="qt-tag-btn" data-tag="阶级分析" aria-pressed="false">阶级分析 1</button><button type="button" class="qt-tag-btn" data-tag="革命性质" aria-pressed="false">革命性质 2</button><button type="button" class="qt-tag-btn" data-tag="武装割据" aria-pressed="false">武装割据 2</button><button type="button" class="qt-tag-btn" data-tag="军队" aria-pressed="false">军队 1</button><button type="button" class="qt-tag-btn" data-tag="形势判断" aria-pressed="false">形势判断 2</button><button type="button" class="qt-tag-btn" data-tag="思想方法" aria-pressed="false">思想方法 1</button><button type="button" class="qt-tag-btn" data-tag="调查研究" aria-pressed="false">调查研究 4</button><button type="button" class="qt-tag-btn" data-tag="经济工作" aria-pressed="false">经济工作 1</button><button type="button" class="qt-tag-btn" data-tag="群众工作" aria-pressed="false">群众工作 4</button><button type="button" class="qt-tag-btn" data-tag="长征" aria-pressed="false">长征 1</button><button type="button" class="qt-tag-btn" data-tag="战略" aria-pressed="false">战略 4</button><button type="button" class="qt-tag-btn" data-tag="实践论" aria-pressed="false">实践论 3</button><button type="button" class="qt-tag-btn" data-tag="矛盾论" aria-pressed="false">矛盾论 5</button></div>
-<div class="qt-list" id="qtlist"><figure class="qt" data-id="v1-001-p2" data-tag="阶级分析">
+<p id="empty-topic" hidden>这个主题下还没有收藏，试试全部主题。</p><div class="qt-list" id="qtlist"><figure class="qt" data-id="v1-001-p2" data-tag="阶级分析">
 <button class="fav" type="button" data-id="v1-001-p2" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
 <div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">阶级分析</div>
 <blockquote class="qt-t" tabindex="0" role="button">谁是我们的敌人？谁是我们的朋友？这个问题是革命的首要问题。</blockquote>
@@ -207,12 +208,32 @@ var copyCurBtn=document.getElementById('qcard-copy');
 var activeTag='all';
 var tagBtns=document.querySelectorAll('.qt-tag-btn');
 function paint(){tx.textContent='「'+cur.t+'」';src.textContent='《'+cur.w+'》 第 '+cur.p+' 段';}
+function previewQuote(fig){
+  var qt=fig.querySelector('.qt-t'),a=fig.querySelector('.qt-src a');if(!qt)return;
+  cur.t=qt.textContent.trim();
+  cur.w=fig.querySelector('.qt-src').textContent.split('·')[0].trim().slice(1,-1);
+  var m=a&&a.textContent.match(/\d+/);cur.p=m?+m[0]:1;paint();
+  document.querySelector('.qt.selected')?.classList.remove('selected');
+  fig.classList.add('selected');
+}
+function syncQuote(){
+  const list=document.getElementById('qtlist');
+  const visible=[...list.querySelectorAll('.qt')].filter(f=>f.getClientRects().length);
+  const studio=document.getElementById('qstudio');
+  studio.hidden=!visible.length;
+  if(visible.length) previewQuote(visible.find(f=>f.classList.contains('selected'))||visible[0]);
+  const hint=document.getElementById('empty-topic');
+  hint.hidden=!!visible.length||!list.querySelector('.qt.on');
+}
+document.querySelectorAll('.qv,.qt .fav').forEach(b=>b.addEventListener('click',()=>queueMicrotask(syncQuote)));
+document.addEventListener('DOMContentLoaded',syncQuote);
 function setTag(tg){
   activeTag=(tg===activeTag&&tg!=='all')?'all':tg;
   tagBtns.forEach(function(b){var on=b.getAttribute('data-tag')===activeTag;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
   document.querySelectorAll('#qtlist .qt').forEach(function(fig){
     fig.hidden=(activeTag!=='all'&&fig.getAttribute('data-tag')!==activeTag);
   });
+  syncQuote();
 }
 tagBtns.forEach(function(b){b.addEventListener('click',function(){setTag(b.getAttribute('data-tag'));});});
 document.getElementById('qtlist').addEventListener('click',function(e){
@@ -220,12 +241,7 @@ document.getElementById('qtlist').addEventListener('click',function(e){
   if(tgEl){var figT=tgEl.closest('.qt');if(figT) setTag(figT.getAttribute('data-tag'));return;}
   if(e.target.closest('a,button'))return;
   var fig=e.target.closest('.qt');if(!fig)return;
-  var qt=fig.querySelector('.qt-t'),a=fig.querySelector('.qt-src a');if(!qt)return;
-  cur.t=qt.textContent.trim();
-  cur.w=fig.querySelector('.qt-src').textContent.split('·')[0].trim().slice(1,-1);
-  var m=a&&a.textContent.match(/\d+/);cur.p=m?+m[0]:1;paint();
-  document.querySelector('.qt.selected')?.classList.remove('selected');
-  fig.classList.add('selected');
+  previewQuote(fig);
   if(matchMedia('(max-width:900px)').matches) document.getElementById('qstudio').scrollIntoView({block:'start'});
 });
 if(copyCurBtn){
