@@ -1190,3 +1190,11 @@ html:has(dialog[open]){overflow:hidden}
  .qt-t{font-size:17px}
  .qcopy{font-size:12px;padding:4px 7px}
 }
+
+@media(max-width:480px){
+ .topbar-in .searchbox{max-width:204px}
+ .topbar-in .searchbox input{height:32px;margin-block:3px;font-size:13px;padding-inline:24px}
+ .topbar-in .searchbox input::placeholder{font-size:11px}
+ .topbar-in .searchbox svg{left:6px;width:14px}
+ .topbar-in .searchbox kbd{right:5px;font:12px/15px var(--mono);padding:0 4px}
+}
