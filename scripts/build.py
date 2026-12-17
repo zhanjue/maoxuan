@@ -235,7 +235,7 @@ WORK_HOOKS = {
 
 def page(title, body, depth, active=""):
     p = "../" * depth
-    page_assets = '\n<link rel="stylesheet" href="assets/home.css?v=3">' if active == "index" else ""
+    page_assets = '\n<link rel="stylesheet" href="assets/home.css?v=4">' if active == "index" else ""
     nav = []
     for href, label, _ in NAV:
         cls = ' class="on" aria-current="page"' if href.startswith(active) and active else ""
@@ -341,10 +341,6 @@ def build_index():
 <div class="open-book"><a href="works/v1-001.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4q5-1 10 2q5-3 10-2v15q-5-1-10 2q-5-3-10-2ZM12 6v15"/></svg>开始阅读</a><a href="works.html">全卷目录　→</a></div>
 </div></section>
 <div class="wrap">
-<section class="section picks">
-<div class="pick-head"><h2>四篇入门</h2><a href="pyramid.html">阅读指南　→</a></div>
-<div class="leaves">%s</div>
-</section>
 <section class="section methods">
 <h2>四种读法</h2>
 <p class="desc">按你的阅读任务选一个入口。</p>
@@ -361,7 +357,7 @@ def build_index():
 <div id="today" aria-live="polite"></div></div>
 </section>
 %s
-</div>""" % (intro_cards(), len(QUOTES["items"]), "".join(picks), chronology())
+</div>""" % (len(QUOTES["items"]), "".join(picks), chronology())
     # 今日一篇数据内联（附一句话入坑看点）
     brief = [{"t": w["title"], "d": date_disp(w), "c": w["charCount"], "r": read_time(w["charCount"]), "u": "works/%s.html" % w["id"], "h": WORK_HOOKS.get(w["id"], "")} for w in WORKS]
     body += '<script>window.__TODAY__=%s;</script>' % json.dumps(brief, ensure_ascii=False)

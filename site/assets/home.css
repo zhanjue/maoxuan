@@ -1,8 +1,19 @@
-/* ?????????????????? */
 @media(min-width:861px){
  .cover-art{
   max-width:calc(clamp(310px, 100svh - 365px, 400px) * 16 / 9);
   mask-image:linear-gradient(90deg,transparent,#000 32%),linear-gradient(transparent,#000 6%,#000 94%,transparent);
+  mask-composite:intersect
+ }
+}
+
+@media(min-width:861px){
+ .methods.section{padding-top:29px;border-top:0}
+ .cover::before{
+  content:"";grid-area:1/1;pointer-events:none;
+  background:url(cover.jpg) 0 50% / 155% 100% no-repeat;
+  filter:grayscale(1);opacity:.57;mix-blend-mode:multiply;
+  mask-image:linear-gradient(90deg,transparent 32%,black 57%,transparent 69%),
+    linear-gradient(transparent 32%,black 48%,black 79%,transparent 98%);
   mask-composite:intersect
  }
 }
