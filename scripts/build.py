@@ -251,7 +251,7 @@ def page(title, body, depth, active=""):
 <title>%s · 毛选书屋</title>
 <meta name="description" content="%s">
 <link rel="preload" href="%sassets/heading.woff2?v=1000" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="%sassets/style.css?v=1002">%s
+<link rel="stylesheet" href="%sassets/style.css?v=%s">%s
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
@@ -267,7 +267,7 @@ def page(title, body, depth, active=""):
 </div></div></footer>
 <script src="%sassets/app.js?v=1002"></script>
 </body>
-</html>""" % (title, DESC, p, p, umami, p, "".join(nav), p, body, NW, "{:,}".format(TOTAL_CHARS), "%dh" % int(math.ceil(TOTAL_MINS / 60.0)), TOTAL_NOTES, SRC, CONTACT, p)
+</html>""" % (title, DESC, p, p, "1004" if active == "index" else "1002", umami, p, "".join(nav), p, body, NW, "{:,}".format(TOTAL_CHARS), "%dh" % int(math.ceil(TOTAL_MINS / 60.0)), TOTAL_NOTES, SRC, CONTACT, p)
 
 def write(path, content):
     full = os.path.join(SITE, path)
