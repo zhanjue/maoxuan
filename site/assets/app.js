@@ -343,6 +343,56 @@
   if (dialog) {
     const list = $('#paragraphs'), panel = $('#layout'), article = $('.article');
     const paras = Array.from(article.children);
+    const outline = $('.outline'), toggle = $('#outline-toggle'), links = $('.outline-list');
+    const sections = Array.from(links.children, link=>({
+      link, target:document.getElementById(link.hash.slice(1))
+    }));
+    let active;
+    function revealActive(){
+      if (!active || !links.clientHeight) return;
+      const item = active.getBoundingClientRect(), box = links.getBoundingClientRect();
+      if (item.top < box.top || item.bottom > box.bottom)
+        links.scrollTop += item.top - box.top - (box.height - item.height)/2;
+    }
+    function trackSection(){
+      // 取顶栏下方的阅读位置，连续的章、节标题也能分别定位。
+      const line = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 12;
+      let current = sections[0].link;
+      for (const {link,target} of sections) {
+        if (target.getBoundingClientRect().top > line) break;
+        current = link;
+      }
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1)
+        current = sections.at(-1).link;
+      if (current === active) return;
+      active?.removeAttribute('aria-current');
+      active = current;
+      active.setAttribute('aria-current','location');
+      revealActive();
+    }
+    function setOutline(open){
+      toggle.setAttribute('aria-expanded',String(open));
+      if (open) revealActive();
+    }
+    toggle.onclick = ()=>setOutline(toggle.getAttribute('aria-expanded') !== 'true');
+    outline.addEventListener('click',e=>{
+      const link = e.target.closest('a');
+      if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      if (link.hash === '#notes') notes.open = true;
+      setOutline(false);
+    });
+    outline.addEventListener('keydown',e=>{
+      if (e.key==='Escape' && toggle.getAttribute('aria-expanded')==='true'){
+        setOutline(false);
+        toggle.focus({preventScroll:true});
+      }
+    });
+    function dismissOutline(e){
+      if (!outline.contains(e.target)) setOutline(false);
+    }
+    document.addEventListener('pointerdown',dismissOutline);
+    document.addEventListener('focusin',dismissOutline);
+    new ResizeObserver(revealActive).observe(links);
     const state = {size:innerWidth<680?18:20,face:'serif',space:'2.05'};
     try {
       const saved = JSON.parse(localStorage.getItem('zxl.typesetting'));
@@ -365,6 +415,7 @@
       progress();
     }
     function progress(){
+      trackSection();
       const f = (innerHeight-article.getBoundingClientRect().top)/article.offsetHeight;
       const pct = Math.min(100,Math.max(0, Math.floor(f*100)))+'%';
       $('#percent').textContent = pct;
@@ -389,6 +440,7 @@
     const library = $('#library'), position = $('#position'), thought = $('#thought');
     const notes = $('.notes-toggle');
     function revealNote(){
+      if (location.hash === '#notes' && notes) notes.open = true;
       if (!/^#n[0-9]+$/.test(location.hash)) return;
       const note = document.getElementById(location.hash.slice(1));
       if (notes && note) {

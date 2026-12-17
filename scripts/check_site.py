@@ -85,6 +85,19 @@ for w in works:
     for i, ((num, markup), source) in enumerate(zip(rendered, w["paragraphs"]), 1):
         if int(num) != i or unescape(re.sub(r"<[^>]+>", "", markup)) != source:
             errors.append("%s：第 %d 段与原始数据不符" % (w["id"], i))
+    # 篇内导航必须按原文顺序，逐项核对摘录，防止段落改动后错链。
+    outline = re.search(r'<div class="outline-list">(.*?)</div>', html, re.S)
+    entries = re.findall(r'<a href="#([^"]+)"[^>]*>(.*?)</a>', outline[1] if outline else "")
+    if len(entries) < 3 or entries[0] != ("start", "篇首") or entries[-1] != ("notes", "注释"):
+        errors.append("%s：篇内导航缺篇首、正文或注释" % w["id"])
+    previous = 0
+    for target, label in entries[1:-1]:
+        number = int(target[1:]) if re.fullmatch(r"p\d+", target) else 0
+        text = unescape(label).rstrip("…")
+        if (not previous < number <= len(w["paragraphs"]) or not text
+                or not w["paragraphs"][number - 1].startswith(text)):
+            errors.append("%s：篇内导航顺序或摘录有误 %s" % (w["id"], target))
+        previous = number
     refs = set(re.findall(r'class="nref" id="r(\d+)"', html))
     items = set(re.findall(r'class="note-item" id="n(\d+)"', html))
     backs = set(re.findall(r'class="note-back" href="#r(\d+)"', html))

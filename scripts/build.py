@@ -251,7 +251,7 @@ def page(title, body, depth, active=""):
 <title>%s · 毛选书屋</title>
 <meta name="description" content="%s">
 <link rel="preload" href="%sassets/heading.woff2?v=1000" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="%sassets/style.css?v=1001">%s
+<link rel="stylesheet" href="%sassets/style.css?v=1002">%s
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
@@ -265,7 +265,7 @@ def page(title, body, depth, active=""):
 <p><b>毛选书屋</b> · 正文与引文依据%s（求是网电子文本），逐字收录未改；导语、释义与导读为本站整理，只作检索与阅读工具。</p>
 <p>文中段号为本库段落编号，非纸质版页码；不作历史评价与政治表达。纠错联络：%s</p>
 </div></div></footer>
-<script src="%sassets/app.js?v=1000"></script>
+<script src="%sassets/app.js?v=1002"></script>
 </body>
 </html>""" % (title, DESC, p, p, umami, p, "".join(nav), p, body, NW, "{:,}".format(TOTAL_CHARS), "%dh" % int(math.ceil(TOTAL_MINS / 60.0)), TOTAL_NOTES, SRC, CONTACT, p)
 
@@ -400,6 +400,18 @@ SECTION_PARAS = {
 }
 
 
+# 没有小标题的篇目按行文转折选段，文字直接截取自正文。
+OUTLINE_PARAS = {
+    1: {2, 4, 5, 6, 7, 8, 9, 10},
+    6: {1, 2, 3, 4, 5, 6, 7, 9, 11, 14, 15, 17, 18},
+    8: {1, 2, 3, 5, 6, 7, 8, 9, 10},
+    10: {1, 3, 5, 7, 8, 9, 10, 11, 12, 13, 14},
+    11: {2, 4, 6, 7, 9, 11, 12},
+    14: {1, 2, 3, 4, 5, 6, 7},
+    17: {1, 4, 5, 7, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 21, 22, 25},
+}
+
+
 def build_work(w):
     idx = w["order"] - 1
     prev_w = WORKS[idx - 1] if idx > 0 else None
@@ -415,6 +427,7 @@ def build_work(w):
             used_notes.add(int(m))
     # 正文
     paras = []
+    outline = ['<a href="#start">篇首</a>']
     for i, p in enumerate(w["paragraphs"], 1):
         tag = None
         if (p == w["period"] or i in SECTION_PARAS.get(w["order"], ())
@@ -422,6 +435,9 @@ def build_work(w):
             tag = "h2"
         elif re.match(r"^第[一二三四五六七八九十]+[节件]", p) or (w["order"] == 7 and i in range(44, 57, 2)):
             tag = "h3"
+        if (tag and p != w["period"]) or i in OUTLINE_PARAS.get(w["order"], ()):
+            label = p if tag or len(p) <= 24 else p[:24] + "…"
+            outline.append(f'<a href="#p{i}" title="{esc(label)}">{esc(label)}</a>')
         rendered = add_note_refs(link_terms(p, 1), notemap)
         if tag:
             attrs = ' class="era"' if p == w["period"] else ''
@@ -442,7 +458,8 @@ def build_work(w):
                 k, k, esc(v),
                 ' <a class="note-back" href="#r%d" title="回到正文">↩</a>' % k if k in used_notes else "")
             for k, v in sorted(notemap.items()))
-        notes = ('<details class="notes-toggle"><summary>原版注释 %d 条</summary>'
+        outline.append('<a href="#notes">注释</a>')
+        notes = ('<details class="notes-toggle" id="notes"><summary>原版注释 %d 条</summary>'
                  '<div class="notes-body">%s</div></details>') % (len(notemap), items)
 
     # 篇内导读：读之前摆问题（不给位置），读完了回头核对（给段落）
@@ -479,6 +496,14 @@ def build_work(w):
     prev_html = '<a href="%s.html">← 上一篇 · %s</a>' % (prev_w["id"], esc(prev_w["title"])) if prev_w else "<span></span>"
     next_html = '<a class="next" href="%s.html">下一篇 · %s →</a>' % (next_w["id"], esc(next_w["title"])) if next_w else "<span></span>"
     body = """<div class="narrow read-wide" id="start">
+<nav class="outline" aria-label="篇内导航">
+<button id="outline-toggle" aria-expanded="false" aria-controls="outline-panel">篇内导航</button>
+<div id="outline-panel">
+<a class="volume-link" href="../works.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h15M7 12h15M7 19h15M1 5h3M1 12h3M1 19h3"/></svg>全卷目录</a>
+<strong>篇内导航</strong>
+<div class="outline-list">%s</div>
+</div>
+</nav>
 <aside class="rail" aria-label="阅读工具">
 <span id="percent">0%%</span>
 <button id="jump"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h2M3 12h2M3 18h2"/></svg>段落</button>
@@ -516,7 +541,7 @@ def build_work(w):
 %s
 <div style="margin-top:8px"><div style="font-size:12px;color:var(--ink-3);letter-spacing:0.2em">本篇涉及的概念</div><div class="related-concepts">%s</div></div>
 <div class="read-foot">%s%s</div>
-</div>""" % (esc(VOL), esc(w["period"] or ""), esc(w["title"]), esc(date_disp(w)),
+</div>""" % ("".join(outline), esc(VOL), esc(w["period"] or ""), esc(w["title"]), esc(date_disp(w)),
              len(w["paragraphs"]), "{:,}".format(w["charCount"]), read_time(w["charCount"]), intro, guide_before,
              "".join(paras), guide_after, notes,
              rel_tags or "<span style='font-size:13px;color:var(--ink-3)'>暂无</span>", prev_html, next_html)
@@ -1507,6 +1532,56 @@ APP_JS = r"""
   if (dialog) {
     const list = $('#paragraphs'), panel = $('#layout'), article = $('.article');
     const paras = Array.from(article.children);
+    const outline = $('.outline'), toggle = $('#outline-toggle'), links = $('.outline-list');
+    const sections = Array.from(links.children, link=>({
+      link, target:document.getElementById(link.hash.slice(1))
+    }));
+    let active;
+    function revealActive(){
+      if (!active || !links.clientHeight) return;
+      const item = active.getBoundingClientRect(), box = links.getBoundingClientRect();
+      if (item.top < box.top || item.bottom > box.bottom)
+        links.scrollTop += item.top - box.top - (box.height - item.height)/2;
+    }
+    function trackSection(){
+      // 取顶栏下方的阅读位置，连续的章、节标题也能分别定位。
+      const line = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 12;
+      let current = sections[0].link;
+      for (const {link,target} of sections) {
+        if (target.getBoundingClientRect().top > line) break;
+        current = link;
+      }
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1)
+        current = sections.at(-1).link;
+      if (current === active) return;
+      active?.removeAttribute('aria-current');
+      active = current;
+      active.setAttribute('aria-current','location');
+      revealActive();
+    }
+    function setOutline(open){
+      toggle.setAttribute('aria-expanded',String(open));
+      if (open) revealActive();
+    }
+    toggle.onclick = ()=>setOutline(toggle.getAttribute('aria-expanded') !== 'true');
+    outline.addEventListener('click',e=>{
+      const link = e.target.closest('a');
+      if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      if (link.hash === '#notes') notes.open = true;
+      setOutline(false);
+    });
+    outline.addEventListener('keydown',e=>{
+      if (e.key==='Escape' && toggle.getAttribute('aria-expanded')==='true'){
+        setOutline(false);
+        toggle.focus({preventScroll:true});
+      }
+    });
+    function dismissOutline(e){
+      if (!outline.contains(e.target)) setOutline(false);
+    }
+    document.addEventListener('pointerdown',dismissOutline);
+    document.addEventListener('focusin',dismissOutline);
+    new ResizeObserver(revealActive).observe(links);
     const state = {size:innerWidth<680?18:20,face:'serif',space:'2.05'};
     try {
       const saved = JSON.parse(localStorage.getItem('zxl.typesetting'));
@@ -1529,6 +1604,7 @@ APP_JS = r"""
       progress();
     }
     function progress(){
+      trackSection();
       const f = (innerHeight-article.getBoundingClientRect().top)/article.offsetHeight;
       const pct = Math.min(100,Math.max(0, Math.floor(f*100)))+'%';
       $('#percent').textContent = pct;
@@ -1553,6 +1629,7 @@ APP_JS = r"""
     const library = $('#library'), position = $('#position'), thought = $('#thought');
     const notes = $('.notes-toggle');
     function revealNote(){
+      if (location.hash === '#notes' && notes) notes.open = true;
       if (!/^#n[0-9]+$/.test(location.hash)) return;
       const note = document.getElementById(location.hash.slice(1));
       if (notes && note) {
