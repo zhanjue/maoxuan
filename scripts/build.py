@@ -239,6 +239,7 @@ def page(title, body, depth, active=""):
     for href, label, _ in NAV:
         cls = ' class="on" aria-current="page"' if href.startswith(active) and active else ""
         nav.append('<a href="%s%s"%s>%s</a>' % (p, href, cls, label))
+    asset_version = "1005" if active == "index" else "1002"
     umami = (
         '\n<script defer src="https://cloud.umami.is/script.js" data-website-id="%s"></script>' % UMAMI_WEBSITE_ID
         if UMAMI_WEBSITE_ID else ""
@@ -265,9 +266,9 @@ def page(title, body, depth, active=""):
 <p><b>毛选书屋</b> · 正文与引文依据%s（求是网电子文本），逐字收录未改；导语、释义与导读为本站整理，只作检索与阅读工具。</p>
 <p>文中段号为本库段落编号，非纸质版页码；不作历史评价与政治表达。纠错联络：%s</p>
 </div></div></footer>
-<script src="%sassets/app.js?v=1002"></script>
+<script src="%sassets/app.js?v=%s"></script>
 </body>
-</html>""" % (title, DESC, p, p, "1004" if active == "index" else "1002", umami, p, "".join(nav), p, body, NW, "{:,}".format(TOTAL_CHARS), "%dh" % int(math.ceil(TOTAL_MINS / 60.0)), TOTAL_NOTES, SRC, CONTACT, p)
+</html>""" % (title, DESC, p, p, asset_version, umami, p, "".join(nav), p, body, NW, "{:,}".format(TOTAL_CHARS), "%dh" % int(math.ceil(TOTAL_MINS / 60.0)), TOTAL_NOTES, SRC, CONTACT, p, asset_version)
 
 def write(path, content):
     full = os.path.join(SITE, path)
@@ -314,16 +315,6 @@ def intro_cards():
 
 
 def build_index():
-    picks = []
-    for n, (idx, question) in enumerate([
-        (1, "怎样看清各阶级的利益和立场？"),
-        (6, "为什么说星星之火可以燎原？"),
-        (17, "认识从哪里来，又怎样检验？"),
-        (18, "多种矛盾并存时，怎样找出主要矛盾？")
-    ], 1):
-        w = WORKS[idx-1]
-        picks.append(f"""<a class="question" href="works/{w['id']}.html">
-<i>0{n}</i><div><strong>{question}</strong><small>《{esc(w['title'])}》· 约 {read_time(w['charCount'])}</small></div><span aria-hidden="true">→</span></a>""")
     body = """
 <section class="cover">
 <img class="cover-art" src="assets/cover.jpg" width="1344" height="756" alt="" fetchpriority="high">
@@ -334,27 +325,23 @@ def build_index():
 <div class="open-book"><a href="works/v1-001.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4q5-1 10 2q5-3 10-2v15q-5-1-10 2q-5-3-10-2ZM12 6v15"/></svg>开始阅读</a><a href="works.html">全卷目录　→</a></div>
 </div></section>
 <div class="wrap">
+<nav class="section methods" aria-labelledby="method-title">
+<h2 id="method-title">四种读法</h2>
+<a href="pyramid.html"><i aria-hidden="true">01</i>阅读指南<span aria-hidden="true">→</span></a>
+<a href="#years"><i aria-hidden="true">02</i>按年代读<span aria-hidden="true">→</span></a>
+<a href="concepts.html"><i aria-hidden="true">03</i>查百科<span aria-hidden="true">→</span></a>
+<a href="quotes.html"><i aria-hidden="true">04</i>摘金句<span aria-hidden="true">→</span></a>
+</nav>
 <section class="section picks">
-<div class="pick-head"><h2>四篇入门</h2><a href="pyramid.html">阅读指南　→</a></div>
+<h2>四篇入门</h2>
 <div class="leaves">%s</div>
 </section>
-<section class="section methods">
-<h2>四种读法</h2>
-<p class="desc">按你的阅读任务选一个入口。</p>
-<div class="entries e4">
-<a class="entry" href="pyramid.html"><span class="no">01</span><span class="go" aria-hidden="true">→</span><div class="t">怎么读</div><div class="d">全卷骨架、四篇读通路线，以及《矛盾论》《实践论》方法论工坊。</div></a>
-<a class="entry" href="works.html"><span class="no">02</span><span class="go" aria-hidden="true">→</span><div class="t">读原文</div><div class="d">18 篇按 1925–1937 排开，段号锚点 + 314 条原版注释随点随查。</div></a>
-<a class="entry" href="concepts.html"><span class="no">03</span><span class="go" aria-hidden="true">→</span><div class="t">查百科</div><div class="d">20 个核心概念与「注释里的另一本书」（人物小传、词条与年表）。</div></a>
-<a class="entry" href="quotes.html"><span class="no">04</span><span class="go" aria-hidden="true">→</span><div class="t">摘金句</div><div class="d">%d 句逐字原文，支持收藏、复制与一键导出高清分享卡片。</div></a>
-</div>
-</section>
-<section class="section pair">
-<div class="questions"><h2>带着问题读</h2>%s</div>
+<div class="section pair">
+%s
 <div class="daily"><div class="daily-head"><strong>今日一篇</strong><button type="button" class="shuffle-btn" id="today-shuffle" data-umami-event="today-shuffle">⟳　换一篇</button></div>
 <div id="today" aria-live="polite"></div></div>
-</section>
-%s
-</div>""" % (intro_cards(), len(QUOTES["items"]), "".join(picks), chronology())
+</div>
+</div>""" % (intro_cards(), chronology())
     # 今日一篇数据内联（附一句话入坑看点）
     brief = [{"t": w["title"], "d": date_disp(w), "c": w["charCount"], "r": read_time(w["charCount"]), "u": "works/%s.html" % w["id"], "h": WORK_HOOKS.get(w["id"], "")} for w in WORKS]
     body += '<script>window.__TODAY__=%s;</script>' % json.dumps(brief, ensure_ascii=False)
@@ -1220,7 +1207,11 @@ APP_JS = r"""
   var today = document.getElementById('today');
   if (today && window.__TODAY__) {
     var ws = window.__TODAY__;
-    var curIdx = Math.floor(Math.random() * ws.length);
+    // Avoid repeating the four introductory works on first load only.
+    const featured = new Set(Array.from(document.querySelectorAll('.pick'), a => a.getAttribute('href')));
+    const others = ws.filter(w => !featured.has(w.u));
+    const pool = others.length ? others : ws;
+    var curIdx = ws.indexOf(pool[Math.floor(Math.random() * pool.length)]);
     function paintToday(i){
       var w = ws[i];
       today.innerHTML = '<a class="t" href="' + w.u + '">' + w.t + '</a>' +
