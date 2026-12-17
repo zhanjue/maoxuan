@@ -235,8 +235,6 @@ WORK_HOOKS = {
 
 def page(title, body, depth, active=""):
     p = "../" * depth
-    home_css = '\n<link rel="stylesheet" href="assets/home.css?v=1">' if active == "index" else ""
-    search_hint = "检索全文" if active == "index" else "搜索篇名、原文或注释"
     nav = []
     for href, label, _ in NAV:
         cls = ' class="on" aria-current="page"' if href.startswith(active) and active else ""
@@ -253,13 +251,13 @@ def page(title, body, depth, active=""):
 <title>%s · 毛选书屋</title>
 <meta name="description" content="%s">
 <link rel="preload" href="%sassets/heading.woff2?v=1000" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="%sassets/style.css?v=1002">%s%s
+<link rel="stylesheet" href="%sassets/style.css?v=1002">%s
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
 <a class="brand" href="%sindex.html"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="5" fill="#b13222"/><path d="M6 10q6-1 12 3q6-4 12-3v16q-6-1-12 3q-6-4-12-3ZM18 13v16M9 15l6 2m-6 2 6 2m6-4 6-2m-6 6 6-2" stroke="#fff9e9" stroke-width="1.7" fill="none"/></svg>毛选书屋</a>
 <nav class="nav" id="nav" aria-label="主导航">%s</nav>
-<div class="searchbox"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="搜索篇名、原文或注释" aria-keyshortcuts="/" placeholder="%s" enterkeyhint="search" autocomplete="off" data-root="%s"><kbd>/</kbd></div>
+<div class="searchbox"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="搜索篇名、原文或注释" aria-keyshortcuts="/" placeholder="搜索篇名、原文或注释" enterkeyhint="search" autocomplete="off" data-root="%s"><kbd>/</kbd></div>
 </div></header>
 %s
 <footer class="footer"><div class="wrap"><div class="bd">
@@ -269,7 +267,7 @@ def page(title, body, depth, active=""):
 </div></div></footer>
 <script src="%sassets/app.js?v=1002"></script>
 </body>
-</html>""" % (title, DESC, p, p, home_css, umami, p, "".join(nav), search_hint, p, body, NW, "{:,}".format(TOTAL_CHARS), "%dh" % int(math.ceil(TOTAL_MINS / 60.0)), TOTAL_NOTES, SRC, CONTACT, p)
+</html>""" % (title, DESC, p, p, umami, p, "".join(nav), p, body, NW, "{:,}".format(TOTAL_CHARS), "%dh" % int(math.ceil(TOTAL_MINS / 60.0)), TOTAL_NOTES, SRC, CONTACT, p)
 
 def write(path, content):
     full = os.path.join(SITE, path)
@@ -328,7 +326,7 @@ def build_index():
 <i>0{n}</i><div><strong>{question}</strong><small>《{esc(w['title'])}》· 约 {read_time(w['charCount'])}</small></div><span aria-hidden="true">→</span></a>""")
     body = """
 <section class="cover">
-<img class="cover-art" src="assets/cover-ink.png" width="2172" height="724" alt="" fetchpriority="high">
+<img class="cover-art" src="assets/cover.jpg" width="1344" height="756" alt="" fetchpriority="high">
 <div class="wrap">
 <div class="years">1925 <i></i> 1937</div>
 <h1>毛泽东选集<span>第一卷</span></h1>
