@@ -301,22 +301,18 @@ def chronology():
 {''.join(panels)}</section>"""
 
 
-def intro_cards():
+def method_cards():
     picks = []
-    for n, (idx, question) in enumerate([
-        (1, "人多心不齐，怎么分清谁是真朋友？"),
-        (6, "处境最弱的时候，红旗还能打多久？"),
-        (17, "怎么把吃过的亏变成靠谱的方法？"),
-        (18, "事情千头万绪，先抓哪一个牛鼻子？")
+    for n, (url, title, question, meta) in enumerate([
+        ("pyramid", "怎么读", "从四篇入手，理清全卷脉络。", "阅读指南"),
+        ("works", "读原文", "按年代或阅读时长选一篇。", f"{len(WORKS)} 篇著作"),
+        ("concepts", "查百科", "查人物和概念，回到原文看语境。", "20 个核心概念"),
+        ("quotes", "摘金句", "收藏原句，制作分享卡。", f"{len(QUOTES['items'])} 条引文"),
     ]):
-        w = WORKS[idx-1]
-        title = esc(w["title"])
-        if idx == 1:
-            title = title.replace("各阶级", "<span>各阶级</span>")
-        picks.append(f"""<a class="pick" href="works/{w['id']}.html">
+        picks.append(f"""<a class="pick" href="{url}.html">
 <div class="plate"><img alt="" src="assets/leaf{n}.webp" width="800" height="380"><span>0{n+1}</span></div>
 <h3>{title}</h3><p>{question}</p>
-<small>{w['dateKey'][:4]} 年　·　{read_time(w['charCount'])}<b aria-hidden="true">↗</b></small></a>""")
+<small>{meta}<b aria-hidden="true">↗</b></small></a>""")
     return "".join(picks)
 
 
@@ -341,15 +337,9 @@ def build_index():
 <div class="open-book"><a href="works/v1-001.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4q5-1 10 2q5-3 10-2v15q-5-1-10 2q-5-3-10-2ZM12 6v15"/></svg>开始阅读</a><a href="works.html">全卷目录　→</a></div>
 </div></section>
 <div class="wrap">
-<section class="section methods">
-<h2>四种读法</h2>
-<p class="desc">按你的阅读任务选一个入口。</p>
-<div class="entries e4">
-<a class="entry" href="pyramid.html"><span class="no">01</span><span class="go" aria-hidden="true">→</span><div class="t">怎么读</div><div class="d">全卷骨架、四篇读通路线，以及《矛盾论》《实践论》方法论工坊。</div></a>
-<a class="entry" href="works.html"><span class="no">02</span><span class="go" aria-hidden="true">→</span><div class="t">读原文</div><div class="d">18 篇按 1925–1937 排开，段号锚点 + 314 条原版注释随点随查。</div></a>
-<a class="entry" href="concepts.html"><span class="no">03</span><span class="go" aria-hidden="true">→</span><div class="t">查百科</div><div class="d">20 个核心概念与「注释里的另一本书」（人物小传、词条与年表）。</div></a>
-<a class="entry" href="quotes.html"><span class="no">04</span><span class="go" aria-hidden="true">→</span><div class="t">摘金句</div><div class="d">%d 句逐字原文，支持收藏、复制与一键导出高清分享卡片。</div></a>
-</div>
+<section class="section picks">
+<div class="pick-head"><h2>四种读法</h2></div>
+<div class="leaves">%s</div>
 </section>
 <section class="section pair">
 <div class="questions"><h2>带着问题读</h2>%s</div>
@@ -357,7 +347,7 @@ def build_index():
 <div id="today" aria-live="polite"></div></div>
 </section>
 %s
-</div>""" % (len(QUOTES["items"]), "".join(picks), chronology())
+</div>""" % (method_cards(), "".join(picks), chronology())
     # 今日一篇数据内联（附一句话入坑看点）
     brief = [{"t": w["title"], "d": date_disp(w), "c": w["charCount"], "r": read_time(w["charCount"]), "u": "works/%s.html" % w["id"], "h": WORK_HOOKS.get(w["id"], "")} for w in WORKS]
     body += '<script>window.__TODAY__=%s;</script>' % json.dumps(brief, ensure_ascii=False)
