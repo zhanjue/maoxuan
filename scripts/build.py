@@ -214,7 +214,7 @@ NAV = [
 
 WORK_HOOKS = {
     "v1-001": "开篇第一句就问「谁是我们的敌人，谁是我们的朋友」，按经济地位给中国社会各阶级画像。",
-    "v1-002": "深入湘潭、衡山五县走三十天，用一手见闻回答农民运动到底是「糟得很」还是「好得很」。",
+    "v1-002": "实地考察湖南五县 32 天，用一手见闻回答农民运动是「糟得很」还是「好得很」。",
     "v1-003": "白色政权四面包围下，为什么一小块红色政权能长期存在？给出五条硬条件。",
     "v1-004": "井冈山一年实战复盘：怎么建党、怎么练兵、怎么在封锁下管好根据地经济。",
     "v1-005": "古田会议决议：逐条拆解红军里的八种非无产阶级思想，确立思想建党原则。",
@@ -224,8 +224,8 @@ WORK_HOOKS = {
     "v1-009": "用最简明可操作的标准划清地主、富农、中农、贫农与工人，供查田运动直接对照。",
     "v1-010": "说明苏区经济政策如何兼顾国营、合作社与私人经济，把市场与供给盘活。",
     "v1-011": "先帮老乡解决缺盐、缺房、缺医的切身难题，群众才会真正聚拢过来。",
-    "v1-012": "华北事变后局势骤变，系统阐述抗日民族统一战线为什么可能、怎么团结中间力量。",
-    "v1-013": "全卷最长一篇（四万字），系统总结十年红军战争规律与弱军以弱胜强的打法。",
+    "v1-012": "华北事变后，讲清为什么必须建立抗日统一战线、怎么团结中间力量。",
+    "v1-013": "全卷最长（四万字），总结十年红军作战规律与以弱胜强的打法。",
     "v1-014": "西安事变和平解决之际，用一页短文把政治立场与谈判底线交代得清清楚楚。",
     "v1-015": "全面抗战前夕，说明中日矛盾成为主要矛盾后，国内阶级矛盾为何暂时让位。",
     "v1-016": "紧接上一篇，讲清怎样把抗日主张落到行动上，争取千百万群众进入统一战线。",
@@ -233,9 +233,9 @@ WORK_HOOKS = {
     "v1-018": "把复杂局势拆解为主次矛盾与矛盾主要方面，学会「牵牛鼻子」而不是平均用力。",
 }
 
-def page(title, body, depth, active=""):
+def page(title, body, depth, active="", extra_head=""):
     p = "../" * depth
-    page_assets = '\n<link rel="stylesheet" href="assets/home.css?v=5">' if active == "index" else ""
+    page_assets = '\n<link rel="stylesheet" href="assets/home.css?v=6">' if active == "index" else ""
     nav = []
     for href, label, _ in NAV:
         cls = ' class="on" aria-current="page"' if href.startswith(active) and active else ""
@@ -246,6 +246,8 @@ def page(title, body, depth, active=""):
         page_assets = f'\n<link rel="stylesheet" href="{p}assets/reading.css?v=1">'
     if active == "works":
         page_assets += f'\n<script defer src="{p}assets/reading.js?v=1"></script>'
+    if extra_head:
+        page_assets += "\n" + extra_head
     umami = (
         '\n<script defer src="https://cloud.umami.is/script.js" data-website-id="%s"></script>' % UMAMI_WEBSITE_ID
         if UMAMI_WEBSITE_ID else ""
@@ -268,13 +270,12 @@ def page(title, body, depth, active=""):
 </div></header>
 %s
 <footer class="footer"><div class="wrap"><div class="bd">
-<p class="footer-colophon">第一卷全量 %d 篇 · %s 字正文 · 约 %s 读完 · %d 条原版注释</p>
-<p><b>毛选书屋</b> · 正文与引文依据%s（求是网电子文本），逐字收录未改；导语、释义与导读为本站整理，只作检索与阅读工具。</p>
-<p>文中段号为本库段落编号，非纸质版页码；不作历史评价与政治表达。纠错联络：%s</p>
+<p><b>毛选书屋</b> · 依据%s（求是网电子文本）逐字收录；导读与释义为本站整理，段号为本站段落编号。</p>
+<p>纠错联络：%s</p>
 </div></div></footer>
 <script src="%sassets/app.js?v=1002"></script>
 </body>
-</html>""" % (title, DESC, p, p, page_assets, umami, p, "".join(nav), p, history, body, NW, "{:,}".format(TOTAL_CHARS), "%dh" % int(math.ceil(TOTAL_MINS / 60.0)), TOTAL_NOTES, SRC, CONTACT, p)
+</html>""" % (title, DESC, p, p, page_assets, umami, p, "".join(nav), p, history, body, SRC, CONTACT, p)
 
 def write(path, content):
     full = os.path.join(SITE, path)
@@ -296,7 +297,7 @@ def chronology():
 <strong>{esc(w['title'])}</strong><small>{len(w['paragraphs'])} 段　·　约 {read_time(w['charCount'])}</small><span aria-hidden="true">→</span></a>""" for w in group)
         panels.append(f'<div class="year-list" id="y{year}"{"" if active else " hidden"}>{rows}</div>')
     return f"""<section class="section chronology" id="years">
-<div class="year-title"><h2>年代索引</h2><span>每道刻痕代表一篇</span><a href="works.html">全卷目录 · {NW} 篇　→</a></div>
+<div class="year-title"><h2>年代索引</h2><a href="works.html">全卷目录 · {NW} 篇　→</a></div>
 <div class="ticks" role="group" aria-label="选择年份">{''.join(buttons)}</div>
 {''.join(panels)}</section>"""
 
@@ -329,11 +330,11 @@ def build_index():
 <i>0{n}</i><div><strong>{question}</strong><small>《{esc(w['title'])}》· 约 {read_time(w['charCount'])}</small></div><span aria-hidden="true">→</span></a>""")
     body = """
 <section class="cover">
-<img class="cover-art" src="assets/cover.jpg" width="1344" height="756" alt="" fetchpriority="high">
+<img class="cover-art" src="assets/cover-ink-wide.jpg" width="2016" height="756" alt="" fetchpriority="high">
 <div class="wrap">
 <div class="years">1925 <i></i> 1937</div>
 <h1>毛泽东选集<span>第一卷</span></h1>
-<p>人民出版社　·　18 篇著作　·　314 条原版注释</p>
+<p>人民出版社　·　%d 篇著作　·　%d 条原版注释</p>
 <div class="open-book"><a href="works/v1-001.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4q5-1 10 2q5-3 10-2v15q-5-1-10 2q-5-3-10-2ZM12 6v15"/></svg>开始阅读</a><a href="works.html">全卷目录　→</a></div>
 </div></section>
 <div class="wrap">
@@ -347,7 +348,7 @@ def build_index():
 <div id="today" aria-live="polite"></div></div>
 </section>
 %s
-</div>""" % (method_cards(), "".join(picks), chronology())
+</div>""" % (NW, TOTAL_NOTES, method_cards(), "".join(picks), chronology())
     # 今日一篇数据内联（附一句话入坑看点）
     brief = [{"t": w["title"], "d": date_disp(w), "c": w["charCount"], "r": read_time(w["charCount"]), "u": "works/%s.html" % w["id"], "h": WORK_HOOKS.get(w["id"], "")} for w in WORKS]
     body += '<script>window.__TODAY__=%s;</script>' % json.dumps(brief, ensure_ascii=False)
@@ -359,23 +360,101 @@ def dk_disp(dk):
     return (dk or "—").replace("-", ".")
 
 
+WORKS_CSS = """<style>
+.catalog .duration-meta{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:14px;color:var(--ink-2)}
+.catalog .duration-meta output{margin-left:0}
+.catalog .read-stat{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#f7efe1;border:1px solid #e4d6be;color:var(--ink-2);font-size:13px;white-space:nowrap}
+.catalog .read-stat b{color:var(--red);font-weight:700}
+.catalog .period-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+.catalog .period-sub{font-size:13px;color:var(--ink-3);font-weight:400;letter-spacing:.02em}
+.catalog .period-contradiction{width:100%;margin-top:4px;font-size:13.5px;line-height:1.55;color:var(--ink-2);font-weight:400}
+.catalog .period-contradiction b{color:var(--teal);font-weight:600;margin-right:4px}
+.catalog .work-row{display:grid;grid-template-columns:46px minmax(0,1fr) auto auto;align-items:center;column-gap:16px;row-gap:3px}
+.catalog .work-row .no{grid-column:1;grid-row:1 / span 2;align-self:start;padding-top:2px}
+.catalog .work-row .tt{grid-column:2;grid-row:1}
+.catalog .work-row .hk{grid-column:2;grid-row:2;font-size:13.5px;line-height:1.55;color:var(--ink-3)}
+.catalog .work-row .dt{grid-column:3;grid-row:1;justify-self:end;white-space:nowrap}
+.catalog .work-row .ct{grid-column:3;grid-row:2;justify-self:end;white-space:nowrap}
+.catalog .work-row .read-seal{grid-column:4;grid-row:1 / span 2;display:none;align-items:center;justify-content:center;padding:2px 7px;border:1px solid #d9a79d;border-radius:3px;background:#fdf4f1;color:var(--red);font-size:12px;line-height:1.35;letter-spacing:.08em;white-space:nowrap}
+.catalog .work-row.is-read .read-seal{display:inline-flex}
+.catalog .work-row:hover .hk{color:var(--ink-2)}
+.catalog .maodun-link{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--ink-3)}
+.catalog .maodun-link a{color:var(--teal);font-weight:600;text-decoration:none}
+.catalog .maodun-link a:hover{text-decoration:underline}
+@media(max-width:860px){
+  .catalog .work-row{grid-template-columns:40px minmax(0,1fr) auto;column-gap:12px}
+  .catalog .work-row .dt{grid-column:2;grid-row:3;justify-self:start;font-size:12.5px}
+  .catalog .work-row .ct{grid-column:2;grid-row:4;justify-self:start;font-size:12.5px}
+  .catalog .work-row .read-seal{grid-column:3;grid-row:1 / span 2;align-self:start;margin-top:2px}
+}
+@media(max-width:680px){
+  .catalog .duration-meta{grid-column:1 / -1;margin-left:0;justify-content:space-between;padding-top:4px}
+  .catalog .period-head{flex-direction:column;gap:2px}
+  .catalog .work-row .hk{font-size:13px}
+}
+</style>"""
+
+WORK_SHORT_HOOKS = {
+    "v1-001": "按经济地位画像，分清谁是敌、谁是友。",
+    "v1-002": "五县实地考察，回应农运是「好得很」。",
+    "v1-003": "白色包围下，红色政权能存在的五条条件。",
+    "v1-004": "井冈山实战复盘：建党、练兵与管经济。",
+    "v1-005": "古田会议决议，拆解党内八种错误思想。",
+    "v1-006": "回应悲观疑问，讲清星星之火可以燎原。",
+    "v1-007": "「没有调查，没有发言权」，专治教条。",
+    "v1-008": "讲清前线打仗为何离不开后方经济建设。",
+    "v1-009": "简明标准划清农村各阶级，供查田对照。",
+    "v1-010": "兼顾国营、合作社与私营，盘活苏区经济。",
+    "v1-011": "先解决老乡缺盐缺医难题，再谈发动群众。",
+    "v1-012": "华北事变后，讲清为何建立抗日统一战线。",
+    "v1-013": "全卷最长，总结十年红军以弱胜强打法。",
+    "v1-014": "西安事变之际，一页短文亮明政治底线。",
+    "v1-015": "抗战前夕，说明中日矛盾如何成为主要矛盾。",
+    "v1-016": "把抗日主张落到行动，争取千百万群众。",
+    "v1-017": "延安认识论：认识从实践来，回实践检验。",
+    "v1-018": "拆解主次矛盾，学会「牵牛鼻子」看全局。",
+}
+
+WORKS_STAGES = [
+    ("1", "第一阶段 · 第一次国内革命战争时期（1925–1927）",
+     "大革命风云涌起，先分清谁是敌、谁是友。",
+     "人民大众（工农与革命力量） ⇄ 帝国主义支持的北洋军阀与封建买办势力。",
+     range(1, 3)),
+    ("2", "第二阶段 · 井冈山与苏区岁月（1928–1934）",
+     "深入农村建根据地，在封锁中摸索建党治军。",
+     "工农红军与苏区人民 ⇄ 国民党反动派与封建地主阶级（国内战争主导）。",
+     range(3, 12)),
+    ("3", "第三阶段 · 长征之后与抗战前夜（1935–1937）",
+     "落脚陕北直面国难，总结战略与方法论。",
+     "中华民族 ⇄ 日本帝国主义（民族矛盾上升为主要矛盾，国内阶级矛盾暂时让位）。",
+     range(12, 19)),
+]
+
+
 def build_works():
     groups = []
-    for period in ("第一次国内革命战争时期", "第二次国内革命战争时期"):
-        ws = [w for w in WORKS if w["period"] == period]
+    for stage_no, stage_title, stage_sub, stage_contra, order_range in WORKS_STAGES:
+        ws = [w for w in WORKS if w["order"] in order_range]
         if not ws:
             continue
         rows = []
         for w in ws:
-            rows.append("""<a class="work-row" data-minutes="%d" data-paras="%d" href="works/%s.html"><span class="no">%03d</span><span class="tt">%s</span><span class="dt">%s</span><span class="ct">%s 字 · 约 %s</span></a>""" % (
-                read_minutes(w["charCount"]), len(w["paragraphs"]), w["id"], w["order"], esc(w["title"]), esc(date_disp(w)), "{:,}".format(w["charCount"]), read_time(w["charCount"])))
-        # 时期头只留时期名。原先后面挂「始—末 · N 篇 · N 字 · 读完约 N」一串，
-        # 与每行右端的字数、时长重复，且灰字挤在标题旁读着累，去掉
-        groups.append("""<div class="period-group"><div class="period-head"><span class="pn">%s</span></div>%s</div>""" % (
-            esc(period), "".join(rows)))
+            hk = WORK_SHORT_HOOKS.get(w["id"], WORK_HOOKS.get(w["id"], ""))
+            rows.append(
+                """<a class="work-row" data-minutes="%d" data-paras="%d" href="works/%s.html"><span class="no">%03d</span><span class="tt">%s</span><span class="hk">%s</span><span class="dt">%s</span><span class="ct">%s 字 · 约 %s</span><span class="read-seal" aria-label="已读">已读</span></a>"""
+                % (read_minutes(w["charCount"]), len(w["paragraphs"]), w["id"], w["order"],
+                   esc(w["title"]), esc(hk), esc(date_disp(w)), "{:,}".format(w["charCount"]),
+                   read_time(w["charCount"]))
+            )
+        groups.append(
+            """<div class="period-group" data-stage="%s">
+<div class="period-head"><span class="pn">%s</span><span class="period-sub">%s</span><div class="period-contradiction"><b>当时主要矛盾</b>%s</div></div>
+%s
+</div>""" % (stage_no, esc(stage_title), esc(stage_sub), esc(stage_contra), "\n".join(rows))
+        )
     body = """<main class="wrap catalog">
 <header class="front">
-<h1>读原文</h1><p>全卷 %d 篇，按 1925–1937 年写作时间排列。点篇名阅读，点段号定位。</p>
+<h1>读原文</h1><p>全卷 %d 篇，按写作时间（1925–1937）分三个历史阶段排列。</p>
 </header>
 <a class="resume" hidden><span>继续阅读</span><strong></strong><span></span></a>
 <dialog id="history" aria-labelledby="history-title">
@@ -387,10 +466,12 @@ def build_works():
 <button aria-pressed="false" data-time="short">15 分钟内</button>
 <button aria-pressed="false" data-time="medium">16–30 分钟</button>
 <button aria-pressed="false" data-time="long">30 分钟以上</button>
-<output>%d 篇</output></div>
+<span class="duration-meta"><span class="read-stat" id="read-stat">已读 <b>0</b> / %d 篇</span><output>%d 篇</output></span></div>
 %s
-</main>""" % (NW, NW, "".join(groups))
-    write("works.html", page("读原文", body, 0, "works"))
+<div class="maodun-link"><span>十二年间主要矛盾如何切换？</span><a href="tool-maodun.html">看《矛盾论》五格主要矛盾原文对照 →</a></div>
+</main>
+<script>(function(){var readingKey='zxl.reading.v1';var rows=Array.prototype.slice.call(document.querySelectorAll('.work-row'));var statEl=document.getElementById('read-stat');function syncReadBadges(){var readSet=new Set();try{var list=JSON.parse(localStorage.getItem(readingKey)||'[]');if(Array.isArray(list)){list.forEach(function(r){if(r&&/^v1-0(0[1-9]|1[0-8])\\.html$/.test(r.file)&&Number.isInteger(r.n)&&r.n>0){readSet.add('works/'+r.file);}});}}catch(e){}var done=0;rows.forEach(function(row){var hit=readSet.has(row.getAttribute('href'));row.classList.toggle('is-read',hit);if(hit)done++;});if(statEl)statEl.innerHTML='已读 <b>'+done+'</b> / '+rows.length+' 篇';}syncReadBadges();window.addEventListener('pageshow',syncReadBadges);window.addEventListener('storage',syncReadBadges);})();</script>""" % (NW, NW, NW, "\n".join(groups))
+    write("works.html", page("读原文", body, 0, "works", extra_head=WORKS_CSS))
 
 # ---------- 3. 阅读页 ----------
 # 无编号的小标题逐篇校对，避免把短引语、设问和列表项误作标题。
@@ -483,7 +564,7 @@ def build_work(w):
             questions.append(f"""<li><details class="source">
 <summary><i aria-hidden="true">{i:02}</i><span>{esc(item['q'])}</span><small><span>查看出处</span><span>收起出处</span></small></summary>
 <div>{links}</div></details></li>""")
-        guide_before = ('<details class="preface" open><summary>读前问题 <small>本站导读</small></summary>'
+        guide_before = ('<details class="preface" open><summary>读前思考</summary>'
                         '<ol class="guide-before">%s</ol></details>') % "".join(questions)
     if rd.get("after"):
         gi = "".join(
@@ -492,10 +573,8 @@ def build_work(w):
                 " · ".join('<a href="#p%d">第 %d 段</a>' % (n, n) for n in x.get("paras", [])))
             for x in rd["after"])
         guide_after = ('<div class="guide guide-after">'
-                       '<div class="guide-hd"><span class="guide-lb">读完了</span>回头核对这几件事'
-                       '<span class="guide-src">题目由本站整理</span></div>'
-                       '<ol class="guide-list">%s</ol>'
-                       '<div class="guide-ft">只指位置，不给答案。</div></div>') % gi
+                       '<div class="guide-hd"><span class="guide-lb">读后自查</span></div>'
+                       '<ol class="guide-list">%s</ol></div>') % gi
     prev_html = '<a href="%s.html">← 上一篇 · %s</a>' % (prev_w["id"], esc(prev_w["title"])) if prev_w else "<span></span>"
     next_html = '<a class="next" href="%s.html">下一篇 · %s →</a>' % (next_w["id"], esc(next_w["title"])) if next_w else "<span></span>"
     body = """<div class="narrow read-wide" id="start">
@@ -535,7 +614,7 @@ def build_work(w):
 <div class="read-head">
 <div class="crumb"><a href="../index.html">首页</a> / <a href="../works.html">全卷目录</a> / %s · %s</div>
 <h1>%s</h1>
-<div class="read-meta"><span>%s</span><span>%d 段</span><span>%s 字</span><span>%s</span><span class="src">源：求是网</span></div>
+<div class="read-meta"><span>%s</span><span>%d 段</span><span>%s 字</span><span>%s</span></div>
 %s
 %s
 </div>
@@ -688,42 +767,40 @@ def note_book():
         rows = by_year[y]
         inner = "".join('<div class="nb-ev-b">%s%s <a href="works/%s.html#p%d">p%d ↗</a></div>'
                         % (esc(r["brief"]), ("（另 %d 处同注）" % r["dups"]) if r["dups"] else "",
-                           r["w"]["id"], r["para"] or 0, r["para"] or 0) for r in rows[:4])
-        if len(rows) > 4:
-            inner += ('<div class="nb-ev-b" style="border-left:0;color:var(--ink-3)">'
-                      "另有 %d 条同年的注释未列出</div>") % (len(rows) - 4)
+                           r["w"]["id"], r["para"] or 0, r["para"] or 0) for r in rows)
         ev.append("<details%s><summary><b>%d</b>%d 条注释解释这一年</summary>%s</details>"
                   % (" open" if y == (top2[0][0] if top2 else 0) else "", y, len(rows), inner))
 
-    # --- 词与物（同名词头只留一条） ---
-    uniq, used = [], set()
+    # --- 词与物（修正错位词头，按词头与释义双重去重） ---
+    TERM_HEAD_FIX = {
+        ("v1-003", 8, "割据"): "一九二七年各地起义",
+        ("v1-013", 137, "广州起义"): "一九二七年各地起义",
+        ("v1-015", 7, "八月致国民党书"): "九月民主共和国决议",
+    }
+    uniq, used_h, used_def = [], set(), set()
     for h, t in terms:
-        if h in used:
+        h = TERM_HEAD_FIX.get((t[0]["id"], t[1], h), h)
+        def_key = re.sub(r"\s+", "", t[2])
+        if h in used_h or def_key in used_def:
             continue
-        used.add(h)
+        used_h.add(h)
+        used_def.add(def_key)
         uniq.append((h, t))
-    tm = "".join('<div><b class="nb-tm-h">%s</b>%s<span>《%s》<a href="works/%s.html#p%d">p%d ↗</a></span></div>'
+    tm = "".join('<div class="nb-tm-item"><b class="nb-tm-h">%s</b>%s<span>《%s》<a href="works/%s.html#p%d">p%d ↗</a></span></div>'
                  % (esc(h), esc(t[2]), esc(t[0]["title"]), t[0]["id"], t[1] or 0, t[1] or 0)
                  for h, t in uniq[:24])
-
-    foreign_n = sum(len(v) for v in FOREIGN_NOTES.values())
-    foreign_txt = ""
-    if foreign_n:
-        foreign_txt = ("另有 %d 条注释的编号从〔1〕重新开始，属于紧接其后的一篇"
-                       "（《为争取千百万群众进入抗日民族统一战线而斗争》）——本库尚未收录那一篇正文，"
-                       "故不计入上面的总数，也不出现在下面各节。" % foreign_n)
 
     body = """<div class="nb" id="notes">
 <div class="nb-kind">附录</div>
 <h2>注释里的另一本书</h2>
-<p class="nb-lede">上半页按概念读，这一节按人读。正文十六万字讲道理，脚注里三百多条讲人事——把注释单独抽出来按年代排，就是一张 1925—1937 年的中国政治地图：谁掌权、谁叛变、哪个组织成立、哪一年打什么仗。这一节不读正文，只读注。</p>
+<p class="nb-lede">正文十六万字讲道理，三百多条原版注释讲人事。把注释抽出来重排，就是一张 1925—1937 年的政治人物与事件地图。</p>
 <div class="stats">
 <div class="stat"><div class="n">%d</div><div class="l">条原版注释</div></div>
 <div class="stat"><div class="n">%d</div><div class="l">条人物小传</div></div>
 <div class="stat"><div class="n">%d</div><div class="l">条名词释义</div></div>
 <div class="stat"><div class="n">%d</div><div class="l">条事件编年</div></div>
 </div>
-<p class="nb-note">数字由构建脚本从 works.json 现算，未作人工挑选；每条都能点回正文那一段。%s</p>
+<p class="nb-note">以下条目均自动提取自原版注释，点段号可回正文核对。</p>
 
 <section class="nb-sec"><h3>一 · 谁是谁</h3>
 <p class="nb-hint">注释里带生卒年的条目，本身就是一篇小传：原名、籍贯、做过什么、怎么死的。点正文可展开全文，点段号回到他被提到的那一句。</p>
@@ -740,7 +817,7 @@ def note_book():
 <section class="nb-sec"><h3>四 · 哪一年被解释得最多</h3>
 <p class="nb-hint">统计 %d 条注释里出现的年份（1921 年以前与 1939 年以后的零散条目未画）。出现最多的是 %s。同一个年份被反复解释，说明那一年的事，几乎每篇文章都要交代一次。</p>
 <div style="max-width:640px">%s</div></section>
-</div>""" % (len(N), sum(len(p["items"]) for p in people.values()), len(terms), len(events), foreign_txt,
+</div>""" % (len(N), sum(len(p["items"]) for p in people.values()), len(terms), len(events),
              "".join(ppl), tm, "".join(ev), len(N), y_txt, "".join(svg))
     return body
 
@@ -760,39 +837,123 @@ def evolution_rows():
     return "".join(rows)
 
 
+CONCEPTS_CSS = """<style>
+.enc-filter-bar{display:flex;align-items:center;gap:12px;margin:14px 0 18px;flex-wrap:wrap}
+.enc-filter-input{flex:1;min-width:220px;max-width:440px;padding:9px 14px;border:1px solid var(--line-2);border-radius:6px;background:#fff;color:var(--ink);font-size:14.5px;outline:none}
+.enc-filter-input:focus{border-color:var(--teal);box-shadow:0 0 0 2px rgba(28,110,104,.12)}
+.enc-filter-hint{font-size:13px;color:var(--ink-3)}
+.cat-pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.cat-pill{padding:5px 13px;border:1px solid var(--line-2);border-radius:999px;background:#fff;color:var(--ink-2);font-size:13.5px;cursor:pointer;transition:all .15s}
+.cat-pill:hover{border-color:var(--teal);color:var(--teal)}
+.cat-pill.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.cc-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:3px;background:rgba(28,110,104,.12);color:var(--teal);font-size:11.5px;font-weight:600;vertical-align:1px}
+</style>"""
+
+
 def build_concepts_index():
     cats = {}
     for c in CONCEPTS:
         cats.setdefault(c["category"], []).append(c)
+    pills = ['<button type="button" class="cat-pill on" data-cat="all" aria-pressed="true">全部（%d）</button>' % len(CONCEPTS)]
+    for cat, cs in cats.items():
+        pills.append('<button type="button" class="cat-pill" data-cat="%s" aria-pressed="false">%s（%d）</button>' % (esc(cat), esc(cat), len(cs)))
     blocks = []
     for cat, cs in cats.items():
         cards = []
         for c in cs:
             ref = c["quotes"][0]
-            cards.append(f"""<a class="cc" href="concepts/{c['id']}.html">
-<strong class="nm">{esc(c['name'])}</strong><span class="one">{esc(c['oneliner'])}</span>
+            badge = '<span class="cc-badge">含图解</span>' if c["id"] == "zhuyaomaodun" else ""
+            cards.append(f"""<a class="cc" data-cat="{esc(cat)}" href="concepts/{c['id']}.html">
+<strong class="nm">{esc(c['name'])}{badge}</strong><span class="one">{esc(c['oneliner'])}</span>
 <small>《{esc(ref['work'])}》第 {ref['para']} 段<span aria-hidden="true">→</span></small></a>""")
         items = "".join(cards)
-        blocks.append("""<div style="margin-bottom:34px"><div class="cat-head"><span class="pn">%s</span><span class="pr">%d 个节点</span></div><div class="concept-grid">%s</div></div>""" % (esc(cat), len(cs), items))
+        blocks.append("""<div class="cat-block" data-cat="%s" style="margin-bottom:34px"><div class="cat-head"><span class="pn">%s</span><span class="pr">%d 个节点</span></div><div class="concept-grid">%s</div></div>""" % (esc(cat), esc(cat), len(cs), items))
     body = """<div class="wrap encyclopedia">
 <header class="front">
-<h1>查百科</h1><p>%d 个核心概念与 314 条原版注释中的人物、词条和年表，均可回到原文核对。</p></header>
+<h1>查百科</h1><p>收录 %d 个核心概念，以及 %d 条原版注释中的人物、词条与年表。</p></header>
+<div class="enc-filter-bar">
+<input id="enc-filter" class="enc-filter-input" type="search" placeholder="页内过滤概念、人物、词条或年份…" aria-label="页内过滤百科内容" autocomplete="off">
+<span id="enc-filter-hint" class="enc-filter-hint" aria-live="polite"></span>
+</div>
 <div class="enc-tabs" role="group" aria-label="切换百科视角">
 <button type="button" class="enc-tab on" data-enc="concepts">核心概念（%d）</button>
 <button type="button" class="enc-tab" data-enc="notes">注释百科（人物 · 词条 · 年表）</button>
 </div>
 <div class="enc-pane on" id="enc-concepts">
-%s<div class="section sec-end" style="border-top:1px solid var(--line);margin-top:10px">
+<div class="cat-pills" id="cat-pills" role="group" aria-label="按分类筛选概念">%s</div>
+%s<div class="section sec-end" id="enc-evo-sec" style="border-top:1px solid var(--line);margin-top:10px">
 <h2>概念演变链</h2>
 <p class="desc">同一个概念在不同篇里的提法变化，按写作时间串成一条线。点概念名进那一页看逐条说明。</p>
 <div class="evo">%s</div>
 </div></div>
 <div class="enc-pane" id="enc-notes">%s</div>
-<script>(function(){var tabs=document.querySelectorAll('.enc-tab');function sw(k){tabs.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-enc')===k);b.setAttribute('aria-pressed',b.classList.contains('on'));});document.getElementById('enc-concepts').classList.toggle('on',k==='concepts');document.getElementById('enc-notes').classList.toggle('on',k==='notes');}tabs.forEach(function(b){b.addEventListener('click',function(){sw(b.getAttribute('data-enc'));});});sw(location.hash==='#notes'?'notes':'concepts');})();</script>
-</div>""" % (len(CONCEPTS), len(CONCEPTS), "".join(blocks), evolution_rows(), note_book())
-    write("concepts.html", page("查百科", body, 0, "concepts"))
+<script>(function(){
+var tabs=document.querySelectorAll('.enc-tab');
+var filterInput=document.getElementById('enc-filter');
+var filterHint=document.getElementById('enc-filter-hint');
+var pills=document.querySelectorAll('.cat-pill');
+var activeTab='concepts',activeCat='all';
+function sw(k){
+  activeTab=k;
+  tabs.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-enc')===k);b.setAttribute('aria-pressed',b.classList.contains('on'));});
+  document.getElementById('enc-concepts').classList.toggle('on',k==='concepts');
+  document.getElementById('enc-notes').classList.toggle('on',k==='notes');
+  applyFilter();
+}
+function applyFilter(){
+  var kw=(filterInput?filterInput.value:'').trim().toLowerCase();
+  if(activeTab==='concepts'){
+    var shown=0;
+    document.querySelectorAll('.cat-block').forEach(function(blk){
+      var cat=blk.getAttribute('data-cat');
+      var catOk=(activeCat==='all'||cat===activeCat);
+      var blkShown=0;
+      blk.querySelectorAll('.cc').forEach(function(card){
+        var hit=catOk&&(!kw||card.textContent.toLowerCase().indexOf(kw)>=0);
+        card.hidden=!hit;
+        if(hit){blkShown++;shown++;}
+      });
+      blk.hidden=(blkShown===0);
+    });
+    var evo=document.getElementById('enc-evo-sec');
+    if(evo) evo.hidden=!!kw||(activeCat!=='all');
+    if(filterHint) filterHint.textContent=kw?('核心概念命中 '+shown+' 条'):'';
+  }else{
+    var nShown=0;
+    document.querySelectorAll('#enc-notes .nb-pp, #enc-notes .nb-tm-item').forEach(function(el){
+      var hit=!kw||el.textContent.toLowerCase().indexOf(kw)>=0;
+      el.hidden=!hit;
+      if(hit) nShown++;
+    });
+    document.querySelectorAll('#enc-notes .nb-ev details').forEach(function(det){
+      var rows=det.querySelectorAll('.nb-ev-b');
+      var rShown=0;
+      rows.forEach(function(r){
+        var hit=!kw||r.textContent.toLowerCase().indexOf(kw)>=0||det.querySelector('summary').textContent.toLowerCase().indexOf(kw)>=0;
+        r.hidden=!hit;
+        if(hit){rShown++;nShown++;}
+      });
+      det.hidden=(rShown===0);
+      if(kw&&rShown>0) det.open=true;
+    });
+    if(filterHint) filterHint.textContent=kw?('注释百科命中 '+nShown+' 条'):'';
+  }
+}
+tabs.forEach(function(b){b.addEventListener('click',function(){sw(b.getAttribute('data-enc'));});});
+pills.forEach(function(p){p.addEventListener('click',function(){
+  activeCat=p.getAttribute('data-cat');
+  pills.forEach(function(x){var on=x===p;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false');});
+  applyFilter();
+});});
+if(filterInput) filterInput.addEventListener('input',applyFilter);
+sw(location.hash==='#notes'?'notes':'concepts');
+})();</script>
+</div>""" % (len(CONCEPTS), TOTAL_NOTES, len(CONCEPTS), "".join(pills), "".join(blocks), evolution_rows(), note_book())
+    write("concepts.html", page("查百科", body, 0, "concepts", extra_head=CONCEPTS_CSS))
 
 # ---------- 5. 概念页 ----------
+CONCEPT_BY_NAME = {c["name"]: c for c in CONCEPTS}
+
 def build_concept(c):
     quotes = []
     for q in c["quotes"]:
@@ -806,32 +967,59 @@ def build_concept(c):
         out = '<span class="out">（%s，本库未收电子文本）</span>' % e.get("vol", "后续卷次") if e.get("outside") else ""
         wk = '<a href="../works/%s.html">%s</a>%s' % ([x for x in WORKS if x["title"] == e["work"]][0]["id"], esc(e["work"]), out) if not e.get("outside") else esc(e["work"]) + out
         evo.append('<div class="evo-item"><span class="dt">%s</span><span class="wk">%s</span><span class="nt">%s</span></div>' % (esc(e["dateKey"]), wk, esc(e["note"])))
-    related = []
-    for rid in c["relatedIds"]:
-        w = [x for x in WORKS if x["id"] == rid][0]
-        related.append('<a href="../works/%s.html">%s</a>' % (rid, esc(w["title"])))
+
+    # 区分关联概念与关联篇目，空列表不渲染标题
+    rel_concepts, seen_cids = [], set()
+    rel_works, seen_wids = [], set()
+    for name in c.get("related") or []:
+        if name in CONCEPT_BY_NAME:
+            rc = CONCEPT_BY_NAME[name]
+            if rc["id"] != c["id"] and rc["id"] not in seen_cids:
+                seen_cids.add(rc["id"])
+                rel_concepts.append('<a href="%s.html">%s</a>' % (rc["id"], esc(rc["name"])))
+        elif name in WORK_BY_TITLE:
+            rw = WORK_BY_TITLE[name]
+            if rw["id"] not in seen_wids:
+                seen_wids.add(rw["id"])
+                rel_works.append('<a href="../works/%s.html">%s</a>' % (rw["id"], esc(rw["title"])))
+    for rid in c.get("relatedIds") or []:
+        if rid not in seen_wids:
+            w = [x for x in WORKS if x["id"] == rid][0]
+            seen_wids.add(rid)
+            rel_works.append('<a href="../works/%s.html">%s</a>' % (rid, esc(w["title"])))
+
+    rel_sections = ""
+    if rel_concepts:
+        rel_sections += '<div class="section"><h2>关联概念</h2><div class="related-concepts">%s</div></div>' % "".join(rel_concepts)
+    if rel_works:
+        rel_sections += '<div class="section"><h2>关联篇目</h2><div class="related-concepts">%s</div></div>' % "".join(rel_works)
+
     qa = "".join('<div class="q">%s</div><div class="a">%s</div>' % (esc(x["q"]), esc(x["a"])) for x in c["qa"])
+    qa_section = ('<div class="section"><h2>常见疑问</h2><div class="qa">%s</div></div>' % qa) if qa else ""
+    maodun_embed = tool_section(depth=1) if c["id"] == "zhuyaomaodun" else ""
     body = """<div class="narrow">
+<div class="crumb" style="font-size:14px;color:var(--ink-3);margin-bottom:14px"><a href="../index.html" style="color:var(--ink-3);text-decoration:none">首页</a> / <a href="../concepts.html" style="color:var(--ink-3);text-decoration:none">查百科</a> / %s</div>
 <div class="concept-head">
 <div class="cat">%s</div>
 <h1>%s</h1>
-<div class="oneliner">%s<span class="guide-src">本站整理</span></div>
+<div class="oneliner">%s</div>
 </div>
-<div class="section"><h2>核心要义<span class="guide-src">本站概括</span></h2><ul class="essence">%s</ul></div>
-<div class="section"><h2>原话精选</h2><p class="desc">逐字引文，点击出处跳到原文段落核对。</p>%s</div>
+<div class="section"><h2>核心要义</h2><ul class="essence">%s</ul></div>
+%s
+<div class="section"><h2>原话精选</h2>%s</div>
 <div class="section"><h2>思想演变</h2><div class="evo">%s</div></div>
-<div class="section"><h2>关联篇目</h2><div class="related-concepts">%s</div></div>
-<div class="section"><h2>常见疑问<span class="guide-src">本站整理</span></h2><div class="qa">%s</div></div>
-</div>""" % (esc(c["category"]), esc(c["name"]), esc(c["oneliner"]), essence, "".join(quotes), "".join(evo), "".join(related), qa)
+%s
+%s
+</div>""" % (esc(c["category"]), esc(c["category"]), esc(c["name"]), esc(c["oneliner"]),
+             essence, maodun_embed, "".join(quotes), "".join(evo), rel_sections, qa_section)
     write("concepts/%s.html" % c["id"], page(c["name"], body, 1, "concepts"))
 
 # ---------- 6. 旧地址跳转（timeline / tool-maodun 都收进时期轴页） ----------
 def build_redirects():
-    """早先 timeline.html / tool-maodun.html 是两个独立地址，都被外部链接过，
-    现在内容合进 works.html，这两个地址只留跳转，别让老链接 404。"""
+    """早先 timeline.html 是独立地址，被外部链接过，现在内容合进 works.html，
+    这个地址只留跳转，别让老链接 404。"""
     pages = [
         ("timeline.html", "时期轴", "旧地址：时期轴已移到", "时期轴", "works.html", ""),
-        ("tool-maodun.html", "各阶段的主要矛盾", "这一节已并入", "怎么读", "pyramid.html", "#maodun"),
     ]
     for fn, title, label, dest, url, anchor in pages:
         write(fn, """<!DOCTYPE html>
@@ -860,18 +1048,19 @@ def para_of(title, n):
     return ps[n - 1]
 
 
-def tool_section():
+def tool_section(depth=0):
     """同一批矛盾在不同阶段，主要的那一对会变。每一格都落到原文：下面几段能按格点亮。"""
+    p = "../" * depth
     quotes = []
     for q in TOOL_QUOTES:
         title = q.get("work", "矛盾论")
         wid = WORK_BY_TITLE[title]["id"]
-        quotes.append("""<a class="quote yj-q" data-for="%s" href="works/%s.html#p%d"><div class="qt">%s</div><div class="qm"><span>《%s》第 %d 段 ↗</span><span>%s</span></div></a>""" % (
-            ",".join(q["for"]), wid, q["para"], quote_snippet(para_of(title, q["para"]), q["kw"], 52),
+        quotes.append("""<a class="quote yj-q" data-for="%s" href="%sworks/%s.html#p%d"><div class="qt">%s</div><div class="qm"><span>《%s》第 %d 段 ↗</span><span>%s</span></div></a>""" % (
+            ",".join(q["for"]), p, wid, q["para"], quote_snippet(para_of(title, q["para"]), q["kw"], 52),
             esc(title), q["para"], esc(q["note"])))
     html = """<div class="section" id="maodun" style="border-top:1px solid var(--line);margin-top:44px;padding-top:30px">
 <h2>各阶段的主要矛盾</h2>
-<p class="desc">按《矛盾论》第四节原话拆为五格：1 格贯穿全程的根本矛盾、3 格中国不同情形、1 格资本主义对照。切换标签，下方原文依据同步点亮。</p>
+<p class="desc">按《矛盾论》第四节原话拆成 5 种情形。点击切换，下方同步列出对应原文。</p>
 <div class="tool-legend">
 <span class="k"><span class="sw" style="background:var(--cloth)"></span><b>主要矛盾</b> 决定本阶段性质</span>
 <span class="k"><span class="sw" style="background:#C8C5BB"></span><b>次要矛盾</b> 暂时让位、并未消失</span>
@@ -882,7 +1071,7 @@ def tool_section():
 <div id="scene"></div>
 </div>
 <div class="tool-explain" id="explain"></div>
-<div class="tool-quote">《矛盾论》第四节：「任何过程如果有多数矛盾存在的话，其中必定有一种是主要的，起着领导的、决定的作用，其他则处于次要和服从的地位。」<a href="works/@MD@.html#p65" style="color:var(--teal);text-decoration:none">第 65 段 ↗</a></div>
+<div class="tool-quote">《矛盾论》第四节：「任何过程如果有多数矛盾存在的话，其中必定有一种是主要的，起着领导的、决定的作用，其他则处于次要和服从的地位。」<a href="%sworks/@MD@.html#p65" style="color:var(--teal);text-decoration:none">第 65 段 ↗</a></div>
 <details class="notes-toggle" style="margin:14px 0 24px"><summary>文献校注 3 条（分期口径与年份说明）</summary>
 <div class="tool-fn" style="margin-top:12px">
 <p id="fn1"><b>注 1　为何不按「大革命 / 土地革命 / 抗战」分期。</b>那是通行党史分期，非《矛盾论》原文分法。本卷卡片严格照原文，党史分期口径见《中国共产党历史》第一卷与《中国共产党简史》。</p>
@@ -891,17 +1080,21 @@ def tool_section():
 </div></details>
 <div class="yj" id="yuju-wrap">
 <h2>原文依据</h2>
-<p class="desc" id="yuju-cap">切换上面的格子，下面标亮的几段就是那一格的原文；点段号回原文核对。</p>
+<p class="desc" id="yuju-cap">以下为当前情形对应的原文，点段号可回正文核对。</p>
 <div id="yuju">%s</div>
 </div>
-</div>""" % "".join(quotes)
+</div>""" % (p, "".join(quotes))
     html = html.replace("@MD@", WORK_BY_TITLE["矛盾论"]["id"])
     return html + '<script>window.__TOOL__=%s;</script>' % json.dumps(TOOL_SCENES, ensure_ascii=False)
 
 
 def build_tool():
-    """旧地址 tool-maodun.html：已并入时期轴页，跳转在 build_redirects 里生成。"""
-    pass
+    """独立工具页 tool-maodun.html：各阶段的主要矛盾。"""
+    body = """<div class="wrap" style="padding-top:40px">
+<div class="crumb" style="font-size:14px;color:var(--ink-3)"><a href="index.html" style="color:var(--ink-3);text-decoration:none">首页</a> / <a href="pyramid.html" style="color:var(--ink-3);text-decoration:none">怎么读</a> / 各阶段的主要矛盾</div>
+%s
+</div>""" % tool_section().replace(' style="border-top:1px solid var(--line);margin-top:44px;padding-top:30px"', '')
+    write("tool-maodun.html", page("各阶段的主要矛盾", body, 0, "pyramid"))
 
 
 # 五格＝《矛盾论》第四节原文的五处：第 45 段（根本矛盾，贯穿全程）、第 61 段（侵略战争）、
@@ -1057,14 +1250,13 @@ def route_section():
             out.append('<div class="st-link"><div></div><p>%s</p></div>' % esc(s["bridge"]))
     chars = sum(s["chars"] for s in R["stations"])
     mins = sum(int("".join(ch for ch in s["mins"] if ch.isdigit())) for s in R["stations"])
+    kicker_html = ('<div class="rt-kind">%s</div>\n' % esc(R["kicker"])) if R.get("kicker") else ""
     return """<section class="rt-sec" id="route">
-<div class="rt-kind">%s</div>
-<h2>%s</h2>
+%s<h2>%s</h2>
 <p class="rt-intro">%s</p>
 <p class="rt-stat">%d 篇 · %s 字 · 占全卷 %.0f%% · 读完约 %d 小时</p>
 <div class="rt">%s</div>
-<p class="rt-foot">「问」与「读完带走」是本库的编辑概括，不是原文。引文一律逐字截取，标了段号，可点回原文核对——顶上那句总括里的「以弱胜强、农村包围城市」，是后来人对这段历史的概括，本卷原文里没有这样的提法。</p>
-</section>""" % (esc(R["kicker"]), esc(R["title"]), esc(R["intro"]),
+</section>""" % (kicker_html, esc(R["title"]), esc(R["intro"]),
                  len(R["stations"]), "{:,}".format(chars), chars / TOTAL_CHARS * 100,
                  max(1, round(mins / 60)), "".join(out))
 
@@ -1092,6 +1284,250 @@ def shijian_section():
 </section>""" % ("".join(btns), esc(data[0]["desc"]), data[0]["links"], json.dumps(data, ensure_ascii=False))
 
 
+PYRAMID_CSS = """<style>
+.guide-sec{border-top:1px solid var(--line);margin-top:44px;padding-top:30px}
+.guide-sec h2{font-family:var(--display);font-size:24px;font-weight:700;color:var(--ink)}
+.guide-sec .desc{font-size:15px;color:var(--ink-3);margin:6px 0 18px}
+.starter-ladder{display:flex;flex-direction:column}
+.starter-rung{background:#fff;border:1px solid var(--line);border-left:3px solid var(--terracotta);border-radius:6px;padding:18px 20px}
+.starter-rung-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.starter-rung-title{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);margin:0;line-height:1.35}
+.starter-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;background:rgba(177,50,34,.1);color:var(--terracotta);font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.04em;flex-shrink:0}
+.starter-time{font-size:13px;color:var(--ink-3);white-space:nowrap}
+.starter-rows{display:flex;flex-direction:column;gap:10px}
+.starter-row{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:baseline}
+.starter-tag{display:inline-flex;align-items:center;justify-content:center;padding:2px 0;border-radius:4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-align:center}
+.starter-tag-q{background:rgba(177,50,34,.1);color:var(--terracotta)}
+.starter-tag-a{background:var(--paper-2);color:var(--ink-2);border:1px solid var(--line)}
+.starter-tag-go{background:rgba(28,110,104,.11);color:var(--teal)}
+.starter-val{font-size:14.5px;color:var(--ink-2);line-height:1.7}
+.starter-val-q{font-family:var(--display);font-size:16px;font-weight:700;color:var(--ink)}
+.starter-val a{color:var(--teal);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line-2)}
+.starter-val a:hover{border-bottom-color:var(--teal)}
+.starter-meta{font-size:13px;color:var(--ink-3)}
+.starter-seg{display:inline-block;margin-left:4px;font-size:13px;font-weight:600}
+.starter-conn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 0;color:var(--terracotta);font-size:13px;font-weight:600;position:relative}
+.starter-conn::before{content:"";position:absolute;top:0;bottom:0;left:28px;width:1px;border-left:1.5px dashed rgba(177,50,34,.35)}
+.starter-conn span{position:relative;display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line);color:var(--ink-3);font-size:12.5px;font-weight:500}
+.starter-conn i{font-style:normal;color:var(--terracotta);font-weight:700}
+.axis-pill{display:inline-flex;align-items:center;justify-content:center;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;line-height:1.4;letter-spacing:.04em;flex-shrink:0}
+.axis-dao{background:rgba(28,110,104,.11);color:var(--teal)}
+.axis-ren{background:rgba(177,50,34,.1);color:var(--terracotta)}
+.axis-lu{background:rgba(122,92,38,.12);color:#7a5c26}
+.lookup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.lookup-card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.lookup-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.lookup-q{font-family:var(--display);font-size:16px;font-weight:700;color:var(--ink);line-height:1.4}
+.lookup-tip{font-size:13.5px;color:var(--ink-2);line-height:1.65;margin-top:8px}
+.lookup-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+.lookup-work{color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lookup-foot a{color:var(--teal);font-weight:600;text-decoration:none;flex-shrink:0}
+.lookup-foot a:hover{text-decoration:underline}
+.map-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;align-items:stretch}
+.map-col{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px}
+.map-col-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.map-col-title{display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:17px;font-weight:700;color:var(--ink)}
+.map-col-cnt{font-family:var(--mono);font-size:12.5px;color:var(--ink-3)}
+.map-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.map-item{padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.map-item:last-child{padding-bottom:0;border-bottom:none}
+.map-item-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.map-item a{font-size:14.5px;font-weight:600;color:var(--ink);text-decoration:none;line-height:1.45}
+.map-item a:hover{color:var(--teal);text-decoration:underline}
+.map-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:3px;background:rgba(177,50,34,.1);color:var(--terracotta);font-size:11.5px;font-weight:700;vertical-align:1px}
+.map-no{font-family:var(--mono);font-size:12px;color:var(--ink-3);flex-shrink:0}
+.map-note{font-size:13px;color:var(--ink-3);line-height:1.55;margin-top:3px}
+.anti-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.anti-card{background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.anti-card h3{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);margin:0 0 6px}
+.anti-card p{font-size:13.5px;color:var(--ink-2);line-height:1.65;margin:0}
+@media (max-width:960px){
+  .lookup-grid{grid-template-columns:repeat(2,1fr)}
+  .map-grid{grid-template-columns:1fr}
+  .anti-grid{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .lookup-grid{grid-template-columns:1fr}
+  .starter-rung{padding:15px 14px}
+  .starter-rung-hd{flex-wrap:wrap;gap:6px}
+  .starter-row{grid-template-columns:42px 1fr;gap:8px}
+  .starter-conn::before{left:20px}
+}
+</style>"""
+
+
+def starter_section():
+    """板块 2：新手入门 · 3 步因果阶梯（4 篇 1 小时）。"""
+    return """<section class="guide-sec" id="starter">
+<h2>新手入门 · 3 步因果阶梯（4 篇 1 小时）</h2>
+<p class="desc">顺着「分清敌友 → 逆风扎根 → 抓准关键」一层一层往下走，每步先看问题、再拿答案、最后按走法翻原文。</p>
+<div class="starter-ladder">
+<article class="starter-rung">
+<div class="starter-rung-hd">
+<h3 class="starter-rung-title"><span class="starter-badge">第一步</span>分清敌友</h3>
+<span class="starter-time">约 10 分钟</span>
+</div>
+<div class="starter-rows">
+<div class="starter-row"><span class="starter-tag starter-tag-q">问</span><div class="starter-val starter-val-q">「谁是真朋友、谁是真敌人？」</div></div>
+<div class="starter-row"><span class="starter-tag starter-tag-a">答</span><div class="starter-val">看经济地位与真实处境，不听口号。</div></div>
+<div class="starter-row"><span class="starter-tag starter-tag-go">走法</span><div class="starter-val">先读 <a href="works/v1-001.html">《中国社会各阶级的分析》</a><span class="starter-meta">（约 10 分钟，核心段 <a class="starter-seg" href="works/v1-001.html#p2">第 2 段 ↗</a>）</span></div></div>
+</div>
+</article>
+
+<div class="starter-conn" aria-hidden="true"><span><i>↓</i> 敌友分清了，接着解决逆风怎么活下来</span></div>
+
+<article class="starter-rung">
+<div class="starter-rung-hd">
+<h3 class="starter-rung-title"><span class="starter-badge">第二步</span>逆风扎根</h3>
+<span class="starter-time">约 29 分钟</span>
+</div>
+<div class="starter-rows">
+<div class="starter-row"><span class="starter-tag starter-tag-q">问</span><div class="starter-val starter-val-q">「四面受敌、资源极少，怎么活下来、怎么变大？」</div></div>
+<div class="starter-row"><span class="starter-tag starter-tag-a">答</span><div class="starter-val">先查实际、不迷信本本，在薄弱处扎根。</div></div>
+<div class="starter-row"><span class="starter-tag starter-tag-go">走法</span><div class="starter-val">接读 <a href="works/v1-007.html">《反对本本主义》</a><span class="starter-meta">（约 12 分钟，<a class="starter-seg" href="works/v1-007.html#p10">第 10 段 ↗</a>）</span> + <a href="works/v1-006.html">《星星之火，可以燎原》</a><span class="starter-meta">（约 17 分钟，<a class="starter-seg" href="works/v1-006.html#p4">第 4 段 ↗</a>）</span></div></div>
+</div>
+</article>
+
+<div class="starter-conn" aria-hidden="true"><span><i>↓</i> 站稳脚跟了，再把方法论与关键矛盾抓准</span></div>
+
+<article class="starter-rung">
+<div class="starter-rung-hd">
+<h3 class="starter-rung-title"><span class="starter-badge">第三步</span>抓准关键</h3>
+<span class="starter-time">约 25 分钟 + 进阶</span>
+</div>
+<div class="starter-rows">
+<div class="starter-row"><span class="starter-tag starter-tag-q">问</span><div class="starter-val starter-val-q">「局势千头万绪，怎么不乱阵脚？」</div></div>
+<div class="starter-row"><span class="starter-tag starter-tag-a">答</span><div class="starter-val">在实干中验证认识，先抓主要矛盾。</div></div>
+<div class="starter-row"><span class="starter-tag starter-tag-go">走法</span><div class="starter-val">再读 <a href="works/v1-017.html">《实践论》</a><span class="starter-meta">（约 25 分钟，<a class="starter-seg" href="works/v1-017.html#p4">第 4 段 ↗</a>）</span>；读完这 4 篇（约 1 小时）有手感后，再进阶啃 <a href="works/v1-018.html">《矛盾论》</a> 与 <a href="works/v1-013.html">《中国革命战争的战略问题》</a>。</div></div>
+</div>
+</article>
+</div>
+</section>"""
+
+
+def lookup_section():
+    """板块 3：遇事翻哪篇 · 6 个现实卡点速查。"""
+    return """<section class="guide-sec" id="lookup">
+<h2>遇事翻哪篇 · 6 个现实卡点速查</h2>
+<p class="desc">带着眼前的难题对号入座：每张卡给一句极简心法，直达对应原文段号核对。</p>
+<div class="lookup-grid">
+<article class="lookup-card">
+<div>
+<div class="lookup-top"><h3 class="lookup-q">分不清谁真站你这边，谁在说漂亮话</h3><span class="axis-pill axis-ren">人</span></div>
+<p class="lookup-tip">别只听口号，看一个人的真实利益与处境，才分得清真朋友和真敌人。</p>
+</div>
+<div class="lookup-foot"><span class="lookup-work">《中国社会各阶级的分析》</span><a href="works/v1-001.html#p2">第 2 段 ↗</a></div>
+</article>
+
+<article class="lookup-card">
+<div>
+<div class="lookup-top"><h3 class="lookup-q">听了一堆意见，还是不敢拍板</h3><span class="axis-pill axis-dao">道</span></div>
+<p class="lookup-tip">离开现场的争论都是空转，亲自查清一手事实再开口，没有调查就没有发言权。</p>
+</div>
+<div class="lookup-foot"><span class="lookup-work">《反对本本主义》</span><a href="works/v1-007.html#p15">第 15 段 ↗</a></div>
+</article>
+
+<article class="lookup-card">
+<div>
+<div class="lookup-top"><h3 class="lookup-q">事多到炸，处处救火却没进展</h3><span class="axis-pill axis-dao">道</span></div>
+<p class="lookup-tip">别平均用力，先揪出那个牵一发而动全身的主要矛盾，其余问题顺势而解。</p>
+</div>
+<div class="lookup-foot"><span class="lookup-work">《矛盾论》</span><a href="works/v1-018.html#p65">第 65 段 ↗</a></div>
+</article>
+
+<article class="lookup-card">
+<div>
+<div class="lookup-top"><h3 class="lookup-q">低谷期看不到希望，士气快散了</h3><span class="axis-pill axis-lu">路</span></div>
+<p class="lookup-tip">别被眼下惨淡吓住，把现象当入门向导，盯紧底层力量正在往哪边涨。</p>
+</div>
+<div class="lookup-foot"><span class="lookup-work">《星星之火，可以燎原》</span><a href="works/v1-006.html#p4">第 4 段 ↗</a></div>
+</article>
+
+<article class="lookup-card">
+<div>
+<div class="lookup-top"><h3 class="lookup-q">想做事却推不动，大家不买账</h3><span class="axis-pill axis-ren">人</span></div>
+<p class="lookup-tip">先解决大家最切身的难处，过河必先解决桥和船，动员和执行才真有效。</p>
+</div>
+<div class="lookup-foot"><span class="lookup-work">《关心群众生活，注意工作方法》</span><a href="works/v1-011.html#p10">第 10 段 ↗</a></div>
+</article>
+
+<article class="lookup-card">
+<div>
+<div class="lookup-top"><h3 class="lookup-q">以弱对强，正面硬拼肯定吃亏</h3><span class="axis-pill axis-lu">路</span></div>
+<p class="lookup-tip">不做消极死守，以积极防御为反攻铺路，集中优势兵力各个击破。</p>
+</div>
+<div class="lookup-foot"><span class="lookup-work">《中国革命战争的战略问题》</span><a href="works/v1-013.html#p113">第 113 段 ↗</a></div>
+</article>
+</div>
+</section>"""
+
+
+def map18_section():
+    """板块 4：18 篇全景地图 · 按四组主题归位 + 3 条防劝退心法。"""
+    return """<section class="guide-sec" id="map18">
+<h2>18 篇全景地图 · 按四组主题归位</h2>
+<p class="desc">第一卷全部 18 篇都在这里：按「看清人 / 找对路 / 带好队 / 练内功」四组归类，标出新手入门 4 篇，随时按需翻读。</p>
+<div class="map-grid">
+<div class="map-col">
+<div class="map-col-hd"><div class="map-col-title"><span class="axis-pill axis-ren">01</span>看清人</div><span class="map-col-cnt">4 篇</span></div>
+<ul class="map-list">
+<li class="map-item"><div class="map-item-top"><a href="works/v1-001.html">中国社会各阶级的分析<span class="map-badge">入门</span></a><span class="map-no">001</span></div><div class="map-note">分清敌友是革命的首要问题。</div></li>
+<li class="map-item"><div class="map-item-top"><a href="works/v1-002.html">湖南农民运动考察报告</a><span class="map-no">002</span></div><div class="map-note">看见农民主力军的真实力量。</div></li>
+<li class="map-item"><div class="map-item-top"><a href="works/v1-009.html">怎样分析农村阶级</a><span class="map-no">009</span></div><div class="map-note">土地革命中划清成分的实操标尺。</div></li>
+<li class="map-item"><div class="map-item-top"><a href="works/v1-016.html">为争取千百万群众进入抗日民族统一战线而斗争</a><span class="map-no">016</span></div><div class="map-note">把千百万群众真正动员起来。</div></li>
+</ul>
+</div>
+
+<div class="map-col">
+<div class="map-col-hd"><div class="map-col-title"><span class="axis-pill axis-lu">02</span>找对路</div><span class="map-col-cnt">7 篇</span></div>
+<ul class="map-list">
+<li class="map-item"><div class="map-item-top"><a href="works/v1-003.html">中国的红色政权为什么能够存在？</a><span class="map-no">003</span></div><div class="map-note">白色政权包围中立住脚的五个条件。</div></li>
+<li class="map-item"><div class="map-item-top"><a href="works/v1-004.html">井冈山的斗争</a><span class="map-no">004</span></div><div class="map-note">工农武装割据的实战复盘。</div></li>
+<li class="map-item"><div class="map-item-top"><a href="works/v1-006.html">星星之火，可以燎原<span class="map-badge">入门</span></a><span class="map-no">006</span></div><div class="map-note">透过低谷现象看清必然趋势。</div></li>
+<li class="map-item"><div class="map-item-top"><a href="works/v1-012.html">论反对日本帝国主义的策略</a><span class="map-no">012</span></div><div class="map-note">瓦窑堡报告：建立最广泛统一战线。</div></li>
+<li class="map-item"><div class="map-item-top"><a href="works/v1-013.html">中国革命战争的战略问题</a><span class="map-no">013</span></div><div class="map-note">弱军以弱胜强的战争规律总复盘。</div></li>
+<li class="map-item"><div class="map-item-top"><a href="works/v1-014.html">关于蒋介石声明的声明</a><span class="map-no">014</span></div><div class="map-note">西安事变后以斗争促联合的政治交锋。</div></li>
+<li class="map-item"><div class="map-item-top"><a href="works/v1-015.html">中国共产党在抗日时期的任务</a><span class="map-no">015</span></div><div class="map-note">民族矛盾上升后的战略转向。</div></li>
+</ul>
+</div>
+
+<div class="map-col">
+<div class="map-col-hd"><div class="map-col-title"><span class="axis-pill axis-ren">03</span>带好队</div><span class="map-col-cnt">4 篇</span></div>
+<ul class="map-list">
+<li class="map-item"><div class="map-item-top"><a href="works/v1-005.html">关于纠正党内的错误思想</a><span class="map-no">005</span></div><div class="map-note">古田会议：思想建党、政治建军。</div></li>
+<li class="map-item"><div class="map-item-top"><a href="works/v1-008.html">必须注意经济工作</a><span class="map-no">008</span></div><div class="map-note">革命战争离不了扎实的经济基础。</div></li>
+<li class="map-item"><div class="map-item-top"><a href="works/v1-010.html">我们的经济政策</a><span class="map-no">010</span></div><div class="map-note">苏区农业、手工业与国营合作经济。</div></li>
+<li class="map-item"><div class="map-item-top"><a href="works/v1-011.html">关心群众生活，注意工作方法</a><span class="map-no">011</span></div><div class="map-note">先解切身难处，过河必先架桥。</div></li>
+</ul>
+</div>
+
+<div class="map-col">
+<div class="map-col-hd"><div class="map-col-title"><span class="axis-pill axis-dao">04</span>练内功</div><span class="map-col-cnt">3 篇</span></div>
+<ul class="map-list">
+<li class="map-item"><div class="map-item-top"><a href="works/v1-007.html">反对本本主义<span class="map-badge">入门</span></a><span class="map-no">007</span></div><div class="map-note">没有调查，没有发言权。</div></li>
+<li class="map-item"><div class="map-item-top"><a href="works/v1-017.html">实践论<span class="map-badge">入门</span></a><span class="map-no">017</span></div><div class="map-note">实践是检验真理的唯一标准。</div></li>
+<li class="map-item"><div class="map-item-top"><a href="works/v1-018.html">矛盾论</a><span class="map-no">018</span></div><div class="map-note">抓主要矛盾，具体问题具体分析。</div></li>
+</ul>
+</div>
+</div>
+
+<div class="anti-grid" aria-label="3 条防劝退心法">
+<div class="anti-card">
+<h3>防劝退 01 · 不必从头啃到尾</h3>
+<p>按「新手 4 篇 → 遇事翻查 → 补读其余」跳着读，比按目录从第一页硬背有效得多。</p>
+</div>
+<div class="anti-card">
+<h3>防劝退 02 · 遇历史细枝先跳过</h3>
+<p>旧军阀、地名和具体战役细节不影响抓方法，先看「他怎么问、怎么拆、怎么定」。</p>
+</div>
+<div class="anti-card">
+<h3>防劝退 03 · 带着自己的难题读</h3>
+<p>把「红军 / 对手 / 根据地」换成眼前的「团队 / 竞品 / 业务盘子」，每篇都能读出解法。</p>
+</div>
+</div>
+</section>"""
+
+
 def build_pyramid():
     td = PYRAMID["topdown"]
     blocks = []
@@ -1104,8 +1540,7 @@ def build_pyramid():
 </div>""" % (esc(L["level"]), esc(PYRAMID["apex"]["question"]), esc(L["note"])))
         elif L["a"] == "answer":
             inner = """<div class="pyr-apex"><div class="pyr-apex-t">%s</div></div>""" % esc(PYRAMID["apex"]["answer"])
-            apex_note = esc(PYRAMID["apex"]["note"]) + \
-                '概括如有不对，欢迎指正：%s。' % CONTACT
+            apex_note = esc(PYRAMID["apex"]["note"])
             blocks.append(layer_block(L["level"], "", inner, apex_note, raw_note=True))
         else:
             blocks.append("""<div class="td-layer-open">
@@ -1118,16 +1553,28 @@ def build_pyramid():
     body = """<div class="wrap" style="padding-top:40px">
 <div class="crumb" style="font-size:14px;color:var(--ink-3)"><a href="index.html" style="color:var(--ink-3);text-decoration:none">首页</a> / 怎么读</div>
 <h1 style="font-family:var(--display);font-size:30px;font-weight:700">怎么读<span class="lead">%s篇，一个答案</span></h1>
-<p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 20px">先用金字塔看清全卷骨架与四篇入门路线，再往下用《矛盾论》与《实践论》双方法论工坊练手。</p>
-<nav class="guide-links" aria-label="导读章节"><a href="#top-down">全卷骨架</a><a href="#route">四篇路线</a><a href="#maodun">矛盾论工坊</a><a href="#shijian">实践论工坊</a></nav>
+<p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 20px">先看三层总纲摸清全卷骨架，再按新手 4 篇上手或遇事速查，接着浏览 18 篇全景地图，最后用《实践论》四阶段认识回路核对方法。</p>
+<nav class="guide-links" aria-label="导读章节"><a href="#top-down">三层总纲</a><a href="#starter">新手入门</a><a href="#lookup">遇事翻哪篇</a><a href="#map18">18 篇地图</a><a href="#shijian">实践论回路</a></nav>
 <div id="top-down">%s</div>
 %s
 %s
 %s
-</div>""" % (cn_num(NW), "".join(blocks), route_section(), tool_section(), shijian_section())
-    write("pyramid.html", page("怎么读", body, 0, "pyramid"))
+%s
+</div>""" % (cn_num(NW), "".join(blocks), starter_section(), lookup_section(), map18_section(), shijian_section())
+    write("pyramid.html", page("怎么读", body, 0, "pyramid", extra_head=PYRAMID_CSS))
 
 # ---------- 8. 经典语录 ----------
+QUOTES_CSS = """<style>
+.qt-tags-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.qt-tag-btn{padding:4px 11px;border:1px solid var(--line-2);border-radius:999px;background:#fff;color:var(--ink-2);font-size:12.5px;cursor:pointer;transition:all .15s}
+.qt-tag-btn:hover{border-color:var(--teal);color:var(--teal)}
+.qt-tag-btn.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.qt-tag{cursor:pointer}
+.qt-tag:hover{color:var(--teal);text-decoration:underline}
+.qcard-acts{flex-wrap:wrap}
+</style>"""
+
+
 def build_quotes():
     """语录页：原文短句的呈现、溯源与本地收藏。
     每条的 text 由 scripts/gen_quotes.py 从 works.json 逐字截取并断言校验，这里只排版。
@@ -1135,18 +1582,23 @@ def build_quotes():
     构建时逐条核对——段号会随数据清理位移，锚词不会，配不上就报错退出。"""
     wmap = {w["id"]: w for w in WORKS}
     cards = []
+    tag_counts = collections.OrderedDict()
     for q in QUOTES["items"]:
         paras = wmap[q["wid"]]["paragraphs"]
         n = q["para"]
         if not (0 < n <= len(paras)) or q["cue"] not in paras[n - 1]:
             raise SystemExit("语录锚词失配 %s 第%d段：期望含「%s」，实际「%s」"
                              % (q["wid"], n, q["cue"], (paras[n - 1] if 0 < n <= len(paras) else "")[:40]))
-        cards.append("""<figure class="qt" data-id="%s">
+        tag_counts[q["tag"]] = tag_counts.get(q["tag"], 0) + 1
+        cards.append("""<figure class="qt" data-id="%s" data-tag="%s">
 <button class="fav" type="button" data-id="%s" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">%s</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">%s</div>
 <blockquote class="qt-t" tabindex="0" role="button">%s</blockquote>
 <figcaption class="qt-src">《%s》 · <a href="works/%s.html#p%d">第 %d 段 ↗</a></figcaption>
-</figure>""" % (q["id"], q["id"], esc(q["tag"]), esc(q["text"]), esc(q["work"]), q["wid"], n, n))
+</figure>""" % (q["id"], esc(q["tag"]), q["id"], esc(q["tag"]), esc(q["text"]), esc(q["work"]), q["wid"], n, n))
+    tag_btns = ['<button type="button" class="qt-tag-btn on" data-tag="all" aria-pressed="true">全部主题</button>']
+    for tg, cnt in tag_counts.items():
+        tag_btns.append('<button type="button" class="qt-tag-btn" data-tag="%s" aria-pressed="false">%s %d</button>' % (esc(tg), esc(tg), cnt))
     q0 = QUOTES["items"][0]
     body = """<div class="wrap quotations">
 <header class="front plum"><div class="crumb"><a href="index.html">首页</a> / 摘金句</div>
@@ -1156,7 +1608,8 @@ def build_quotes():
 <div class="qstudio" id="qstudio">
 <figure class="qcard-prev" id="qcard-prev"><blockquote id="qcard-tx">「%s」</blockquote><footer><span id="qcard-src">《%s》 第 %d 段</span><span>毛选书屋 · 卷一</span></footer></figure>
 <div class="qcard-acts">
-<button type="button" class="qcopy" id="qcard-theme">切换墨蓝 / 纸白</button>
+<button type="button" class="qcopy" id="qcard-copy">复制当前句</button>
+<button type="button" class="qcopy" id="qcard-theme">切换深松绿 / 宣纸白</button>
 <button type="button" class="qcopy qcopy-pri" id="qcard-png" data-umami-event="quote-export-png">导出高清 PNG 卡片</button>
 </div><button id="return-quote" hidden>返回所选句子 ↓</button></div>
 <section><div class="qt-bar">
@@ -1164,15 +1617,51 @@ def build_quotes():
 <button class="qv" type="button" data-v="fav">收藏 <span id="favn">0</span></button>
 <button class="qcopy" type="button" id="qcopy" data-umami-event="quote-copy">复制收藏</button>
 </div>
+<div class="qt-tags-bar" id="qt-tags-bar" role="group" aria-label="按主题筛选金句">%s</div>
 <div class="qt-list" id="qtlist">%s</div>
 <div class="qt-empty" id="qtempty" hidden>还没有收藏。点每句话右上角的书签，这里就会留下它。</div>
-<p class="qt-note">收藏只存在这台设备的浏览器里，不上传；要带走可点「复制收藏」或「导出高清 PNG 卡片」。</p></section></div>
+<p class="qt-note">收藏仅保存在本机浏览器中，可随时复制或导出分享卡。</p></section></div>
 </div>
-<script>(function(){var cur={t:%s,w:%s,p:%d};var box=document.getElementById('qcard-prev'),tx=document.getElementById('qcard-tx'),src=document.getElementById('qcard-src');function paint(){tx.textContent='「'+cur.t+'」';src.textContent='《'+cur.w+'》 第 '+cur.p+' 段';}document.getElementById('qtlist').addEventListener('click',function(e){if(e.target.closest('a,button'))return;var fig=e.target.closest('.qt');if(!fig)return;var qt=fig.querySelector('.qt-t'),a=fig.querySelector('.qt-src a');if(!qt)return;cur.t=qt.textContent.trim();cur.w=fig.querySelector('.qt-src').textContent.split('·')[0].trim().slice(1,-1);var m=a&&a.textContent.match(/\\d+/);cur.p=m?+m[0]:1;paint();
-document.querySelector('.qt.selected')?.classList.remove('selected');
-fig.classList.add('selected');
-if(matchMedia('(max-width:900px)').matches) document.getElementById('qstudio').scrollIntoView({block:'start'});});document.getElementById('qcard-theme').addEventListener('click',function(){box.classList.toggle('is-paper');});document.getElementById('qcard-png').addEventListener('click',function(){var paper=box.classList.contains('is-paper');var bg=paper?'#FAF8F3':'#18373d',fg=paper?'#1C1B19':'#F2EFE8',ln=paper?'#C5BFB1':'rgba(242,239,232,0.28)',acc=paper?'#af3526':'#E8B878';var W=1200,px=88,py=86,mw=W-px*2,lh=62,f='36px \"Kaiti SC\",\"STKaiti\",\"KaiTi\",\"Microsoft YaHei\",serif';var tctx=document.createElement('canvas').getContext('2d');tctx.font=f;var lines=[],line='';Array.from('「'+cur.t+'」').forEach(function(ch){if(tctx.measureText(line+ch).width>mw&&line){lines.push(line);line=ch;}else line+=ch;});if(line)lines.push(line);var H=Math.max(520,py*2+lines.length*lh+130);var c=document.createElement('canvas');c.width=W;c.height=H;var ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=ln;ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.fillStyle=acc;ctx.fillRect(px,py-18,48,4);ctx.fillStyle=fg;ctx.font=f;ctx.textBaseline='top';lines.forEach(function(s,i){ctx.fillText(s,px,py+14+i*lh);});var fy=H-py-44;ctx.strokeStyle=ln;ctx.beginPath();ctx.moveTo(px,fy-22);ctx.lineTo(W-px,fy-22);ctx.stroke();ctx.fillStyle=fg;ctx.font='600 22px \"PingFang SC\",\"Microsoft YaHei\",sans-serif';ctx.fillText('《'+cur.w+'》 第 '+cur.p+' 段',px,fy);ctx.textAlign='right';ctx.font='18px monospace';ctx.fillText('毛选书屋 · 卷一',W-px,fy+3);var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='毛选书屋-'+cur.w+'-p'+cur.p+'.png';a.click();});})();</script>""" % (len(QUOTES["items"]), esc(q0["text"]), esc(q0["work"]), q0["para"], len(QUOTES["items"]), "".join(cards), json.dumps(q0["text"], ensure_ascii=False), json.dumps(q0["work"], ensure_ascii=False), q0["para"])
-    write("quotes.html", page("摘金句", body, 0, "quotes"))
+<script>(function(){
+var cur={t:%s,w:%s,p:%d};
+var box=document.getElementById('qcard-prev'),tx=document.getElementById('qcard-tx'),src=document.getElementById('qcard-src');
+var copyCurBtn=document.getElementById('qcard-copy');
+var activeTag='all';
+var tagBtns=document.querySelectorAll('.qt-tag-btn');
+function paint(){tx.textContent='「'+cur.t+'」';src.textContent='《'+cur.w+'》 第 '+cur.p+' 段';}
+function setTag(tg){
+  activeTag=(tg===activeTag&&tg!=='all')?'all':tg;
+  tagBtns.forEach(function(b){var on=b.getAttribute('data-tag')===activeTag;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
+  document.querySelectorAll('#qtlist .qt').forEach(function(fig){
+    fig.hidden=(activeTag!=='all'&&fig.getAttribute('data-tag')!==activeTag);
+  });
+}
+tagBtns.forEach(function(b){b.addEventListener('click',function(){setTag(b.getAttribute('data-tag'));});});
+document.getElementById('qtlist').addEventListener('click',function(e){
+  var tgEl=e.target.closest('.qt-tag');
+  if(tgEl){var figT=tgEl.closest('.qt');if(figT) setTag(figT.getAttribute('data-tag'));return;}
+  if(e.target.closest('a,button'))return;
+  var fig=e.target.closest('.qt');if(!fig)return;
+  var qt=fig.querySelector('.qt-t'),a=fig.querySelector('.qt-src a');if(!qt)return;
+  cur.t=qt.textContent.trim();
+  cur.w=fig.querySelector('.qt-src').textContent.split('·')[0].trim().slice(1,-1);
+  var m=a&&a.textContent.match(/\\d+/);cur.p=m?+m[0]:1;paint();
+  document.querySelector('.qt.selected')?.classList.remove('selected');
+  fig.classList.add('selected');
+  if(matchMedia('(max-width:900px)').matches) document.getElementById('qstudio').scrollIntoView({block:'start'});
+});
+if(copyCurBtn){
+  copyCurBtn.addEventListener('click',function(){
+    var text='「'+cur.t+'」\\n——《'+cur.w+'》第 '+cur.p+' 段';
+    function done(){var old=copyCurBtn.textContent;copyCurBtn.textContent='已复制';setTimeout(function(){copyCurBtn.textContent=old;},1600);}
+    function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.top='-1000px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(ta);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fb);}else{fb();}
+  });
+}
+document.getElementById('qcard-theme').addEventListener('click',function(){box.classList.toggle('is-paper');});
+document.getElementById('qcard-png').addEventListener('click',function(){var paper=box.classList.contains('is-paper');var bg=paper?'#FAF8F3':'#18373d',fg=paper?'#1C1B19':'#F2EFE8',ln=paper?'#C5BFB1':'rgba(242,239,232,0.28)',acc=paper?'#af3526':'#E8B878';var W=1200,px=88,py=86,mw=W-px*2,lh=62,f='36px \"Kaiti SC\",\"STKaiti\",\"KaiTi\",\"Microsoft YaHei\",serif';var tctx=document.createElement('canvas').getContext('2d');tctx.font=f;var lines=[],line='';Array.from('「'+cur.t+'」').forEach(function(ch){if(tctx.measureText(line+ch).width>mw&&line){lines.push(line);line=ch;}else line+=ch;});if(line)lines.push(line);var H=Math.max(520,py*2+lines.length*lh+130);var c=document.createElement('canvas');c.width=W;c.height=H;var ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=ln;ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.fillStyle=acc;ctx.fillRect(px,py-18,48,4);ctx.fillStyle=fg;ctx.font=f;ctx.textBaseline='top';lines.forEach(function(s,i){ctx.fillText(s,px,py+14+i*lh);});var fy=H-py-44;ctx.strokeStyle=ln;ctx.beginPath();ctx.moveTo(px,fy-22);ctx.lineTo(W-px,fy-22);ctx.stroke();ctx.fillStyle=fg;ctx.font='600 22px \"PingFang SC\",\"Microsoft YaHei\",sans-serif';ctx.fillText('《'+cur.w+'》 第 '+cur.p+' 段',px,fy);ctx.textAlign='right';ctx.font='18px monospace';ctx.fillText('毛选书屋 · 卷一',W-px,fy+3);var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='毛选书屋-'+cur.w+'-p'+cur.p+'.png';a.click();});
+})();</script>""" % (len(QUOTES["items"]), esc(q0["text"]), esc(q0["work"]), q0["para"], len(QUOTES["items"]), "".join(tag_btns), "".join(cards), json.dumps(q0["text"], ensure_ascii=False), json.dumps(q0["work"], ensure_ascii=False), q0["para"])
+    write("quotes.html", page("摘金句", body, 0, "quotes", extra_head=QUOTES_CSS))
 
 # ---------- 9. 检索页 ----------
 def build_search():
@@ -1186,10 +1675,10 @@ def build_search():
             index.append({"w": w["title"], "p": f"注释 · 第 {n} 条", "u": f"{path}#n{n}", "t": text})
     body = """<div class="narrow" style="padding-top:40px">
 <h1 style="font-family:var(--display);font-size:30px;font-weight:700">全文检索</h1>
-<p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 4px">搜索篇名、原文或注释。全卷 %s 段正文、%s 条原版注释。</p>
+<p style="font-size:15.5px;color:var(--ink-3);margin:10px 0 4px">可搜篇名、正文与原版注释（共 %s 段、%s 条注）。</p>
 <input class="search-input" aria-label="检索关键词" id="sq" type="search" placeholder="输入关键词，如：实践、矛盾、调查、集中兵力……" autofocus>
 <div id="scope" role="group" aria-label="筛选搜索结果"><button aria-pressed="true">全部</button><button>篇名</button><button>原文</button><button>注释</button></div>
-<div class="search-hint" id="hint" aria-live="polite">点击结果打开对应篇目、段落或原版注释。</div>
+<div class="search-hint" id="hint" aria-live="polite"></div>
 <div id="results"></div>
 </div>""" % ("{:,}".format(sum(len(w["paragraphs"]) for w in WORKS)), TOTAL_NOTES)
     body += '<script>window.__INDEX__=%s;</script>' % json.dumps(index, ensure_ascii=False)
@@ -1271,7 +1760,7 @@ APP_JS = r"""
     function esc(s){ var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
     function run(kw) {
       more.hidden = true;
-      if (!kw) { out.innerHTML = ''; hint.textContent = '点击结果打开对应篇目、段落或原版注释。'; return; }
+      if (!kw) { out.innerHTML = ''; hint.textContent = ''; return; }
       var hits = [];
       for (var i = 0; i < idx.length; i++) {
         var it = idx[i];
@@ -1292,7 +1781,7 @@ APP_JS = r"""
         var at = h.snip.indexOf(kw);
         if (at >= 0) snip = esc(h.snip.slice(0, at)) + '<em>' + mk + '</em>' + esc(h.snip.slice(at + kw.length));
         return '<a class="result" href="' + h.u + '"><div class="rw">' + esc(h.w) + ' · ' + h.p + '</div><div class="rt">' + snip + '</div></a>';
-      }).join('') || '<div class="result-empty">没有命中。换个词试试——或去<a href="concepts.html" style="color:var(--teal)">概念图谱</a>按主题浏览。</div>';
+      }).join('') || '<div class="result-empty">未找到相关内容，换个词试试，或去<a href="concepts.html" style="color:var(--teal)">查百科</a>按主题浏览。</div>';
     }
   }
   // 矛盾论工具
@@ -1779,6 +2268,7 @@ for w in WORKS:
 build_concepts_index()
 for c in CONCEPTS:
     build_concept(c)
+build_tool()
 build_redirects()
 build_quotes()
 build_search()

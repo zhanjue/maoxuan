@@ -301,13 +301,18 @@ for s in sts:
             errors.append("导读 %s 引文不在 %s 第 %d 段原文里" % (s.get("no"), s["wid"], n))
         if q.get("cue") not in w["paragraphs"][n - 1]:
             errors.append("导读 %s 锚词失配 %s p%d" % (s.get("no"), s["wid"], n))
-    if ("r-%s" % s.get("no")) not in pids:
-        errors.append("骨架页缺导读站锚点 #r-%s" % s.get("no"))
 for b in py["branches"]:
     if ("b-%s" % b.get("slug")) not in pids:
         errors.append("骨架页缺支柱锚点 #b-%s" % b.get("slug"))
-if ph.count('class="st"') != len(sts):
-    errors.append("骨架页渲染了 %d 站，数据 %d 站" % (ph.count('class="st"'), len(sts)))
+for _sec in ("top-down", "starter", "lookup", "map18", "shijian"):
+    if _sec not in pids:
+        errors.append("怎么读页缺板块锚点 #%s" % _sec)
+if ph.count('class="starter-rung"') != 3:
+    errors.append("怎么读页新手入门阶梯渲染了 %d 步（预期 3 步）" % ph.count('class="starter-rung"'))
+if ph.count('class="lookup-card"') != 6:
+    errors.append("怎么读页遇事翻哪篇渲染了 %d 张卡（预期 6 张）" % ph.count('class="lookup-card"'))
+if ph.count('class="map-item"') != len(works):
+    errors.append("怎么读页全景地图渲染了 %d 篇（预期 %d 篇）" % (ph.count('class="map-item"'), len(works)))
 # 这一节是独立的一段「先读这四篇」，不做「自上而下 / 自下而上」的切换，
 # 也不与支柱卡互设锚点。谁再把它整合回去，这里会先报出来。
 for _ghost in ("pyr-dirs", "pyr-br-from", "td-flip", "rt-stop"):
@@ -360,8 +365,8 @@ else:
         if re.search(r"(?<!\d)(1[89]\d\d|20\d\d)(?!\d)", x.get("name", "")):
             errors.append("主要矛盾块：卡片名「%s」出现四位年份，按规矩卡片只照原文情形起名" % x["name"])
         if x.get("fn") and ('id="fn%s"' % x["fn"]) not in open(
-                os.path.join(SITE, "pyramid.html"), encoding="utf-8").read():
-            errors.append("主要矛盾块：卡片 %s 的脚注 %s 在页面上不存在" % (x["key"], x["fn"]))
+                os.path.join(SITE, "tool-maodun.html"), encoding="utf-8").read():
+            errors.append("主要矛盾块：卡片 %s 的脚注 %s 在 tool-maodun.html 上不存在" % (x["key"], x["fn"]))
     print("主要矛盾：%d 格、%d 条原文依据（锚词与段号已逐条核对）" % (len(_scenes), len(_tq)))
 
 print("页面 %d 个 | 链接 %d 条 | CSS v%s" % (len(pages), checked, css_ver))

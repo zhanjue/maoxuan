@@ -73,7 +73,7 @@
     function esc(s){ var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
     function run(kw) {
       more.hidden = true;
-      if (!kw) { out.innerHTML = ''; hint.textContent = '点击结果打开对应篇目、段落或原版注释。'; return; }
+      if (!kw) { out.innerHTML = ''; hint.textContent = ''; return; }
       var hits = [];
       for (var i = 0; i < idx.length; i++) {
         var it = idx[i];
@@ -94,7 +94,7 @@
         var at = h.snip.indexOf(kw);
         if (at >= 0) snip = esc(h.snip.slice(0, at)) + '<em>' + mk + '</em>' + esc(h.snip.slice(at + kw.length));
         return '<a class="result" href="' + h.u + '"><div class="rw">' + esc(h.w) + ' · ' + h.p + '</div><div class="rt">' + snip + '</div></a>';
-      }).join('') || '<div class="result-empty">没有命中。换个词试试——或去<a href="concepts.html" style="color:var(--teal)">概念图谱</a>按主题浏览。</div>';
+      }).join('') || '<div class="result-empty">未找到相关内容，换个词试试，或去<a href="concepts.html" style="color:var(--teal)">查百科</a>按主题浏览。</div>';
     }
   }
   // 矛盾论工具

@@ -7,6 +7,15 @@
 <meta name="description" content="毛选书屋：《毛泽东选集》第一卷结构化知识库。18 篇正式出版文本，20 个概念节点，46 条溯源引文，每一段都可回溯到卷/篇/段。">
 <link rel="preload" href="assets/heading.woff2?v=1000" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css?v=1002">
+<style>
+.qt-tags-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.qt-tag-btn{padding:4px 11px;border:1px solid var(--line-2);border-radius:999px;background:#fff;color:var(--ink-2);font-size:12.5px;cursor:pointer;transition:all .15s}
+.qt-tag-btn:hover{border-color:var(--teal);color:var(--teal)}
+.qt-tag-btn.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.qt-tag{cursor:pointer}
+.qt-tag:hover{color:var(--teal);text-decoration:underline}
+.qcard-acts{flex-wrap:wrap}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
@@ -22,7 +31,8 @@
 <div class="qstudio" id="qstudio">
 <figure class="qcard-prev" id="qcard-prev"><blockquote id="qcard-tx">「谁是我们的敌人？谁是我们的朋友？这个问题是革命的首要问题。」</blockquote><footer><span id="qcard-src">《中国社会各阶级的分析》 第 2 段</span><span>毛选书屋 · 卷一</span></footer></figure>
 <div class="qcard-acts">
-<button type="button" class="qcopy" id="qcard-theme">切换墨蓝 / 纸白</button>
+<button type="button" class="qcopy" id="qcard-copy">复制当前句</button>
+<button type="button" class="qcopy" id="qcard-theme">切换深松绿 / 宣纸白</button>
 <button type="button" class="qcopy qcopy-pri" id="qcard-png" data-umami-event="quote-export-png">导出高清 PNG 卡片</button>
 </div><button id="return-quote" hidden>返回所选句子 ↓</button></div>
 <section><div class="qt-bar">
@@ -30,173 +40,208 @@
 <button class="qv" type="button" data-v="fav">收藏 <span id="favn">0</span></button>
 <button class="qcopy" type="button" id="qcopy" data-umami-event="quote-copy">复制收藏</button>
 </div>
-<div class="qt-list" id="qtlist"><figure class="qt" data-id="v1-001-p2">
+<div class="qt-tags-bar" id="qt-tags-bar" role="group" aria-label="按主题筛选金句"><button type="button" class="qt-tag-btn on" data-tag="all" aria-pressed="true">全部主题</button><button type="button" class="qt-tag-btn" data-tag="阶级分析" aria-pressed="false">阶级分析 1</button><button type="button" class="qt-tag-btn" data-tag="革命性质" aria-pressed="false">革命性质 2</button><button type="button" class="qt-tag-btn" data-tag="武装割据" aria-pressed="false">武装割据 2</button><button type="button" class="qt-tag-btn" data-tag="军队" aria-pressed="false">军队 1</button><button type="button" class="qt-tag-btn" data-tag="形势判断" aria-pressed="false">形势判断 2</button><button type="button" class="qt-tag-btn" data-tag="思想方法" aria-pressed="false">思想方法 1</button><button type="button" class="qt-tag-btn" data-tag="调查研究" aria-pressed="false">调查研究 4</button><button type="button" class="qt-tag-btn" data-tag="经济工作" aria-pressed="false">经济工作 1</button><button type="button" class="qt-tag-btn" data-tag="群众工作" aria-pressed="false">群众工作 4</button><button type="button" class="qt-tag-btn" data-tag="长征" aria-pressed="false">长征 1</button><button type="button" class="qt-tag-btn" data-tag="战略" aria-pressed="false">战略 4</button><button type="button" class="qt-tag-btn" data-tag="实践论" aria-pressed="false">实践论 3</button><button type="button" class="qt-tag-btn" data-tag="矛盾论" aria-pressed="false">矛盾论 5</button></div>
+<div class="qt-list" id="qtlist"><figure class="qt" data-id="v1-001-p2" data-tag="阶级分析">
 <button class="fav" type="button" data-id="v1-001-p2" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">阶级分析</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">阶级分析</div>
 <blockquote class="qt-t" tabindex="0" role="button">谁是我们的敌人？谁是我们的朋友？这个问题是革命的首要问题。</blockquote>
 <figcaption class="qt-src">《中国社会各阶级的分析》 · <a href="works/v1-001.html#p2">第 2 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-002-p15">
+</figure><figure class="qt" data-id="v1-002-p15" data-tag="革命性质">
 <button class="fav" type="button" data-id="v1-002-p15" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">革命性质</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">革命性质</div>
 <blockquote class="qt-t" tabindex="0" role="button">革命不是请客吃饭，不是做文章，不是绘画绣花，不能那样雅致，那样从容不迫，文质彬彬，那样温良恭俭让。</blockquote>
 <figcaption class="qt-src">《湖南农民运动考察报告》 · <a href="works/v1-002.html#p15">第 15 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-002-p15-2">
+</figure><figure class="qt" data-id="v1-002-p15-2" data-tag="革命性质">
 <button class="fav" type="button" data-id="v1-002-p15-2" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">革命性质</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">革命性质</div>
 <blockquote class="qt-t" tabindex="0" role="button">矫枉必须过正，不过正不能矫枉</blockquote>
 <figcaption class="qt-src">《湖南农民运动考察报告》 · <a href="works/v1-002.html#p15">第 15 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-003-p8">
+</figure><figure class="qt" data-id="v1-003-p8" data-tag="武装割据">
 <button class="fav" type="button" data-id="v1-003-p8" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">武装割据</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">武装割据</div>
 <blockquote class="qt-t" tabindex="0" role="button">一国之内，在四围白色政权的包围中，有一小块或若干小块红色政权的区域长期地存在，这是世界各国从来没有的事。</blockquote>
 <figcaption class="qt-src">《中国的红色政权为什么能够存在？》 · <a href="works/v1-003.html#p8">第 8 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-004-p13">
+</figure><figure class="qt" data-id="v1-004-p13" data-tag="武装割据">
 <button class="fav" type="button" data-id="v1-004-p13" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">武装割据</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">武装割据</div>
 <blockquote class="qt-t" tabindex="0" role="button">边界的斗争，完全是军事的斗争，党和群众不得不一齐军事化。</blockquote>
 <figcaption class="qt-src">《井冈山的斗争》 · <a href="works/v1-004.html#p13">第 13 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-005-p5">
+</figure><figure class="qt" data-id="v1-005-p5" data-tag="军队">
 <button class="fav" type="button" data-id="v1-005-p5" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">军队</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">军队</div>
 <blockquote class="qt-t" tabindex="0" role="button">红军决不是单纯地打仗的，它除了打仗消灭敌人军事力量之外，还要负担宣传群众、组织群众、武装群众、帮助群众建立革命政权以至于建立共产党的组织等项重大的任务。</blockquote>
 <figcaption class="qt-src">《关于纠正党内的错误思想》 · <a href="works/v1-005.html#p5">第 5 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-006-p4">
+</figure><figure class="qt" data-id="v1-006-p4" data-tag="形势判断">
 <button class="fav" type="button" data-id="v1-006-p4" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">形势判断</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">形势判断</div>
 <blockquote class="qt-t" tabindex="0" role="button">这里用得着中国的一句老话：“星星之火，可以燎原。”</blockquote>
 <figcaption class="qt-src">《星星之火，可以燎原》 · <a href="works/v1-006.html#p4">第 4 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-006-p4-2">
+</figure><figure class="qt" data-id="v1-006-p4-2" data-tag="思想方法">
 <button class="fav" type="button" data-id="v1-006-p4-2" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">思想方法</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">思想方法</div>
 <blockquote class="qt-t" tabindex="0" role="button">我们看事情必须要看它的实质，而把它的现象只看作入门的向导，一进了门就要抓住它的实质，这才是可靠的科学的分析方法。</blockquote>
 <figcaption class="qt-src">《星星之火，可以燎原》 · <a href="works/v1-006.html#p4">第 4 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-006-p18">
+</figure><figure class="qt" data-id="v1-006-p18" data-tag="形势判断">
 <button class="fav" type="button" data-id="v1-006-p18" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">形势判断</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">形势判断</div>
 <blockquote class="qt-t" tabindex="0" role="button">它是站在海岸遥望海中已经看得见桅杆尖头了的一只航船，它是立于高山之巅远看东方已见光芒四射喷薄欲出的一轮朝日，它是躁动于母腹中的快要成熟了的一个婴儿。</blockquote>
 <figcaption class="qt-src">《星星之火，可以燎原》 · <a href="works/v1-006.html#p18">第 18 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-007-p2">
+</figure><figure class="qt" data-id="v1-007-p2" data-tag="调查研究">
 <button class="fav" type="button" data-id="v1-007-p2" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">调查研究</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">调查研究</div>
 <blockquote class="qt-t" tabindex="0" role="button">你对于某个问题没有调查，就停止你对于某个问题的发言权。</blockquote>
 <figcaption class="qt-src">《反对本本主义》 · <a href="works/v1-007.html#p2">第 2 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-007-p11">
+</figure><figure class="qt" data-id="v1-007-p11" data-tag="调查研究">
 <button class="fav" type="button" data-id="v1-007-p11" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">调查研究</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">调查研究</div>
 <blockquote class="qt-t" tabindex="0" role="button">调查就像“十月怀胎”，解决问题就像“一朝分娩”。</blockquote>
 <figcaption class="qt-src">《反对本本主义》 · <a href="works/v1-007.html#p11">第 11 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-007-p13">
+</figure><figure class="qt" data-id="v1-007-p13" data-tag="调查研究">
 <button class="fav" type="button" data-id="v1-007-p13" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">调查研究</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">调查研究</div>
 <blockquote class="qt-t" tabindex="0" role="button">不谓共产党内讨论问题，也还有人开口闭口“拿本本来”。</blockquote>
 <figcaption class="qt-src">《反对本本主义》 · <a href="works/v1-007.html#p13">第 13 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-007-p38">
+</figure><figure class="qt" data-id="v1-007-p38" data-tag="调查研究">
 <button class="fav" type="button" data-id="v1-007-p38" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">调查研究</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">调查研究</div>
 <blockquote class="qt-t" tabindex="0" role="button">共产党的正确而不动摇的斗争策略，决不是少数人坐在房子里能够产生的，它是要在群众的斗争过程中才能产生的，这就是说要在实际经验中才能产生。</blockquote>
 <figcaption class="qt-src">《反对本本主义》 · <a href="works/v1-007.html#p38">第 38 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-010-p13">
+</figure><figure class="qt" data-id="v1-010-p13" data-tag="经济工作">
 <button class="fav" type="button" data-id="v1-010-p13" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">经济工作</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">经济工作</div>
 <blockquote class="qt-t" tabindex="0" role="button">节省每一个铜板为着战争和革命事业，为着我们的经济建设，是我们的会计制度的原则。</blockquote>
 <figcaption class="qt-src">《我们的经济政策》 · <a href="works/v1-010.html#p13">第 13 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-011-p3">
+</figure><figure class="qt" data-id="v1-011-p3" data-tag="群众工作">
 <button class="fav" type="button" data-id="v1-011-p3" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">群众工作</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">群众工作</div>
 <blockquote class="qt-t" tabindex="0" role="button">因为革命战争是群众的战争，只有动员群众才能进行战争，只有依靠群众才能进行战争。</blockquote>
 <figcaption class="qt-src">《关心群众生活，注意工作方法》 · <a href="works/v1-011.html#p3">第 3 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-011-p4">
+</figure><figure class="qt" data-id="v1-011-p4" data-tag="群众工作">
 <button class="fav" type="button" data-id="v1-011-p4" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">群众工作</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">群众工作</div>
 <blockquote class="qt-t" tabindex="0" role="button">总之，一切群众的实际生活问题，都是我们应当注意的问题。</blockquote>
 <figcaption class="qt-src">《关心群众生活，注意工作方法》 · <a href="works/v1-011.html#p4">第 4 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-011-p8">
+</figure><figure class="qt" data-id="v1-011-p8" data-tag="群众工作">
 <button class="fav" type="button" data-id="v1-011-p8" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">群众工作</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">群众工作</div>
 <blockquote class="qt-t" tabindex="0" role="button">同志们，真正的铜墙铁壁是什么？是群众，是千百万真心实意地拥护革命的群众。</blockquote>
 <figcaption class="qt-src">《关心群众生活，注意工作方法》 · <a href="works/v1-011.html#p8">第 8 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-011-p10">
+</figure><figure class="qt" data-id="v1-011-p10" data-tag="群众工作">
 <button class="fav" type="button" data-id="v1-011-p10" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">群众工作</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">群众工作</div>
 <blockquote class="qt-t" tabindex="0" role="button">我们不但要提出任务，而且要解决完成任务的方法问题。</blockquote>
 <figcaption class="qt-src">《关心群众生活，注意工作方法》 · <a href="works/v1-011.html#p10">第 10 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-012-p25">
+</figure><figure class="qt" data-id="v1-012-p25" data-tag="长征">
 <button class="fav" type="button" data-id="v1-012-p25" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">长征</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">长征</div>
 <blockquote class="qt-t" tabindex="0" role="button">我们说，长征是历史纪录上的第一次，长征是宣言书，长征是宣传队，长征是播种机。</blockquote>
 <figcaption class="qt-src">《论反对日本帝国主义的策略》 · <a href="works/v1-012.html#p25">第 25 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-013-p40">
+</figure><figure class="qt" data-id="v1-013-p40" data-tag="战略">
 <button class="fav" type="button" data-id="v1-013-p40" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">战略</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">战略</div>
 <blockquote class="qt-t" tabindex="0" role="button">读书是学习，使用也是学习，而且是更重要的学习。</blockquote>
 <figcaption class="qt-src">《中国革命战争的战略问题》 · <a href="works/v1-013.html#p40">第 40 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-013-p66">
+</figure><figure class="qt" data-id="v1-013-p66" data-tag="战略">
 <button class="fav" type="button" data-id="v1-013-p66" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">战略</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">战略</div>
 <blockquote class="qt-t" tabindex="0" role="button">中国是一个大国--“东方不亮西方亮，黑了南方有北方”，不愁没有回旋的余地。</blockquote>
 <figcaption class="qt-src">《中国革命战争的战略问题》 · <a href="works/v1-013.html#p66">第 66 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-013-p132">
+</figure><figure class="qt" data-id="v1-013-p132" data-tag="战略">
 <button class="fav" type="button" data-id="v1-013-p132" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">战略</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">战略</div>
 <blockquote class="qt-t" tabindex="0" role="button">谁人不知，两个拳师放对，聪明的拳师往往退让一步，而蠢人则其势汹汹，辟头就使出全副本领，结果却往往被退让者打倒。</blockquote>
 <figcaption class="qt-src">《中国革命战争的战略问题》 · <a href="works/v1-013.html#p132">第 132 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-013-p246">
+</figure><figure class="qt" data-id="v1-013-p246" data-tag="战略">
 <button class="fav" type="button" data-id="v1-013-p246" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">战略</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">战略</div>
 <blockquote class="qt-t" tabindex="0" role="button">对于人，伤其十指不如断其一指；对于敌，击溃其十个师不如歼灭其一个师。</blockquote>
 <figcaption class="qt-src">《中国革命战争的战略问题》 · <a href="works/v1-013.html#p246">第 246 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-016-p4">
+</figure><figure class="qt" data-id="v1-016-p4" data-tag="实践论">
 <button class="fav" type="button" data-id="v1-016-p4" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">实践论</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">实践论</div>
 <blockquote class="qt-t" tabindex="0" role="button">人们经过失败之后，也就从失败取得教训，改正自己的思想使之适合于外界的规律性，人们就能变失败为胜利，所谓“失败者成功之母”，“吃一堑长一智”，就是这个道理。</blockquote>
 <figcaption class="qt-src">《实践论》 · <a href="works/v1-017.html#p4">第 4 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-016-p8">
+</figure><figure class="qt" data-id="v1-016-p8" data-tag="实践论">
 <button class="fav" type="button" data-id="v1-016-p8" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">实践论</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">实践论</div>
 <blockquote class="qt-t" tabindex="0" role="button">你要知道梨子的滋味，你就得变革梨子，亲口吃一吃。</blockquote>
 <figcaption class="qt-src">《实践论》 · <a href="works/v1-017.html#p8">第 8 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-016-p8-2">
+</figure><figure class="qt" data-id="v1-016-p8-2" data-tag="实践论">
 <button class="fav" type="button" data-id="v1-016-p8-2" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">实践论</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">实践论</div>
 <blockquote class="qt-t" tabindex="0" role="button">我们的实践证明：感觉到了的东西，我们不能立刻理解它，只有理解了的东西才更深刻地感觉它。</blockquote>
 <figcaption class="qt-src">《实践论》 · <a href="works/v1-017.html#p8">第 8 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-017-p6">
+</figure><figure class="qt" data-id="v1-017-p6" data-tag="矛盾论">
 <button class="fav" type="button" data-id="v1-017-p6" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">矛盾论</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">矛盾论</div>
 <blockquote class="qt-t" tabindex="0" role="button">事物发展的根本原因，不是在事物的外部而是在事物的内部，在于事物内部的矛盾性。</blockquote>
 <figcaption class="qt-src">《矛盾论》 · <a href="works/v1-018.html#p6">第 6 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-017-p6-2">
+</figure><figure class="qt" data-id="v1-017-p6-2" data-tag="矛盾论">
 <button class="fav" type="button" data-id="v1-017-p6-2" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">矛盾论</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">矛盾论</div>
 <blockquote class="qt-t" tabindex="0" role="button">唯物辩证法认为外因是变化的条件，内因是变化的根据，外因通过内因而起作用。</blockquote>
 <figcaption class="qt-src">《矛盾论》 · <a href="works/v1-018.html#p6">第 6 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-017-p38">
+</figure><figure class="qt" data-id="v1-017-p38" data-tag="矛盾论">
 <button class="fav" type="button" data-id="v1-017-p38" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">矛盾论</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">矛盾论</div>
 <blockquote class="qt-t" tabindex="0" role="button">不同质的矛盾，只有用不同质的方法才能解决。</blockquote>
 <figcaption class="qt-src">《矛盾论》 · <a href="works/v1-018.html#p38">第 38 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-017-p41">
+</figure><figure class="qt" data-id="v1-017-p41" data-tag="矛盾论">
 <button class="fav" type="button" data-id="v1-017-p41" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">矛盾论</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">矛盾论</div>
 <blockquote class="qt-t" tabindex="0" role="button">研究问题，忌带主观性、片面性和表面性。</blockquote>
 <figcaption class="qt-src">《矛盾论》 · <a href="works/v1-018.html#p41">第 41 段 ↗</a></figcaption>
-</figure><figure class="qt" data-id="v1-017-p65">
+</figure><figure class="qt" data-id="v1-017-p65" data-tag="矛盾论">
 <button class="fav" type="button" data-id="v1-017-p65" aria-pressed="false" aria-label="收藏这条语录"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z"/></svg></button>
-<div class="qt-tag">矛盾论</div>
+<div class="qt-tag" role="button" tabindex="0" title="按此主题筛选">矛盾论</div>
 <blockquote class="qt-t" tabindex="0" role="button">由此可知，任何过程如果有多数矛盾存在的话，其中必定有一种是主要的，起着领导的、决定的作用，其他则处于次要和服从的地位。</blockquote>
 <figcaption class="qt-src">《矛盾论》 · <a href="works/v1-018.html#p65">第 65 段 ↗</a></figcaption>
 </figure></div>
 <div class="qt-empty" id="qtempty" hidden>还没有收藏。点每句话右上角的书签，这里就会留下它。</div>
-<p class="qt-note">收藏只存在这台设备的浏览器里，不上传；要带走可点「复制收藏」或「导出高清 PNG 卡片」。</p></section></div>
+<p class="qt-note">收藏仅保存在本机浏览器中，可随时复制或导出分享卡。</p></section></div>
 </div>
-<script>(function(){var cur={t:"谁是我们的敌人？谁是我们的朋友？这个问题是革命的首要问题。",w:"中国社会各阶级的分析",p:2};var box=document.getElementById('qcard-prev'),tx=document.getElementById('qcard-tx'),src=document.getElementById('qcard-src');function paint(){tx.textContent='「'+cur.t+'」';src.textContent='《'+cur.w+'》 第 '+cur.p+' 段';}document.getElementById('qtlist').addEventListener('click',function(e){if(e.target.closest('a,button'))return;var fig=e.target.closest('.qt');if(!fig)return;var qt=fig.querySelector('.qt-t'),a=fig.querySelector('.qt-src a');if(!qt)return;cur.t=qt.textContent.trim();cur.w=fig.querySelector('.qt-src').textContent.split('·')[0].trim().slice(1,-1);var m=a&&a.textContent.match(/\d+/);cur.p=m?+m[0]:1;paint();
-document.querySelector('.qt.selected')?.classList.remove('selected');
-fig.classList.add('selected');
-if(matchMedia('(max-width:900px)').matches) document.getElementById('qstudio').scrollIntoView({block:'start'});});document.getElementById('qcard-theme').addEventListener('click',function(){box.classList.toggle('is-paper');});document.getElementById('qcard-png').addEventListener('click',function(){var paper=box.classList.contains('is-paper');var bg=paper?'#FAF8F3':'#18373d',fg=paper?'#1C1B19':'#F2EFE8',ln=paper?'#C5BFB1':'rgba(242,239,232,0.28)',acc=paper?'#af3526':'#E8B878';var W=1200,px=88,py=86,mw=W-px*2,lh=62,f='36px "Kaiti SC","STKaiti","KaiTi","Microsoft YaHei",serif';var tctx=document.createElement('canvas').getContext('2d');tctx.font=f;var lines=[],line='';Array.from('「'+cur.t+'」').forEach(function(ch){if(tctx.measureText(line+ch).width>mw&&line){lines.push(line);line=ch;}else line+=ch;});if(line)lines.push(line);var H=Math.max(520,py*2+lines.length*lh+130);var c=document.createElement('canvas');c.width=W;c.height=H;var ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=ln;ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.fillStyle=acc;ctx.fillRect(px,py-18,48,4);ctx.fillStyle=fg;ctx.font=f;ctx.textBaseline='top';lines.forEach(function(s,i){ctx.fillText(s,px,py+14+i*lh);});var fy=H-py-44;ctx.strokeStyle=ln;ctx.beginPath();ctx.moveTo(px,fy-22);ctx.lineTo(W-px,fy-22);ctx.stroke();ctx.fillStyle=fg;ctx.font='600 22px "PingFang SC","Microsoft YaHei",sans-serif';ctx.fillText('《'+cur.w+'》 第 '+cur.p+' 段',px,fy);ctx.textAlign='right';ctx.font='18px monospace';ctx.fillText('毛选书屋 · 卷一',W-px,fy+3);var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='毛选书屋-'+cur.w+'-p'+cur.p+'.png';a.click();});})();</script>
+<script>(function(){
+var cur={t:"谁是我们的敌人？谁是我们的朋友？这个问题是革命的首要问题。",w:"中国社会各阶级的分析",p:2};
+var box=document.getElementById('qcard-prev'),tx=document.getElementById('qcard-tx'),src=document.getElementById('qcard-src');
+var copyCurBtn=document.getElementById('qcard-copy');
+var activeTag='all';
+var tagBtns=document.querySelectorAll('.qt-tag-btn');
+function paint(){tx.textContent='「'+cur.t+'」';src.textContent='《'+cur.w+'》 第 '+cur.p+' 段';}
+function setTag(tg){
+  activeTag=(tg===activeTag&&tg!=='all')?'all':tg;
+  tagBtns.forEach(function(b){var on=b.getAttribute('data-tag')===activeTag;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
+  document.querySelectorAll('#qtlist .qt').forEach(function(fig){
+    fig.hidden=(activeTag!=='all'&&fig.getAttribute('data-tag')!==activeTag);
+  });
+}
+tagBtns.forEach(function(b){b.addEventListener('click',function(){setTag(b.getAttribute('data-tag'));});});
+document.getElementById('qtlist').addEventListener('click',function(e){
+  var tgEl=e.target.closest('.qt-tag');
+  if(tgEl){var figT=tgEl.closest('.qt');if(figT) setTag(figT.getAttribute('data-tag'));return;}
+  if(e.target.closest('a,button'))return;
+  var fig=e.target.closest('.qt');if(!fig)return;
+  var qt=fig.querySelector('.qt-t'),a=fig.querySelector('.qt-src a');if(!qt)return;
+  cur.t=qt.textContent.trim();
+  cur.w=fig.querySelector('.qt-src').textContent.split('·')[0].trim().slice(1,-1);
+  var m=a&&a.textContent.match(/\d+/);cur.p=m?+m[0]:1;paint();
+  document.querySelector('.qt.selected')?.classList.remove('selected');
+  fig.classList.add('selected');
+  if(matchMedia('(max-width:900px)').matches) document.getElementById('qstudio').scrollIntoView({block:'start'});
+});
+if(copyCurBtn){
+  copyCurBtn.addEventListener('click',function(){
+    var text='「'+cur.t+'」\n——《'+cur.w+'》第 '+cur.p+' 段';
+    function done(){var old=copyCurBtn.textContent;copyCurBtn.textContent='已复制';setTimeout(function(){copyCurBtn.textContent=old;},1600);}
+    function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.top='-1000px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(ta);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fb);}else{fb();}
+  });
+}
+document.getElementById('qcard-theme').addEventListener('click',function(){box.classList.toggle('is-paper');});
+document.getElementById('qcard-png').addEventListener('click',function(){var paper=box.classList.contains('is-paper');var bg=paper?'#FAF8F3':'#18373d',fg=paper?'#1C1B19':'#F2EFE8',ln=paper?'#C5BFB1':'rgba(242,239,232,0.28)',acc=paper?'#af3526':'#E8B878';var W=1200,px=88,py=86,mw=W-px*2,lh=62,f='36px "Kaiti SC","STKaiti","KaiTi","Microsoft YaHei",serif';var tctx=document.createElement('canvas').getContext('2d');tctx.font=f;var lines=[],line='';Array.from('「'+cur.t+'」').forEach(function(ch){if(tctx.measureText(line+ch).width>mw&&line){lines.push(line);line=ch;}else line+=ch;});if(line)lines.push(line);var H=Math.max(520,py*2+lines.length*lh+130);var c=document.createElement('canvas');c.width=W;c.height=H;var ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=ln;ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.fillStyle=acc;ctx.fillRect(px,py-18,48,4);ctx.fillStyle=fg;ctx.font=f;ctx.textBaseline='top';lines.forEach(function(s,i){ctx.fillText(s,px,py+14+i*lh);});var fy=H-py-44;ctx.strokeStyle=ln;ctx.beginPath();ctx.moveTo(px,fy-22);ctx.lineTo(W-px,fy-22);ctx.stroke();ctx.fillStyle=fg;ctx.font='600 22px "PingFang SC","Microsoft YaHei",sans-serif';ctx.fillText('《'+cur.w+'》 第 '+cur.p+' 段',px,fy);ctx.textAlign='right';ctx.font='18px monospace';ctx.fillText('毛选书屋 · 卷一',W-px,fy+3);var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='毛选书屋-'+cur.w+'-p'+cur.p+'.png';a.click();});
+})();</script>
 <footer class="footer"><div class="wrap"><div class="bd">
-<p class="footer-colophon">第一卷全量 18 篇 · 165,793 字正文 · 约 8h 读完 · 314 条原版注释</p>
-<p><b>毛选书屋</b> · 正文与引文依据人民出版社《毛泽东选集》第一卷（求是网电子文本），逐字收录未改；导语、释义与导读为本站整理，只作检索与阅读工具。</p>
-<p>文中段号为本库段落编号，非纸质版页码；不作历史评价与政治表达。纠错联络：1035775998 at qq.com</p>
+<p><b>毛选书屋</b> · 依据人民出版社《毛泽东选集》第一卷（求是网电子文本）逐字收录；导读与释义为本站整理，段号为本站段落编号。</p>
+<p>纠错联络：1035775998 at qq.com</p>
 </div></div></footer>
 <script src="assets/app.js?v=1002"></script>
 </body>

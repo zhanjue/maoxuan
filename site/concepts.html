@@ -8,6 +8,17 @@
 <link rel="preload" href="assets/heading.woff2?v=1000" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css?v=1002">
 <link rel="stylesheet" href="assets/reading.css?v=1">
+<style>
+.enc-filter-bar{display:flex;align-items:center;gap:12px;margin:14px 0 18px;flex-wrap:wrap}
+.enc-filter-input{flex:1;min-width:220px;max-width:440px;padding:9px 14px;border:1px solid var(--line-2);border-radius:6px;background:#fff;color:var(--ink);font-size:14.5px;outline:none}
+.enc-filter-input:focus{border-color:var(--teal);box-shadow:0 0 0 2px rgba(28,110,104,.12)}
+.enc-filter-hint{font-size:13px;color:var(--ink-3)}
+.cat-pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.cat-pill{padding:5px 13px;border:1px solid var(--line-2);border-radius:999px;background:#fff;color:var(--ink-2);font-size:13.5px;cursor:pointer;transition:all .15s}
+.cat-pill:hover{border-color:var(--teal);color:var(--teal)}
+.cat-pill.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.cc-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:3px;background:rgba(28,110,104,.12);color:var(--teal);font-size:11.5px;font-weight:600;vertical-align:1px}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
@@ -17,53 +28,58 @@
 </div></header>
 <div class="wrap encyclopedia">
 <header class="front">
-<h1>查百科</h1><p>20 个核心概念与 314 条原版注释中的人物、词条和年表，均可回到原文核对。</p></header>
+<h1>查百科</h1><p>收录 20 个核心概念，以及 314 条原版注释中的人物、词条与年表。</p></header>
+<div class="enc-filter-bar">
+<input id="enc-filter" class="enc-filter-input" type="search" placeholder="页内过滤概念、人物、词条或年份…" aria-label="页内过滤百科内容" autocomplete="off">
+<span id="enc-filter-hint" class="enc-filter-hint" aria-live="polite"></span>
+</div>
 <div class="enc-tabs" role="group" aria-label="切换百科视角">
 <button type="button" class="enc-tab on" data-enc="concepts">核心概念（20）</button>
 <button type="button" class="enc-tab" data-enc="notes">注释百科（人物 · 词条 · 年表）</button>
 </div>
 <div class="enc-pane on" id="enc-concepts">
-<div style="margin-bottom:34px"><div class="cat-head"><span class="pn">认识论</span><span class="pr">5 个节点</span></div><div class="concept-grid"><a class="cc" href="concepts/shijian.html">
+<div class="cat-pills" id="cat-pills" role="group" aria-label="按分类筛选概念"><button type="button" class="cat-pill on" data-cat="all" aria-pressed="true">全部（20）</button><button type="button" class="cat-pill" data-cat="认识论" aria-pressed="false">认识论（5）</button><button type="button" class="cat-pill" data-cat="思想方法" aria-pressed="false">思想方法（2）</button><button type="button" class="cat-pill" data-cat="革命理论" aria-pressed="false">革命理论（8）</button><button type="button" class="cat-pill" data-cat="党建" aria-pressed="false">党建（2）</button><button type="button" class="cat-pill" data-cat="军事" aria-pressed="false">军事（3）</button></div>
+<div class="cat-block" data-cat="认识论" style="margin-bottom:34px"><div class="cat-head"><span class="pn">认识论</span><span class="pr">5 个节点</span></div><div class="concept-grid"><a class="cc" data-cat="认识论" href="concepts/shijian.html">
 <strong class="nm">实践</strong><span class="one">认识从实践发生，又回到实践接受检验并指导行动。</span>
-<small>《实践论》第 25 段<span aria-hidden="true">→</span></small></a><a class="cc" href="concepts/maodun.html">
+<small>《实践论》第 25 段<span aria-hidden="true">→</span></small></a><a class="cc" data-cat="认识论" href="concepts/maodun.html">
 <strong class="nm">矛盾（对立统一法则）</strong><span class="one">对立统一法则是自然、社会和人类思维的根本法则。</span>
-<small>《矛盾论》第 115 段<span aria-hidden="true">→</span></small></a><a class="cc" href="concepts/pubianxing.html">
+<small>《矛盾论》第 115 段<span aria-hidden="true">→</span></small></a><a class="cc" data-cat="认识论" href="concepts/pubianxing.html">
 <strong class="nm">矛盾的普遍性</strong><span class="one">矛盾存在于一切事物的发展过程中，并贯穿每一事物发展过程的始终。</span>
-<small>《矛盾论》第 12 段<span aria-hidden="true">→</span></small></a><a class="cc" href="concepts/teshuxing.html">
+<small>《矛盾论》第 12 段<span aria-hidden="true">→</span></small></a><a class="cc" data-cat="认识论" href="concepts/teshuxing.html">
 <strong class="nm">矛盾的特殊性</strong><span class="one">不同事物、不同阶段的矛盾各有特点，须用不同方法解决。</span>
-<small>《矛盾论》第 38 段<span aria-hidden="true">→</span></small></a><a class="cc" href="concepts/zhuyaomaodun.html">
-<strong class="nm">主要的矛盾和主要的矛盾方面</strong><span class="one">复杂过程必有一种主要矛盾，抓住它，其余问题迎刃而解。</span>
-<small>《矛盾论》第 65 段<span aria-hidden="true">→</span></small></a></div></div><div style="margin-bottom:34px"><div class="cat-head"><span class="pn">思想方法</span><span class="pr">2 个节点</span></div><div class="concept-grid"><a class="cc" href="concepts/diaocha.html">
+<small>《矛盾论》第 38 段<span aria-hidden="true">→</span></small></a><a class="cc" data-cat="认识论" href="concepts/zhuyaomaodun.html">
+<strong class="nm">主要的矛盾和主要的矛盾方面<span class="cc-badge">含图解</span></strong><span class="one">复杂过程必有一种主要矛盾，抓住它，其余问题迎刃而解。</span>
+<small>《矛盾论》第 65 段<span aria-hidden="true">→</span></small></a></div></div><div class="cat-block" data-cat="思想方法" style="margin-bottom:34px"><div class="cat-head"><span class="pn">思想方法</span><span class="pr">2 个节点</span></div><div class="concept-grid"><a class="cc" data-cat="思想方法" href="concepts/diaocha.html">
 <strong class="nm">调查研究</strong><span class="one">没有调查，没有发言权——调查就是解决问题，结论产生于调查的末尾而不是先头。</span>
-<small>《反对本本主义》第 2 段<span aria-hidden="true">→</span></small></a><a class="cc" href="concepts/benbenzhuyi.html">
+<small>《反对本本主义》第 2 段<span aria-hidden="true">→</span></small></a><a class="cc" data-cat="思想方法" href="concepts/benbenzhuyi.html">
 <strong class="nm">本本主义</strong><span class="one">马克思主义的本本是要学的，但必须同中国实际相结合——反对只凭本本办事的教条主义。</span>
-<small>《反对本本主义》第 14 段<span aria-hidden="true">→</span></small></a></div></div><div style="margin-bottom:34px"><div class="cat-head"><span class="pn">革命理论</span><span class="pr">7 个节点</span></div><div class="concept-grid"><a class="cc" href="concepts/jiejifenxi.html">
+<small>《反对本本主义》第 14 段<span aria-hidden="true">→</span></small></a></div></div><div class="cat-block" data-cat="革命理论" style="margin-bottom:34px"><div class="cat-head"><span class="pn">革命理论</span><span class="pr">8 个节点</span></div><div class="concept-grid"><a class="cc" data-cat="革命理论" href="concepts/jiejifenxi.html">
 <strong class="nm">阶级分析</strong><span class="one">按经济地位分清敌友，是定出正确革命战略的首要前提。</span>
-<small>《中国社会各阶级的分析》第 2 段<span aria-hidden="true">→</span></small></a><a class="cc" href="concepts/nongmin.html">
+<small>《中国社会各阶级的分析》第 2 段<span aria-hidden="true">→</span></small></a><a class="cc" data-cat="革命理论" href="concepts/nongmin.html">
 <strong class="nm">农民问题</strong><span class="one">农民成就了多年未曾成就的革命事业——打倒土豪劣绅，一切权力归农会。</span>
-<small>《湖南农民运动考察报告》第 2 段<span aria-hidden="true">→</span></small></a><a class="cc" href="concepts/gewuzhanshi.html">
+<small>《湖南农民运动考察报告》第 2 段<span aria-hidden="true">→</span></small></a><a class="cc" data-cat="革命理论" href="concepts/gewuzhanshi.html">
 <strong class="nm">工农武装割据</strong><span class="one">武装斗争、土地革命与农村根据地三者结合，建成红色政权。</span>
-<small>《中国的红色政权为什么能够存在？》第 8 段<span aria-hidden="true">→</span></small></a><a class="cc" href="concepts/xingxingzhihuo.html">
+<small>《中国的红色政权为什么能够存在？》第 8 段<span aria-hidden="true">→</span></small></a><a class="cc" data-cat="革命理论" href="concepts/xingxingzhihuo.html">
 <strong class="nm">星星之火，可以燎原</strong><span class="one">力量眼下虽小，但全国矛盾已如干柴，革命趋势必然燎原。</span>
-<small>《星星之火，可以燎原》第 4 段<span aria-hidden="true">→</span></small></a><a class="cc" href="concepts/jingji.html">
+<small>《星星之火，可以燎原》第 4 段<span aria-hidden="true">→</span></small></a><a class="cc" data-cat="革命理论" href="concepts/jingji.html">
 <strong class="nm">经济工作</strong><span class="one">经济建设必须环绕革命战争这个中心任务展开，保障前线供给。</span>
-<small>《必须注意经济工作》第 1 段<span aria-hidden="true">→</span></small></a><a class="cc" href="concepts/tongyizhanxian.html">
+<small>《必须注意经济工作》第 1 段<span aria-hidden="true">→</span></small></a><a class="cc" data-cat="革命理论" href="concepts/tongyizhanxian.html">
 <strong class="nm">统一战线</strong><span class="one">争取多数、孤立少数、各个击破，调动最广泛的同盟力量。</span>
-<small>《论反对日本帝国主义的策略》第 25 段<span aria-hidden="true">→</span></small></a><a class="cc" href="concepts/jinggangshan.html">
-<strong class="nm">井冈山割据</strong><span class="one">巩固根据地须具备五个条件：好党、好群众、红军、地势与经济给养。</span>
-<small>《井冈山的斗争》第 5 段<span aria-hidden="true">→</span></small></a></div></div><div style="margin-bottom:34px"><div class="cat-head"><span class="pn">党建</span><span class="pr">2 个节点</span></div><div class="concept-grid"><a class="cc" href="concepts/jiuzhengcuowu.html">
-<strong class="nm">纠正党内错误思想</strong><span class="one">逐条纠正党内非无产阶级思想，确立党对军队的政治领导。</span>
-<small>《关于纠正党内的错误思想》第 1 段<span aria-hidden="true">→</span></small></a><a class="cc" href="concepts/qunzhongluxian.html">
-<strong class="nm">群众路线</strong><span class="one">先解决群众的柴米油盐和切身难题，群众才会真正聚拢过来。</span>
-<small>《关心群众生活，注意工作方法》第 4 段<span aria-hidden="true">→</span></small></a></div></div><div style="margin-bottom:34px"><div class="cat-head"><span class="pn">军事</span><span class="pr">3 个节点</span></div><div class="concept-grid"><a class="cc" href="concepts/jizhongbingli.html">
-<strong class="nm">集中兵力</strong><span class="one">集中优势兵力，各个歼灭敌人——我们的战略是以一当十，战术是以十当一。</span>
-<small>《中国革命战争的战略问题》第 209 段<span aria-hidden="true">→</span></small></a><a class="cc" href="concepts/jijifangyu.html">
-<strong class="nm">积极防御</strong><span class="one">战略防御中主动寻机反攻，绝不被动挨打。</span>
-<small>《中国革命战争的战略问题》第 102 段<span aria-hidden="true">→</span></small></a><a class="cc" href="concepts/yundongzhan.html">
-<strong class="nm">运动战</strong><span class="one">打得赢就打，打不赢就走，一切的走都是为了创造战机去打。</span>
-<small>《中国革命战争的战略问题》第 228 段<span aria-hidden="true">→</span></small></a></div></div><div style="margin-bottom:34px"><div class="cat-head"><span class="pn">土地</span><span class="pr">1 个节点</span></div><div class="concept-grid"><a class="cc" href="concepts/nongcunjiej.html">
+<small>《论反对日本帝国主义的策略》第 25 段<span aria-hidden="true">→</span></small></a><a class="cc" data-cat="革命理论" href="concepts/nongcunjiej.html">
 <strong class="nm">农村阶级分析</strong><span class="one">按占有生产资料多少与是否出卖劳动力，划清农村各阶级。</span>
-<small>《怎样分析农村阶级》第 2 段<span aria-hidden="true">→</span></small></a></div></div><div class="section sec-end" style="border-top:1px solid var(--line);margin-top:10px">
+<small>《怎样分析农村阶级》第 2 段<span aria-hidden="true">→</span></small></a><a class="cc" data-cat="革命理论" href="concepts/jinggangshan.html">
+<strong class="nm">井冈山割据</strong><span class="one">巩固根据地须具备五个条件：好党、好群众、红军、地势与经济给养。</span>
+<small>《井冈山的斗争》第 5 段<span aria-hidden="true">→</span></small></a></div></div><div class="cat-block" data-cat="党建" style="margin-bottom:34px"><div class="cat-head"><span class="pn">党建</span><span class="pr">2 个节点</span></div><div class="concept-grid"><a class="cc" data-cat="党建" href="concepts/jiuzhengcuowu.html">
+<strong class="nm">纠正党内错误思想</strong><span class="one">逐条纠正党内非无产阶级思想，确立党对军队的政治领导。</span>
+<small>《关于纠正党内的错误思想》第 1 段<span aria-hidden="true">→</span></small></a><a class="cc" data-cat="党建" href="concepts/qunzhongluxian.html">
+<strong class="nm">群众路线</strong><span class="one">先解决群众的柴米油盐和切身难题，群众才会真正聚拢过来。</span>
+<small>《关心群众生活，注意工作方法》第 4 段<span aria-hidden="true">→</span></small></a></div></div><div class="cat-block" data-cat="军事" style="margin-bottom:34px"><div class="cat-head"><span class="pn">军事</span><span class="pr">3 个节点</span></div><div class="concept-grid"><a class="cc" data-cat="军事" href="concepts/jizhongbingli.html">
+<strong class="nm">集中兵力</strong><span class="one">集中优势兵力，各个歼灭敌人——我们的战略是以一当十，战术是以十当一。</span>
+<small>《中国革命战争的战略问题》第 209 段<span aria-hidden="true">→</span></small></a><a class="cc" data-cat="军事" href="concepts/jijifangyu.html">
+<strong class="nm">积极防御</strong><span class="one">战略防御中主动寻机反攻，绝不被动挨打。</span>
+<small>《中国革命战争的战略问题》第 102 段<span aria-hidden="true">→</span></small></a><a class="cc" data-cat="军事" href="concepts/yundongzhan.html">
+<strong class="nm">运动战</strong><span class="one">打得赢就打，打不赢就走，一切的走都是为了创造战机去打。</span>
+<small>《中国革命战争的战略问题》第 228 段<span aria-hidden="true">→</span></small></a></div></div><div class="section sec-end" id="enc-evo-sec" style="border-top:1px solid var(--line);margin-top:10px">
 <h2>概念演变链</h2>
 <p class="desc">同一个概念在不同篇里的提法变化，按写作时间串成一条线。点概念名进那一页看逐条说明。</p>
 <div class="evo"><div class="evo-item"><span class="dt">2 节点</span><span class="wk"><a href="concepts/shijian.html">实践</a></span><span class="nt">1930-05《反对本本主义》 → 1937-07《实践论》</span></div><div class="evo-item"><span class="dt">2 节点</span><span class="wk"><a href="concepts/diaocha.html">调查研究</a></span><span class="nt">1930-05《反对本本主义》 → 1941-03《农村调查》的序言和跋</span></div><div class="evo-item"><span class="dt">2 节点</span><span class="wk"><a href="concepts/benbenzhuyi.html">本本主义</a></span><span class="nt">1930-05《反对本本主义》 → 1937-07《实践论》</span></div><div class="evo-item"><span class="dt">3 节点</span><span class="wk"><a href="concepts/gewuzhanshi.html">工农武装割据</a></span><span class="nt">1928-10《中国的红色政权为什么能够存在？》 → 1928-11《井冈山的斗争》 → 1930-01《星星之火，可以燎原》</span></div><div class="evo-item"><span class="dt">2 节点</span><span class="wk"><a href="concepts/jingji.html">经济工作</a></span><span class="nt">1933-08《必须注意经济工作》 → 1934-01《我们的经济政策》</span></div></div>
@@ -71,14 +87,14 @@
 <div class="enc-pane" id="enc-notes"><div class="nb" id="notes">
 <div class="nb-kind">附录</div>
 <h2>注释里的另一本书</h2>
-<p class="nb-lede">上半页按概念读，这一节按人读。正文十六万字讲道理，脚注里三百多条讲人事——把注释单独抽出来按年代排，就是一张 1925—1937 年的中国政治地图：谁掌权、谁叛变、哪个组织成立、哪一年打什么仗。这一节不读正文，只读注。</p>
+<p class="nb-lede">正文十六万字讲道理，三百多条原版注释讲人事。把注释抽出来重排，就是一张 1925—1937 年的政治人物与事件地图。</p>
 <div class="stats">
 <div class="stat"><div class="n">314</div><div class="l">条原版注释</div></div>
 <div class="stat"><div class="n">18</div><div class="l">条人物小传</div></div>
 <div class="stat"><div class="n">19</div><div class="l">条名词释义</div></div>
 <div class="stat"><div class="n">48</div><div class="l">条事件编年</div></div>
 </div>
-<p class="nb-note">数字由构建脚本从 works.json 现算，未作人工挑选；每条都能点回正文那一段。</p>
+<p class="nb-note">以下条目均自动提取自原版注释，点段号可回正文核对。</p>
 
 <section class="nb-sec"><h3>一 · 谁是谁</h3>
 <p class="nb-hint">注释里带生卒年的条目，本身就是一篇小传：原名、籍贯、做过什么、怎么死的。点正文可展开全文，点段号回到他被提到的那一句。</p>
@@ -134,22 +150,81 @@
 
 <section class="nb-sec"><h3>二 · 词与物</h3>
 <p class="nb-hint">正文里带〔N〕的地方，多数就是被解释的那个词。把词头抽成索引：自耕农、挨户团、五卅运动——今天听着陌生的，注释里一句讲清。</p>
-<div class="nb-tm"><div><b class="nb-tm-h">自耕农</b>这里是指中农。<span>《中国社会各阶级的分析》<a href="works/v1-001.html#p6">p6 ↗</a></span></div><div><b class="nb-tm-h">五卅运动</b>指一九二五年五月三十日爆发的反帝爱国运动。<span>《中国社会各阶级的分析》<a href="works/v1-001.html#p6">p6 ↗</a></span></div><div><b class="nb-tm-h">海员罢工</b>指一九二二年香港和上海的海员罢工。<span>《中国社会各阶级的分析》<a href="works/v1-001.html#p8">p8 ↗</a></span></div><div><b class="nb-tm-h">铁路罢工</b>指一九二二年和一九二三年中国共产党领导的各主要铁路线的工人罢工。<span>《中国社会各阶级的分析》<a href="works/v1-001.html#p8">p8 ↗</a></span></div><div><b class="nb-tm-h">大罢工</b>指一九二五年六月一日开始的上海大罢工和六月十九日开始的香港大罢工。<span>《中国社会各阶级的分析》<a href="works/v1-001.html#p8">p8 ↗</a></span></div><div><b class="nb-tm-h">县党部</b>指当时的国民党县党部。<span>《湖南农民运动考察报告》<a href="works/v1-002.html#p22">p22 ↗</a></span></div><div><b class="nb-tm-h">割据</b>这是指一九二七年蒋介石、汪精卫相继叛变革命以后，各地人民在共产党领导下，最初爆发起来的对反革命势力的反击行动。<span>《中国的红色政权为什么能够存在？》<a href="works/v1-003.html#p8">p8 ↗</a></span></div><div><b class="nb-tm-h">蒋桂战争</b>指一九二九年三四月间蒋介石和广西军阀李宗仁、白崇禧之间的战争。<span>《星星之火，可以燎原》<a href="works/v1-006.html#p5">p5 ↗</a></span></div><div><b class="nb-tm-h">中央二月来信</b>指中共中央一九二九年二月七日给红军第四军前敌委员会的信。<span>《星星之火，可以燎原》<a href="works/v1-006.html#p5">p5 ↗</a></span></div><div><b class="nb-tm-h">井冈山</b>这里是指湖南、江西两省国民党军队对井冈山革命根据地的第三次“会剿”。<span>《星星之火，可以燎原》<a href="works/v1-006.html#p8">p8 ↗</a></span></div><div><b class="nb-tm-h">屠杀主义</b>指反革命势力对付人民的革命力量采用血腥屠杀的手段。<span>《星星之火，可以燎原》<a href="works/v1-006.html#p8">p8 ↗</a></span></div><div><b class="nb-tm-h">闽西政权</b>指福建西部长汀、龙岩、永定、上杭等县的工农民主政权，它是红军第四军主力一九二九年离开井冈山进入福建时新开辟的革命根据地。<span>《星星之火，可以燎原》<a href="works/v1-006.html#p11">p11 ↗</a></span></div><div><b class="nb-tm-h">半自耕农</b>这里是指自己有一部分土地，同时租种一部分土地，或出卖一部分劳动力，或兼营小商的贫农。<span>《反对本本主义》<a href="works/v1-007.html#p20">p20 ↗</a></span></div><div><b class="nb-tm-h">“本本”</b>指一九二八年六月至七月召开的中国共产党第六次全国代表大会通过的各项决议案。<span>《反对本本主义》<a href="works/v1-007.html#p38">p38 ↗</a></span></div><div><b class="nb-tm-h">两广派军阀</b>指广东的陈济棠和广西的李宗仁、白崇禧等。<span>《论反对日本帝国主义的策略》<a href="works/v1-012.html#p21">p21 ↗</a></span></div><div><b class="nb-tm-h">广州起义</b>这是指一九二七年蒋介石、汪精卫相继叛变革命以后，各地人民在共产党领导下，最初爆发起来的对反革命势力的反击行动。<span>《中国革命战争的战略问题》<a href="works/v1-013.html#p137">p137 ↗</a></span></div><div><b class="nb-tm-h">十二月决议</b>这是指一九三五年十二月中共中央在陕北瓦窑堡举行政治局会议期间，于二十五日通过的《关于目前政治形势与党的任务决议》。<span>《中国共产党在抗日时期的任务》<a href="works/v1-015.html#p7">p7 ↗</a></span></div><div><b class="nb-tm-h">八月致国民党书</b>指一九三六年九月十七日中共中央通过的《关于抗日救亡运动的新形势与民主共和国的决议》。<span>《中国共产党在抗日时期的任务》<a href="works/v1-015.html#p7">p7 ↗</a></span></div><div><b class="nb-tm-h">国民党三中全会</b>指在西安事变和平解决后，一九三七年二月十五日至二十二日在南京举行的国民党第五届中央执行委员会第三次全体会议。<span>《为争取千百万群众进入抗日民族统一战线而斗争》<a href="works/v1-016.html#p3">p3 ↗</a></span></div></div></section>
+<div class="nb-tm"><div class="nb-tm-item"><b class="nb-tm-h">自耕农</b>这里是指中农。<span>《中国社会各阶级的分析》<a href="works/v1-001.html#p6">p6 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">五卅运动</b>指一九二五年五月三十日爆发的反帝爱国运动。<span>《中国社会各阶级的分析》<a href="works/v1-001.html#p6">p6 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">海员罢工</b>指一九二二年香港和上海的海员罢工。<span>《中国社会各阶级的分析》<a href="works/v1-001.html#p8">p8 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">铁路罢工</b>指一九二二年和一九二三年中国共产党领导的各主要铁路线的工人罢工。<span>《中国社会各阶级的分析》<a href="works/v1-001.html#p8">p8 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">大罢工</b>指一九二五年六月一日开始的上海大罢工和六月十九日开始的香港大罢工。<span>《中国社会各阶级的分析》<a href="works/v1-001.html#p8">p8 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">县党部</b>指当时的国民党县党部。<span>《湖南农民运动考察报告》<a href="works/v1-002.html#p22">p22 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">一九二七年各地起义</b>这是指一九二七年蒋介石、汪精卫相继叛变革命以后，各地人民在共产党领导下，最初爆发起来的对反革命势力的反击行动。<span>《中国的红色政权为什么能够存在？》<a href="works/v1-003.html#p8">p8 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">蒋桂战争</b>指一九二九年三四月间蒋介石和广西军阀李宗仁、白崇禧之间的战争。<span>《星星之火，可以燎原》<a href="works/v1-006.html#p5">p5 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">中央二月来信</b>指中共中央一九二九年二月七日给红军第四军前敌委员会的信。<span>《星星之火，可以燎原》<a href="works/v1-006.html#p5">p5 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">井冈山</b>这里是指湖南、江西两省国民党军队对井冈山革命根据地的第三次“会剿”。<span>《星星之火，可以燎原》<a href="works/v1-006.html#p8">p8 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">屠杀主义</b>指反革命势力对付人民的革命力量采用血腥屠杀的手段。<span>《星星之火，可以燎原》<a href="works/v1-006.html#p8">p8 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">闽西政权</b>指福建西部长汀、龙岩、永定、上杭等县的工农民主政权，它是红军第四军主力一九二九年离开井冈山进入福建时新开辟的革命根据地。<span>《星星之火，可以燎原》<a href="works/v1-006.html#p11">p11 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">半自耕农</b>这里是指自己有一部分土地，同时租种一部分土地，或出卖一部分劳动力，或兼营小商的贫农。<span>《反对本本主义》<a href="works/v1-007.html#p20">p20 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">“本本”</b>指一九二八年六月至七月召开的中国共产党第六次全国代表大会通过的各项决议案。<span>《反对本本主义》<a href="works/v1-007.html#p38">p38 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">两广派军阀</b>指广东的陈济棠和广西的李宗仁、白崇禧等。<span>《论反对日本帝国主义的策略》<a href="works/v1-012.html#p21">p21 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">十二月决议</b>这是指一九三五年十二月中共中央在陕北瓦窑堡举行政治局会议期间，于二十五日通过的《关于目前政治形势与党的任务决议》。<span>《中国共产党在抗日时期的任务》<a href="works/v1-015.html#p7">p7 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">九月民主共和国决议</b>指一九三六年九月十七日中共中央通过的《关于抗日救亡运动的新形势与民主共和国的决议》。<span>《中国共产党在抗日时期的任务》<a href="works/v1-015.html#p7">p7 ↗</a></span></div><div class="nb-tm-item"><b class="nb-tm-h">国民党三中全会</b>指在西安事变和平解决后，一九三七年二月十五日至二十二日在南京举行的国民党第五届中央执行委员会第三次全体会议。<span>《为争取千百万群众进入抗日民族统一战线而斗争》<a href="works/v1-016.html#p3">p3 ↗</a></span></div></div></section>
 
 <section class="nb-sec"><h3>三 · 注出来的年表</h3>
 <p class="nb-hint">以年份开头的注释，本身就是记事条目。按年份归拢，不用读正文，也能排出一条时间线。</p>
-<div class="nb-ev"><details><summary><b>1921</b>1 条注释解释这一年</summary><div class="nb-ev-b">一九二一年十一月，由美国政府发起，美、英、法、意、日、葡、比、荷和中国九国代表在华盛顿开会 <a href="works/v1-012.html#p5">p5 ↗</a></div></details><details><summary><b>1922</b>1 条注释解释这一年</summary><div class="nb-ev-b">一九二二年和一九二三年间，孙中山在共产党人的帮助下，决定改组国民党，实行国共合作，容纳共产党人参加国民党，并于一九二四年一月在广州召开国民党第一次全国代表大会，实行联俄、联共、扶助农工的三大政策 <a href="works/v1-001.html#p5">p5 ↗</a></div></details><details><summary><b>1924</b>1 条注释解释这一年</summary><div class="nb-ev-b">一九二四年，孙中山在共产党人的帮助下，将国民党改组成各阶级的民主革命的联盟 <a href="works/v1-015.html#p17">p17 ↗</a></div></details><details><summary><b>1926</b>3 条注释解释这一年</summary><div class="nb-ev-b">一九二六年九月北伐军进军江西的时候，排斥共产党人的蒋介石嫡系部队打了败仗 <a href="works/v1-002.html#p20">p20 ↗</a></div><div class="nb-ev-b">一九二六年十一月至一九二七年三月，蒋介石把国民革命军总司令部设在南昌 <a href="works/v1-002.html#p96">p96 ↗</a></div><div class="nb-ev-b">一九二六年北伐时，叶挺领导的部队为一个独立团 <a href="works/v1-004.html#p23">p23 ↗</a></div></details><details open><summary><b>1927</b>5 条注释解释这一年</summary><div class="nb-ev-b">一九二七年蒋介石在上海发动四一二反革命政变后，湖南、湖北的反动军官相继叛变革命 <a href="works/v1-004.html#p24">p24 ↗</a></div><div class="nb-ev-b">一九二七年革命失败后的短期间，在共产党内曾经出现一种“左”倾盲动主义倾向，认为中国革命的性质是所谓“不断革命”，中国革命的形势是所谓“不断高涨”，因而不肯去组织有秩序的退却，错误地使用命令主义的方法，企图依靠少数党员和少数群众在全国组织毫无胜利希望的许多的地方起义 <a href="works/v1-005.html#p11">p11 ↗</a></div><div class="nb-ev-b">一九二七年十月底，广东海陆丰农民在中国共产党领导下决定举行第三次起义 <a href="works/v1-013.html#p108">p108 ↗</a></div><div class="nb-ev-b">一九二七年八月一日，中国共产党为反对蒋介石、汪精卫的反革命，继续一九二四年至一九二七年的革命事业，在江西南昌发动了武装起义 <a href="works/v1-013.html#p137">p137 ↗</a></div><div class="nb-ev-b" style="border-left:0;color:var(--ink-3)">另有 1 条同年的注释未列出</div></details><details><summary><b>1928</b>7 条注释解释这一年</summary><div class="nb-ev-b">一九二八年五月济南惨案发生及蒋介石公开对日妥协之后，曾经追随蒋介石参加一九二七年反革命政变的民族资产阶级，有一部分因为自己的利益，开始逐步形成蒋介石政权的在野反对派，他们既不满意蒋介石政权的大地主、大资产阶级的反革命统治，又反对无产阶级领导的人民民主革命 <a href="works/v1-003.html#p5">p5 ↗</a></div><div class="nb-ev-b">一九二八年蒋介石在英美帝国主义支持下，北上攻打张作霖 <a href="works/v1-003.html#p6">p6 ↗</a></div><div class="nb-ev-b">一九二八年四月，毛泽东率领的军队和朱德率领的军队在井冈山会师后，合编为工农革命军第四军（六月改称红军第四军）（另 1 处同注） <a href="works/v1-003.html#p10">p10 ↗</a></div><div class="nb-ev-b">一九二八年初，朱德、陈毅率部在湘南开展革命游击战争，原来农民运动有基础的宜章、郴县、耒阳、永兴、资兴五县，这时都组织了农军 <a href="works/v1-004.html#p14">p14 ↗</a></div><div class="nb-ev-b" style="border-left:0;color:var(--ink-3)">另有 3 条同年的注释未列出</div></details><details><summary><b>1929</b>1 条注释解释这一年</summary><div class="nb-ev-b">一九二九年七月，驻赣、闽、粤三省的国民党军队对红四军和闽西革命根据地发动第一次“围剿” <a href="works/v1-013.html#p94">p94 ↗</a></div></details><details><summary><b>1931</b>5 条注释解释这一年</summary><div class="nb-ev-b">一九三一年四月二日毛泽东在《总政治部关于调查人口和土地状况的通知》中，对“没有调查，没有发言权”的论断作了补充和发展，提出“我们的口号是：一，不做调查没有发言权 <a href="works/v1-007.html#p1">p1 ↗</a></div><div class="nb-ev-b">一九三一年九月十八日，日本驻在中国东北境内的所谓“关东军”进攻沈阳，中国人民习惯上称日本这次侵略行动为九一八事变（另 1 处同注） <a href="works/v1-012.html#p5">p5 ↗</a></div><div class="nb-ev-b">一九三一年春，国民党第二十六路军被蒋介石派到江西进攻红军 <a href="works/v1-012.html#p14">p14 ↗</a></div><div class="nb-ev-b">一九三一年日本帝国主义侵占东北以后，东北地区各阶层民众和东北军中部分爱国官兵，在中国共产党的领导、协助和影响下，组成不同名称的抗日义勇军 <a href="works/v1-012.html#p28">p28 ↗</a></div><div class="nb-ev-b" style="border-left:0;color:var(--ink-3)">另有 1 条同年的注释未列出</div></details><details><summary><b>1932</b>1 条注释解释这一年</summary><div class="nb-ev-b">一九三二年六月蒋介石调集三十余万军队对鄂豫皖革命根据地进行第四次“围剿” <a href="works/v1-013.html#p95">p95 ↗</a></div></details><details><summary><b>1933</b>2 条注释解释这一年</summary><div class="nb-ev-b">一九三三年六月，蒋介石在江西南昌召开军事会议，决定在革命根据地周围普遍建筑碉堡，作为第五次“围剿”的新军事策略（另 1 处同注） <a href="works/v1-011.html#p8">p8 ↗</a></div><div class="nb-ev-b">一九三三年日本帝国主义侵占山海关进入华北以后，特别是自一九三五年《何梅协定》以后，英美帝国主义在华北华中的利益，直接受到日本帝国主义的打击，因此，英美就开始改变对于日本的态度，并且给国民党政府的对日政策以影响 <a href="works/v1-015.html#p10">p10 ↗</a></div></details><details><summary><b>1934</b>2 条注释解释这一年</summary><div class="nb-ev-b">一九三四年十月，中国工农红军第一、三、五、八、九军团（即中央红军，一九三五年六月与红四方面军会合时，恢复第一方面军的番号），中央和军委机关、直属部队编成的两个纵队，从江西瑞金等地出发，开始战略性的大转移（另 1 处同注） <a href="works/v1-012.html#p24">p24 ↗</a></div><div class="nb-ev-b">一九三四年至一九三五年间，中央红军主力转移时，曾经留下了一部分红军和游击队 <a href="works/v1-012.html#p26">p26 ↗</a></div></details><details><summary><b>1935</b>3 条注释解释这一年</summary><div class="nb-ev-b">一九三五年十一月二十五日，日本帝国主义嗾使国民党河北省政府滦榆、蓟密两区行政督察专员殷汝耕在通县成立傀儡政权，名为“冀东防共自治委员会”（一个月后改称“冀东防共自治政府”），使当时河北省东部二十二个县脱离了中国政府的管辖 <a href="works/v1-012.html#p5">p5 ↗</a></div><div class="nb-ev-b">一九三五年，全国人民的反日爱国运动开始新的高涨（另 2 处同注） <a href="works/v1-012.html#p8">p8 ↗</a></div><div class="nb-ev-b">一九三五年七月，国民党军开始对陕甘革命根据地发动第三次“围剿” <a href="works/v1-012.html#p25">p25 ↗</a></div></details><details><summary><b>1936</b>5 条注释解释这一年</summary><div class="nb-ev-b">一九三六年七月，红四方面军和红二方面军会合后，由于中共中央的积极争取，并经过朱德、刘伯承等以及四方面军广大指战员的斗争，张国焘被迫同意与二方面军共同北上，于同年十月到达甘肃会宁 <a href="works/v1-013.html#p112">p112 ↗</a></div><div class="nb-ev-b">一九三六年十一月八日，上海的日本纱厂工人开始罢工 <a href="works/v1-015.html#p7">p7 ↗</a></div><div class="nb-ev-b">一九三六年七月底至八月初，日本侵略军和伪蒙军向绥远（现划归内蒙古自治区）东北部进攻，当地驻军傅作义所部在全国人民抗日救亡运动的推动下，奋起抗战，击退这次进犯（另 1 处同注） <a href="works/v1-015.html#p10">p10 ↗</a></div><div class="nb-ev-b">一九三六年，由于中国人民抗日潮流的压力和英美同日本争夺中国的矛盾日益尖锐，南京国民党政府对于日本帝国主义的侵略采取了比较强硬的态度 <a href="works/v1-015.html#p10">p10 ↗</a></div><div class="nb-ev-b" style="border-left:0;color:var(--ink-3)">另有 1 条同年的注释未列出</div></details></div></section>
+<div class="nb-ev"><details><summary><b>1921</b>1 条注释解释这一年</summary><div class="nb-ev-b">一九二一年十一月，由美国政府发起，美、英、法、意、日、葡、比、荷和中国九国代表在华盛顿开会 <a href="works/v1-012.html#p5">p5 ↗</a></div></details><details><summary><b>1922</b>1 条注释解释这一年</summary><div class="nb-ev-b">一九二二年和一九二三年间，孙中山在共产党人的帮助下，决定改组国民党，实行国共合作，容纳共产党人参加国民党，并于一九二四年一月在广州召开国民党第一次全国代表大会，实行联俄、联共、扶助农工的三大政策 <a href="works/v1-001.html#p5">p5 ↗</a></div></details><details><summary><b>1924</b>1 条注释解释这一年</summary><div class="nb-ev-b">一九二四年，孙中山在共产党人的帮助下，将国民党改组成各阶级的民主革命的联盟 <a href="works/v1-015.html#p17">p17 ↗</a></div></details><details><summary><b>1926</b>3 条注释解释这一年</summary><div class="nb-ev-b">一九二六年九月北伐军进军江西的时候，排斥共产党人的蒋介石嫡系部队打了败仗 <a href="works/v1-002.html#p20">p20 ↗</a></div><div class="nb-ev-b">一九二六年十一月至一九二七年三月，蒋介石把国民革命军总司令部设在南昌 <a href="works/v1-002.html#p96">p96 ↗</a></div><div class="nb-ev-b">一九二六年北伐时，叶挺领导的部队为一个独立团 <a href="works/v1-004.html#p23">p23 ↗</a></div></details><details open><summary><b>1927</b>5 条注释解释这一年</summary><div class="nb-ev-b">一九二七年蒋介石在上海发动四一二反革命政变后，湖南、湖北的反动军官相继叛变革命 <a href="works/v1-004.html#p24">p24 ↗</a></div><div class="nb-ev-b">一九二七年革命失败后的短期间，在共产党内曾经出现一种“左”倾盲动主义倾向，认为中国革命的性质是所谓“不断革命”，中国革命的形势是所谓“不断高涨”，因而不肯去组织有秩序的退却，错误地使用命令主义的方法，企图依靠少数党员和少数群众在全国组织毫无胜利希望的许多的地方起义 <a href="works/v1-005.html#p11">p11 ↗</a></div><div class="nb-ev-b">一九二七年十月底，广东海陆丰农民在中国共产党领导下决定举行第三次起义 <a href="works/v1-013.html#p108">p108 ↗</a></div><div class="nb-ev-b">一九二七年八月一日，中国共产党为反对蒋介石、汪精卫的反革命，继续一九二四年至一九二七年的革命事业，在江西南昌发动了武装起义 <a href="works/v1-013.html#p137">p137 ↗</a></div><div class="nb-ev-b">一九二七年革命失败以后，中国共产党在湖南、湖北、江西、广东等省发动秋收起义 <a href="works/v1-013.html#p137">p137 ↗</a></div></details><details><summary><b>1928</b>7 条注释解释这一年</summary><div class="nb-ev-b">一九二八年五月济南惨案发生及蒋介石公开对日妥协之后，曾经追随蒋介石参加一九二七年反革命政变的民族资产阶级，有一部分因为自己的利益，开始逐步形成蒋介石政权的在野反对派，他们既不满意蒋介石政权的大地主、大资产阶级的反革命统治，又反对无产阶级领导的人民民主革命 <a href="works/v1-003.html#p5">p5 ↗</a></div><div class="nb-ev-b">一九二八年蒋介石在英美帝国主义支持下，北上攻打张作霖 <a href="works/v1-003.html#p6">p6 ↗</a></div><div class="nb-ev-b">一九二八年四月，毛泽东率领的军队和朱德率领的军队在井冈山会师后，合编为工农革命军第四军（六月改称红军第四军）（另 1 处同注） <a href="works/v1-003.html#p10">p10 ↗</a></div><div class="nb-ev-b">一九二八年初，朱德、陈毅率部在湘南开展革命游击战争，原来农民运动有基础的宜章、郴县、耒阳、永兴、资兴五县，这时都组织了农军 <a href="works/v1-004.html#p14">p14 ↗</a></div><div class="nb-ev-b">一九二八年湘赣边界土地法中曾经有这样的规定 <a href="works/v1-004.html#p30">p30 ↗</a></div><div class="nb-ev-b">一九二八年七月至十一月，江西、湖南两省的国民党军队两次“会剿”井冈山革命根据地失败后，又于同年底至一九二九年初调集湖南、江西两省共六个旅的兵力，对井冈山革命根据地发动第三次“会剿”（另 1 处同注） <a href="works/v1-006.html#p5">p5 ↗</a></div><div class="nb-ev-b">一九二八年六月至七月举行的中国共产党第六次全国代表大会，规定了下列的十大政纲：一、推翻帝国主义的统治；二、没收外国资本的企业和银行；三、统一中国，承认民族自决权；四、推翻军阀国民党的政府；五、建立工农兵代表会议政府；六、实行八小时工作制，增加工资，失业救济与社会保险等；七、没收地主阶级的一切土地，耕地归农；八、改善兵士生活，给兵士以土地和工作；九、取消一切苛捐杂税，实行统一的累进税；十、联合世界无产阶级和苏联 <a href="works/v1-012.html#p50">p50 ↗</a></div></details><details><summary><b>1929</b>1 条注释解释这一年</summary><div class="nb-ev-b">一九二九年七月，驻赣、闽、粤三省的国民党军队对红四军和闽西革命根据地发动第一次“围剿” <a href="works/v1-013.html#p94">p94 ↗</a></div></details><details><summary><b>1931</b>5 条注释解释这一年</summary><div class="nb-ev-b">一九三一年四月二日毛泽东在《总政治部关于调查人口和土地状况的通知》中，对“没有调查，没有发言权”的论断作了补充和发展，提出“我们的口号是：一，不做调查没有发言权 <a href="works/v1-007.html#p1">p1 ↗</a></div><div class="nb-ev-b">一九三一年九月十八日，日本驻在中国东北境内的所谓“关东军”进攻沈阳，中国人民习惯上称日本这次侵略行动为九一八事变（另 1 处同注） <a href="works/v1-012.html#p5">p5 ↗</a></div><div class="nb-ev-b">一九三一年春，国民党第二十六路军被蒋介石派到江西进攻红军 <a href="works/v1-012.html#p14">p14 ↗</a></div><div class="nb-ev-b">一九三一年日本帝国主义侵占东北以后，东北地区各阶层民众和东北军中部分爱国官兵，在中国共产党的领导、协助和影响下，组成不同名称的抗日义勇军 <a href="works/v1-012.html#p28">p28 ↗</a></div><div class="nb-ev-b">一九三一年一月，在中国共产党的六届四中全会上，王明（陈绍禹）等人在共产国际及其代表米夫的支持下，取得了在党中央的领导地位 <a href="works/v1-013.html#p50">p50 ↗</a></div></details><details><summary><b>1932</b>1 条注释解释这一年</summary><div class="nb-ev-b">一九三二年六月蒋介石调集三十余万军队对鄂豫皖革命根据地进行第四次“围剿” <a href="works/v1-013.html#p95">p95 ↗</a></div></details><details><summary><b>1933</b>2 条注释解释这一年</summary><div class="nb-ev-b">一九三三年六月，蒋介石在江西南昌召开军事会议，决定在革命根据地周围普遍建筑碉堡，作为第五次“围剿”的新军事策略（另 1 处同注） <a href="works/v1-011.html#p8">p8 ↗</a></div><div class="nb-ev-b">一九三三年日本帝国主义侵占山海关进入华北以后，特别是自一九三五年《何梅协定》以后，英美帝国主义在华北华中的利益，直接受到日本帝国主义的打击，因此，英美就开始改变对于日本的态度，并且给国民党政府的对日政策以影响 <a href="works/v1-015.html#p10">p10 ↗</a></div></details><details><summary><b>1934</b>2 条注释解释这一年</summary><div class="nb-ev-b">一九三四年十月，中国工农红军第一、三、五、八、九军团（即中央红军，一九三五年六月与红四方面军会合时，恢复第一方面军的番号），中央和军委机关、直属部队编成的两个纵队，从江西瑞金等地出发，开始战略性的大转移（另 1 处同注） <a href="works/v1-012.html#p24">p24 ↗</a></div><div class="nb-ev-b">一九三四年至一九三五年间，中央红军主力转移时，曾经留下了一部分红军和游击队 <a href="works/v1-012.html#p26">p26 ↗</a></div></details><details><summary><b>1935</b>3 条注释解释这一年</summary><div class="nb-ev-b">一九三五年十一月二十五日，日本帝国主义嗾使国民党河北省政府滦榆、蓟密两区行政督察专员殷汝耕在通县成立傀儡政权，名为“冀东防共自治委员会”（一个月后改称“冀东防共自治政府”），使当时河北省东部二十二个县脱离了中国政府的管辖 <a href="works/v1-012.html#p5">p5 ↗</a></div><div class="nb-ev-b">一九三五年，全国人民的反日爱国运动开始新的高涨（另 2 处同注） <a href="works/v1-012.html#p8">p8 ↗</a></div><div class="nb-ev-b">一九三五年七月，国民党军开始对陕甘革命根据地发动第三次“围剿” <a href="works/v1-012.html#p25">p25 ↗</a></div></details><details><summary><b>1936</b>5 条注释解释这一年</summary><div class="nb-ev-b">一九三六年七月，红四方面军和红二方面军会合后，由于中共中央的积极争取，并经过朱德、刘伯承等以及四方面军广大指战员的斗争，张国焘被迫同意与二方面军共同北上，于同年十月到达甘肃会宁 <a href="works/v1-013.html#p112">p112 ↗</a></div><div class="nb-ev-b">一九三六年十一月八日，上海的日本纱厂工人开始罢工 <a href="works/v1-015.html#p7">p7 ↗</a></div><div class="nb-ev-b">一九三六年七月底至八月初，日本侵略军和伪蒙军向绥远（现划归内蒙古自治区）东北部进攻，当地驻军傅作义所部在全国人民抗日救亡运动的推动下，奋起抗战，击退这次进犯（另 1 处同注） <a href="works/v1-015.html#p10">p10 ↗</a></div><div class="nb-ev-b">一九三六年，由于中国人民抗日潮流的压力和英美同日本争夺中国的矛盾日益尖锐，南京国民党政府对于日本帝国主义的侵略采取了比较强硬的态度 <a href="works/v1-015.html#p10">p10 ↗</a></div><div class="nb-ev-b">一九三六年十一月，国民党政府逮捕了全国各界救国联合会领导人沈钧儒、章乃器、邹韬奋、李公朴、王造时、沙千里、史良等七人，随后又把他们押到苏州，在国民党江苏高等法院看守所内监禁 <a href="works/v1-016.html#p5">p5 ↗</a></div></details></div></section>
 
 <section class="nb-sec"><h3>四 · 哪一年被解释得最多</h3>
 <p class="nb-hint">统计 314 条注释里出现的年份（1921 年以前与 1939 年以后的零散条目未画）。出现最多的是 1927 年 50 次、1928 年 35 次。同一个年份被反复解释，说明那一年的事，几乎每篇文章都要交代一次。</p>
 <div style="max-width:640px"><svg viewBox="0 0 640 382" style="width:100%;max-width:640px;height:auto" role="img" aria-label="注释里各年份被提到的次数"><text x="42" y="11" font-size="11" fill="var(--ink-3)" text-anchor="end">1921</text><rect x="52" y="2" width="58.8" height="10" fill="var(--teal)" opacity="0.8"/><text x="114.8" y="11" font-size="10.5" fill="var(--ink-3)">6</text><text x="42" y="32" font-size="11" fill="var(--ink-3)" text-anchor="end">1922</text><rect x="52" y="23" width="78.4" height="10" fill="var(--teal)" opacity="0.8"/><text x="134.4" y="32" font-size="10.5" fill="var(--ink-3)">8</text><text x="42" y="53" font-size="11" fill="var(--ink-3)" text-anchor="end">1923</text><rect x="52" y="44" width="39.2" height="10" fill="var(--teal)" opacity="0.8"/><text x="95.2" y="53" font-size="10.5" fill="var(--ink-3)">4</text><text x="42" y="74" font-size="11" fill="var(--ink-3)" text-anchor="end">1924</text><rect x="52" y="65" width="98.0" height="10" fill="var(--teal)" opacity="0.8"/><text x="154.0" y="74" font-size="10.5" fill="var(--ink-3)">10</text><text x="42" y="95" font-size="11" fill="var(--ink-3)" text-anchor="end">1925</text><rect x="52" y="86" width="78.4" height="10" fill="var(--teal)" opacity="0.8"/><text x="134.4" y="95" font-size="10.5" fill="var(--ink-3)">8</text><text x="42" y="116" font-size="11" fill="var(--ink-3)" text-anchor="end">1926</text><rect x="52" y="107" width="127.4" height="10" fill="var(--teal)" opacity="0.8"/><text x="183.4" y="116" font-size="10.5" fill="var(--ink-3)">13</text><text x="42" y="137" font-size="11" fill="var(--ink-3)" text-anchor="end">1927</text><rect x="52" y="128" width="490.0" height="10" fill="var(--teal)" opacity="0.8"/><text x="546.0" y="137" font-size="10.5" fill="var(--ink-3)">50</text><text x="42" y="158" font-size="11" fill="var(--ink-3)" text-anchor="end">1928</text><rect x="52" y="149" width="343.0" height="10" fill="var(--teal)" opacity="0.8"/><text x="399.0" y="158" font-size="10.5" fill="var(--ink-3)">35</text><text x="42" y="179" font-size="11" fill="var(--ink-3)" text-anchor="end">1929</text><rect x="52" y="170" width="166.6" height="10" fill="var(--teal)" opacity="0.8"/><text x="222.6" y="179" font-size="10.5" fill="var(--ink-3)">17</text><text x="42" y="200" font-size="11" fill="var(--ink-3)" text-anchor="end">1931</text><rect x="52" y="191" width="186.2" height="10" fill="var(--teal)" opacity="0.8"/><text x="242.2" y="200" font-size="10.5" fill="var(--ink-3)">19</text><text x="42" y="221" font-size="11" fill="var(--ink-3)" text-anchor="end">1932</text><rect x="52" y="212" width="68.6" height="10" fill="var(--teal)" opacity="0.8"/><text x="124.6" y="221" font-size="10.5" fill="var(--ink-3)">7</text><text x="42" y="242" font-size="11" fill="var(--ink-3)" text-anchor="end">1933</text><rect x="52" y="233" width="196.0" height="10" fill="var(--teal)" opacity="0.8"/><text x="252.0" y="242" font-size="10.5" fill="var(--ink-3)">20</text><text x="42" y="263" font-size="11" fill="var(--ink-3)" text-anchor="end">1934</text><rect x="52" y="254" width="166.6" height="10" fill="var(--teal)" opacity="0.8"/><text x="222.6" y="263" font-size="10.5" fill="var(--ink-3)">17</text><text x="42" y="284" font-size="11" fill="var(--ink-3)" text-anchor="end">1935</text><rect x="52" y="275" width="323.4" height="10" fill="var(--teal)" opacity="0.8"/><text x="379.4" y="284" font-size="10.5" fill="var(--ink-3)">33</text><text x="42" y="305" font-size="11" fill="var(--ink-3)" text-anchor="end">1936</text><rect x="52" y="296" width="343.0" height="10" fill="var(--teal)" opacity="0.8"/><text x="399.0" y="305" font-size="10.5" fill="var(--ink-3)">35</text><text x="42" y="326" font-size="11" fill="var(--ink-3)" text-anchor="end">1937</text><rect x="52" y="317" width="186.2" height="10" fill="var(--teal)" opacity="0.8"/><text x="242.2" y="326" font-size="10.5" fill="var(--ink-3)">19</text><text x="42" y="347" font-size="11" fill="var(--ink-3)" text-anchor="end">1938</text><rect x="52" y="338" width="39.2" height="10" fill="var(--teal)" opacity="0.8"/><text x="95.2" y="347" font-size="10.5" fill="var(--ink-3)">4</text><text x="42" y="368" font-size="11" fill="var(--ink-3)" text-anchor="end">1939</text><rect x="52" y="359" width="19.6" height="10" fill="var(--teal)" opacity="0.8"/><text x="75.6" y="368" font-size="10.5" fill="var(--ink-3)">2</text></svg></div></section>
 </div></div>
-<script>(function(){var tabs=document.querySelectorAll('.enc-tab');function sw(k){tabs.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-enc')===k);b.setAttribute('aria-pressed',b.classList.contains('on'));});document.getElementById('enc-concepts').classList.toggle('on',k==='concepts');document.getElementById('enc-notes').classList.toggle('on',k==='notes');}tabs.forEach(function(b){b.addEventListener('click',function(){sw(b.getAttribute('data-enc'));});});sw(location.hash==='#notes'?'notes':'concepts');})();</script>
+<script>(function(){
+var tabs=document.querySelectorAll('.enc-tab');
+var filterInput=document.getElementById('enc-filter');
+var filterHint=document.getElementById('enc-filter-hint');
+var pills=document.querySelectorAll('.cat-pill');
+var activeTab='concepts',activeCat='all';
+function sw(k){
+  activeTab=k;
+  tabs.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-enc')===k);b.setAttribute('aria-pressed',b.classList.contains('on'));});
+  document.getElementById('enc-concepts').classList.toggle('on',k==='concepts');
+  document.getElementById('enc-notes').classList.toggle('on',k==='notes');
+  applyFilter();
+}
+function applyFilter(){
+  var kw=(filterInput?filterInput.value:'').trim().toLowerCase();
+  if(activeTab==='concepts'){
+    var shown=0;
+    document.querySelectorAll('.cat-block').forEach(function(blk){
+      var cat=blk.getAttribute('data-cat');
+      var catOk=(activeCat==='all'||cat===activeCat);
+      var blkShown=0;
+      blk.querySelectorAll('.cc').forEach(function(card){
+        var hit=catOk&&(!kw||card.textContent.toLowerCase().indexOf(kw)>=0);
+        card.hidden=!hit;
+        if(hit){blkShown++;shown++;}
+      });
+      blk.hidden=(blkShown===0);
+    });
+    var evo=document.getElementById('enc-evo-sec');
+    if(evo) evo.hidden=!!kw||(activeCat!=='all');
+    if(filterHint) filterHint.textContent=kw?('核心概念命中 '+shown+' 条'):'';
+  }else{
+    var nShown=0;
+    document.querySelectorAll('#enc-notes .nb-pp, #enc-notes .nb-tm-item').forEach(function(el){
+      var hit=!kw||el.textContent.toLowerCase().indexOf(kw)>=0;
+      el.hidden=!hit;
+      if(hit) nShown++;
+    });
+    document.querySelectorAll('#enc-notes .nb-ev details').forEach(function(det){
+      var rows=det.querySelectorAll('.nb-ev-b');
+      var rShown=0;
+      rows.forEach(function(r){
+        var hit=!kw||r.textContent.toLowerCase().indexOf(kw)>=0||det.querySelector('summary').textContent.toLowerCase().indexOf(kw)>=0;
+        r.hidden=!hit;
+        if(hit){rShown++;nShown++;}
+      });
+      det.hidden=(rShown===0);
+      if(kw&&rShown>0) det.open=true;
+    });
+    if(filterHint) filterHint.textContent=kw?('注释百科命中 '+nShown+' 条'):'';
+  }
+}
+tabs.forEach(function(b){b.addEventListener('click',function(){sw(b.getAttribute('data-enc'));});});
+pills.forEach(function(p){p.addEventListener('click',function(){
+  activeCat=p.getAttribute('data-cat');
+  pills.forEach(function(x){var on=x===p;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false');});
+  applyFilter();
+});});
+if(filterInput) filterInput.addEventListener('input',applyFilter);
+sw(location.hash==='#notes'?'notes':'concepts');
+})();</script>
 </div>
 <footer class="footer"><div class="wrap"><div class="bd">
-<p class="footer-colophon">第一卷全量 18 篇 · 165,793 字正文 · 约 8h 读完 · 314 条原版注释</p>
-<p><b>毛选书屋</b> · 正文与引文依据人民出版社《毛泽东选集》第一卷（求是网电子文本），逐字收录未改；导语、释义与导读为本站整理，只作检索与阅读工具。</p>
-<p>文中段号为本库段落编号，非纸质版页码；不作历史评价与政治表达。纠错联络：1035775998 at qq.com</p>
+<p><b>毛选书屋</b> · 依据人民出版社《毛泽东选集》第一卷（求是网电子文本）逐字收录；导读与释义为本站整理，段号为本站段落编号。</p>
+<p>纠错联络：1035775998 at qq.com</p>
 </div></div></footer>
 <script src="assets/app.js?v=1002"></script>
 </body>
