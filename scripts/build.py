@@ -239,7 +239,7 @@ def page(title, body, depth, active=""):
     for href, label, _ in NAV:
         cls = ' class="on" aria-current="page"' if href.startswith(active) and active else ""
         nav.append('<a href="%s%s"%s>%s</a>' % (p, href, cls, label))
-    asset_version = "1005" if active == "index" else "1002"
+    asset_version = "1006" if active == "index" else "1002"
     umami = (
         '\n<script defer src="https://cloud.umami.is/script.js" data-website-id="%s"></script>' % UMAMI_WEBSITE_ID
         if UMAMI_WEBSITE_ID else ""
@@ -325,6 +325,10 @@ def build_index():
 <div class="open-book"><a href="works/v1-001.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4q5-1 10 2q5-3 10-2v15q-5-1-10 2q-5-3-10-2ZM12 6v15"/></svg>开始阅读</a><a href="works.html">全卷目录　→</a></div>
 </div></section>
 <div class="wrap">
+<section class="section picks">
+<h2>四篇入门</h2>
+<div class="leaves">%s</div>
+</section>
 <nav class="section methods" aria-labelledby="method-title">
 <h2 id="method-title">四种读法</h2>
 <a href="pyramid.html"><i aria-hidden="true">01</i>阅读指南<span aria-hidden="true">→</span></a>
@@ -332,10 +336,6 @@ def build_index():
 <a href="concepts.html"><i aria-hidden="true">03</i>查百科<span aria-hidden="true">→</span></a>
 <a href="quotes.html"><i aria-hidden="true">04</i>摘金句<span aria-hidden="true">→</span></a>
 </nav>
-<section class="section picks">
-<h2>四篇入门</h2>
-<div class="leaves">%s</div>
-</section>
 <div class="section pair">
 %s
 <div class="daily"><div class="daily-head"><strong>今日一篇</strong><button type="button" class="shuffle-btn" id="today-shuffle" data-umami-event="today-shuffle">⟳　换一篇</button></div>
