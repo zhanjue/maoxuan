@@ -53,7 +53,10 @@ B 版采用纸色、墨蓝与朱红。卷首山水及稻、松、竹、梅四幅
 ## 本地运行
 
 ```bash
-# 重新生成站点（改语料/概念后只需这一步）
+# 首次构建前安装字体工具
+python -m pip install -r scripts/requirements-fonts.txt
+
+# 重新生成并校验站点
 python scripts/build.py        # 生成站点
 python scripts/check_site.py   # 自检：链接/锚点/注释配对/语录段号
 
@@ -61,6 +64,8 @@ python scripts/check_site.py   # 自检：链接/锚点/注释配对/语录段�
 cd site && python -m http.server 8787
 # 或直接双击 site/index.html（数据已内联）
 ```
+
+标题和宋体正文使用本地 Noto Serif SC 的 700 和 400 字重。构建时检查 HTML、脚本及样式中的汉字。新增缺字时，脚本自动下载并核验固定版本的字库，缓存于 `.shots/Noto.ttf`，重新生成两个 WOFF2 文件。现有字体覆盖全部用字时可离线构建。
 
 `scripts/fetch.py` 与 `scripts/parse2.py` 只作抓取留痕：`data/works.json` 已是清洗过的成品，
 重跑 parse2 会把分页页脚（「上一页 1 2 3 …」）与续页重复的篇名带回来，**不要直接覆盖 data/**。

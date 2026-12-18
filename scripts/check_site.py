@@ -4,6 +4,8 @@ import json, os, re, sys
 from html.parser import HTMLParser
 from html import unescape
 
+from site_fonts import problems
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
 
@@ -11,7 +13,7 @@ works = json.load(open(os.path.join(ROOT, "data", "works.json"), encoding="utf-8
 reading = json.load(open(os.path.join(ROOT, "data", "reading.json"), encoding="utf-8"))
 works = [w for w in works if isinstance(w, dict)]
 
-errors, warns = [], []
+errors, warns = list(problems()), []
 
 # ---------- 1. 收集所有页面 ----------
 # 下划线开头的是 demo 草稿（未入库、未挂入口），只供版式对比，不参与正式站的检查：

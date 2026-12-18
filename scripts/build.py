@@ -6,6 +6,8 @@
 """
 import json, os, re, collections, html as H, math
 
+from site_fonts import ensure_fonts
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
 WORKS = json.load(open(os.path.join(ROOT, "data", "works.json"), encoding="utf-8"))
@@ -249,7 +251,7 @@ def page(title, body, depth, active="", extra_head=""):
     if extra_head:
         page_assets += "\n" + extra_head
     if active in ("concepts", "quotes") or title in ("怎么读", "读原文"):
-        page_assets += f'\n<link rel="stylesheet" href="{p}assets/edition.css">'
+        page_assets += f'\n<link rel="stylesheet" href="{p}assets/edition.css?v=1218">'
         if title == "怎么读":
             page_assets += '\n<link rel="stylesheet" href="assets/guide.css"><script defer src="assets/guide.js"></script>'
         body = body.replace('<header class="front', f'<header class="front scene-{active}', 1)
@@ -264,8 +266,8 @@ def page(title, body, depth, active="", extra_head=""):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>%s · 毛选书屋</title>
 <meta name="description" content="%s">
-<link rel="preload" href="%sassets/heading.woff2?v=1000" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="%sassets/style.css?v=1002">%s%s
+<link rel="preload" href="%sassets/heading.woff2?v=1218" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="%sassets/style.css?v=1218">%s%s
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
@@ -470,10 +472,12 @@ def build_works():
 <div id="history-list"></div>
 </dialog>
 <div class="duration" role="group" aria-label="按阅读时长筛选">
+<div class="duration-options">
 <button aria-pressed="true" data-time="all">全部篇目</button>
 <button aria-pressed="false" data-time="short">15 分钟内</button>
 <button aria-pressed="false" data-time="medium">16–30 分钟</button>
 <button aria-pressed="false" data-time="long">30 分钟以上</button>
+</div>
 <span class="duration-meta"><span class="read-stat" id="read-stat">已读 <b>0</b> / %d 篇</span><output>%d 篇</output></span></div>
 %s
 <div class="maodun-link"><span>十二年间主要矛盾如何切换？</span><a href="tool-maodun.html">看《矛盾论》五格主要矛盾原文对照 →</a></div>
@@ -1642,7 +1646,7 @@ if(copyCurBtn){
   });
 }
 document.getElementById('qcard-theme').addEventListener('click',function(){box.classList.toggle('is-paper');});
-document.getElementById('qcard-png').addEventListener('click',function(){var paper=box.classList.contains('is-paper');var bg=paper?'#FAF8F3':'#18373d',fg=paper?'#1C1B19':'#F2EFE8',ln=paper?'#C5BFB1':'rgba(242,239,232,0.28)',acc=paper?'#af3526':'#E8B878';var W=1200,px=88,py=86,mw=W-px*2,lh=62,f='36px \"Kaiti SC\",\"STKaiti\",\"KaiTi\",\"Microsoft YaHei\",serif';var tctx=document.createElement('canvas').getContext('2d');tctx.font=f;var lines=[],line='';Array.from('「'+cur.t+'」').forEach(function(ch){if(tctx.measureText(line+ch).width>mw&&line){lines.push(line);line=ch;}else line+=ch;});if(line)lines.push(line);var H=Math.max(520,py*2+lines.length*lh+130);var c=document.createElement('canvas');c.width=W;c.height=H;var ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=ln;ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.fillStyle=acc;ctx.fillRect(px,py-18,48,4);ctx.fillStyle=fg;ctx.font=f;ctx.textBaseline='top';lines.forEach(function(s,i){ctx.fillText(s,px,py+14+i*lh);});var fy=H-py-44;ctx.strokeStyle=ln;ctx.beginPath();ctx.moveTo(px,fy-22);ctx.lineTo(W-px,fy-22);ctx.stroke();ctx.fillStyle=fg;ctx.font='600 22px \"PingFang SC\",\"Microsoft YaHei\",sans-serif';ctx.fillText('《'+cur.w+'》 第 '+cur.p+' 段',px,fy);ctx.textAlign='right';ctx.font='18px monospace';ctx.fillText('毛选书屋 · 卷一',W-px,fy+3);var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='毛选书屋-'+cur.w+'-p'+cur.p+'.png';a.click();});
+document.getElementById('qcard-png').addEventListener('click',async function(){await document.fonts.load('36px BookSong');var paper=box.classList.contains('is-paper');var bg=paper?'#FAF8F3':'#18373d',fg=paper?'#1C1B19':'#F2EFE8',ln=paper?'#C5BFB1':'rgba(242,239,232,0.28)',acc=paper?'#af3526':'#E8B878';var W=1200,px=88,py=86,mw=W-px*2,lh=62,f='36px BookSong,serif';var tctx=document.createElement('canvas').getContext('2d');tctx.font=f;var lines=[],line='';Array.from('「'+cur.t+'」').forEach(function(ch){if(tctx.measureText(line+ch).width>mw&&line){lines.push(line);line=ch;}else line+=ch;});if(line)lines.push(line);var H=Math.max(520,py*2+lines.length*lh+130);var c=document.createElement('canvas');c.width=W;c.height=H;var ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=ln;ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.fillStyle=acc;ctx.fillRect(px,py-18,48,4);ctx.fillStyle=fg;ctx.font=f;ctx.textBaseline='top';lines.forEach(function(s,i){ctx.fillText(s,px,py+14+i*lh);});var fy=H-py-44;ctx.strokeStyle=ln;ctx.beginPath();ctx.moveTo(px,fy-22);ctx.lineTo(W-px,fy-22);ctx.stroke();ctx.fillStyle=fg;ctx.font='600 22px \"PingFang SC\",\"Microsoft YaHei\",sans-serif';ctx.fillText('《'+cur.w+'》 第 '+cur.p+' 段',px,fy);ctx.textAlign='right';ctx.font='18px monospace';ctx.fillText('毛选书屋 · 卷一',W-px,fy+3);var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='毛选书屋-'+cur.w+'-p'+cur.p+'.png';a.click();});
 })();</script>""" % (len(QUOTES["items"]), esc(q0["text"]), esc(q0["work"]), q0["para"], len(QUOTES["items"]), "".join(tag_btns), "".join(cards), json.dumps(q0["text"], ensure_ascii=False), json.dumps(q0["work"], ensure_ascii=False), q0["para"])
     write("quotes.html", page("摘金句", body, 0, "quotes", extra_head=QUOTES_CSS))
 
@@ -2255,6 +2259,8 @@ build_tool()
 build_redirects()
 build_quotes()
 build_search()
+
+ensure_fonts()
 
 n = 0
 for root, _, files in os.walk(SITE):

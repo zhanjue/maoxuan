@@ -1,16 +1,16 @@
 /* Illustrated chapter openers */
-.front.scene-works{--scene:url(daily-reeds.webp)}
+.front.scene-works{--scene:url(open-works.webp)}
 .front.scene-concepts{--scene:url(scene-concepts.webp)}
 .front.scene-pyramid{--scene:url(cover-ink-wide.jpg)}
-.front.scene-quotes{--scene:url(scene-quotes.webp)}
+.front.scene-quotes{--scene:url(open-quotes.webp)}
 header.front[class*=scene-]{
  padding:32px 0 30px;margin:0 0 26px;isolation:isolate;position:relative;
  border-bottom:1px solid var(--line-2);background:none
 }
 header.front[class*=scene-]::after{
- background:var(--scene) right center/contain no-repeat;width:54%;
- mask-image:linear-gradient(90deg,transparent,#000 38%),linear-gradient(transparent,#000 12%,#000 92%,transparent);
- mask-composite:intersect;opacity:.94
+ background:var(--scene) right center/contain no-repeat;width:min(54%,540px);
+ mask-image:linear-gradient(90deg,transparent 8%,#000 48%),linear-gradient(transparent,#000 12%,#000 92%,transparent);
+ mask-composite:intersect;opacity:.48
 }
 .front[class*=scene-] h1{font:800 clamp(32px,3.2vw,46px)/1.35 var(--display);letter-spacing:.09em}
 .front[class*=scene-] h1:before{width:5px;margin-right:15px}
@@ -103,10 +103,47 @@ header.front[class*=scene-]::after{
 }
 .catalog .period-head .era{text-align:left;margin:0 0 7px;padding:0 0 0 10px;line-height:1.2}
 header.front.scene-concepts:after,header.front.scene-quotes:after{width:min(52%,410px);background-size:cover}
-header.front.scene-quotes:after{background-position:right 88%}
+header.front.scene-quotes:after{background-position:right 53%}
 @media(max-width:760px){
  header.front[class*=scene-]::after{top:6px;height:80px;width:57%;background-position:right center}
- header.front.scene-quotes:after{background-position:right 87%}
+ header.front.scene-quotes:after{background-position:right 48%}
  .catalog .period-head .era{display:block}
 }
 .catalog .period-works .work-row[hidden],.encyclopedia .concept-grid .cc[hidden]{display:none}
+
+/* One quiet botanical detail per section, clear of the controls. */
+.scene-pyramid{--sprig:url(leaf1.webp)}
+.scene-works{--sprig:url(leaf0.webp)}
+.scene-concepts{--sprig:url(leaf2.webp)}
+.scene-quotes{--sprig:url(leaf3.webp)}
+header.front[class*=scene-]::before{
+ content:"";position:absolute;inset:auto 3% 0 auto;width:125px;height:57px;
+ background:var(--sprig) right bottom/cover;mask-image:radial-gradient(ellipse at bottom right,black,transparent 74%);
+ mix-blend-mode:multiply;opacity:.16;pointer-events:none
+}
+.front.scene-pyramid::after{opacity:.72}
+.front.scene-quotes::after,.front.scene-concepts::after{width:min(52%,425px)}
+body .front h1,.narrow .concept-head h1{font-weight:700;text-wrap:balance}
+.catalog .period-works .tt,.encyclopedia .cc .nm,.quote-desk .qt-t{font-size:clamp(17px,1.5vw,20px);line-height:1.65}
+.catalog .work-row .hk,.encyclopedia .cc .one,.quote-desk .qt-src{font-size:14px;line-height:1.75}
+.quote-desk .qcard-prev,.catalog .resume,.encyclopedia .enc-tabs{border-radius:4px;box-shadow:none}
+@media(max-width:760px){
+ header.front[class*=scene-]::before{display:none}
+ header.front[class*=scene-]::after{width:min(55%,220px);height:75px;mask-image:linear-gradient(90deg,transparent,#000 50%),linear-gradient(transparent,#000 15%,#000 70%,transparent)}
+ .encyclopedia .cat-pills,.quote-desk .qt-tags-bar{
+   display:flex;flex-wrap:nowrap;overflow-x:auto;padding:3px 0 7px;gap:6px;scrollbar-width:thin;scrollbar-color:var(--rule) transparent
+ }
+ .encyclopedia .cat-pill,.quote-desk .qt-tag-btn{flex:none;min-height:38px}
+ .quote-desk>section,.encyclopedia .enc-pane{min-width:0}
+}
+
+.catalog .duration-options{display:contents}
+header.front.scene-quotes::after{opacity:.62}
+header.front.scene-works::after{background-size:cover;background-position:right center;opacity:.59}
+.catalog .duration button[aria-pressed=true]{border-color:var(--ink)}
+@media(max-width:760px){
+ .catalog .duration{display:block;margin:12px 0 16px}
+ .catalog .duration-options{display:flex;overflow-x:auto;gap:6px;scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+ .catalog .duration-options button{flex:1 0 auto;white-space:nowrap;padding:0 8px;min-height:40px;font-size:13px;border-radius:20px}
+ .catalog .duration-meta{padding-top:8px}
+}

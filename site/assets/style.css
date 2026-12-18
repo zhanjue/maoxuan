@@ -16,9 +16,9 @@
   --teal-soft: #EBF1EF;
   --terracotta: #af3526;
   --terracotta-hover: #9D3B18;
-  --display: Heading, "Songti SC", "STSong", "SimSun", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  --display: BookSong, "Songti SC", serif;
   --text: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  --quote: "Kaiti SC", "STKaiti", "KaiTi", "KaiTi_GB2312", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --quote: var(--display);
   --mono: "Cascadia Code", "SF Mono", Consolas, "Courier New", monospace;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -701,8 +701,9 @@ a.term:hover { border-bottom-color: var(--teal); }
 @media (max-width: 760px) { .sj-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* 江山卷 · 书口与卷首 */
-@font-face{font-family:Heading;src:url(heading.woff2?v=1000) format("woff2");font-weight:600 900;font-display:swap}
-:root{--rule:#d7d4c9;--red:#ad3122;--serif:"Songti SC",STSong,SimSun,serif}
+@font-face{font-family:BookSong;src:url(heading.woff2?v=1218) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:BookSong;src:url(serif.woff2?v=1218) format("woff2");font-weight:400;font-display:swap}
+:root{--rule:#d7d4c9;--red:#ad3122;--serif:var(--display)}
 html{scroll-padding-top:94px;line-break:strict}
 .topbar{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--rule)}
 .topbar-in,.wrap{max-width:1200px;margin:auto;padding-inline:32px}
