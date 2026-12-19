@@ -1,10 +1,10 @@
 /* 2026-12 细化：统一选中色、导读页层级、阅读页篇内导航、语录工具条。最后加载，覆盖前面各层。 */
-:root{--sel:var(--red,#ad3122);--sel-soft:#ad31220f;--pick:#ad3122;--pick-soft:#f9eae3;--pick-ink:#fff}
+:root{--sel:var(--red,#ad3122);--sel-soft:#ad31220f;--pick:#ad3122;--pick-hover:#902819;--pick-line:#d99c89;--pick-text:#962e20;--pick-soft:#f9eae3;--pick-ink:#fff}
 
 /* ---------- 全站选中状态：主选项暖陶红，次级筛选浅陶色 ---------- */
 .encyclopedia .cat-pill.on,
 .quote-desk .qt-tag-btn.on,
-.catalog .duration button[aria-pressed=true]{background:var(--pick-soft);color:#962e20;border-color:#d99c89;font-weight:600}
+.catalog .duration button[aria-pressed=true]{background:var(--pick-soft);color:var(--pick-text);border-color:var(--pick-line);font-weight:600}
 .encyclopedia .enc-tab.on,
 #scope [aria-pressed=true],
 .tool-tab.on,.sj-step.on,
@@ -280,7 +280,7 @@ header.front.scene-quotes:after{background-position:right 72%}
 .md-compare[open]{padding-bottom:18px}
 .quote-desk .qstyle-bar [data-style]{min-width:60px}
 
-body > footer.footer{background:#a63323;color:#fff5e9}
+body > footer.footer{background:var(--pick);color:#fff5e9}
 body > footer.footer :is(b,a){color:#fff}
 .enc-toolbar .enc-filter-bar[hidden]{display:none}
 #enc-maodun .md-study{max-width:100%;margin-top:0;scroll-margin-top:172px}
@@ -288,3 +288,43 @@ body > footer.footer :is(b,a){color:#fff}
  .enc-toolbar .enc-tab span{display:none}
  .enc-toolbar .enc-filter-bar{flex:1 1 200px}
 }
+
+/* 操作控件使用暖陶红，正文、图像和分享卡画布保持各自配色。 */
+:is(button,summary,.open-book a,.chip,.rail a,.md-study nav a,#more-results,.related-concepts a){
+ --cloth:var(--pick);--cloth-deep:var(--pick-hover);--teal:var(--pick);
+ --teal-soft:var(--pick-soft);--red:var(--pick);--terracotta:var(--pick)
+}
+.open-book a:not(:first-child),#more-results,#reader button:not(#save-record):not([aria-pressed=true]),
+.notes-toggle>summary,.qicon:not(.qicon-pri),.qcopy:enabled,.qt-tag-more,
+.quote-desk .qsize button[aria-pressed=false]{
+ color:var(--pick-text);background:var(--pick-soft);border-color:var(--pick-line)
+}
+.daily .shuffle-btn,.daily #today a,.read-guide :is(#sj-prev,#sj-next):enabled,
+.md-panel summary,.preface>summary,.source>summary,.notes-toggle summary:before,
+#outline-toggle,.rail :is(button,a),.nb-ev summary,.related-concepts a,.qt-src a,
+.quote-desk .fav:enabled,.quote-desk .qv:not(.on),.chip{color:var(--pick)}
+.rail :is(button,a):is(:hover,:focus-visible,[aria-pressed=true]),
+.open-book a:not(:first-child):hover,#reader button:not(#save-record):enabled:hover,
+#more-results:hover,.qicon:not(.qicon-pri):hover,.qcopy:enabled:hover,.qt-tag-more:hover,
+.quote-desk .qsize button[aria-pressed=false]:hover,.notes-toggle>summary:hover,
+.chip:hover,.related-concepts a:hover{
+ background:var(--pick);border-color:var(--pick);color:white
+}
+.open-book a:first-child:hover,#reader #save-record:enabled:hover,.qicon-pri:hover,
+.enc-toolbar .enc-tab.on:hover,.md-study nav a[aria-current=true]:hover{
+ background:var(--pick-hover);border-color:var(--pick-hover);color:white
+}
+.enc-toolbar .enc-tab:not(.on):hover,.md-study nav a[aria-current=false]:hover,
+#scope button:not([aria-pressed=true]):hover,.catalog .duration button[aria-pressed=false]:hover,
+.encyclopedia .cat-pill:not(.on):hover,.quote-desk .qt-tag-btn:not(.on):hover{
+ background:var(--pick-soft);border-color:var(--pick-line);color:var(--pick-text)
+}
+:is(button,summary,.open-book a,.rail a,.chip,.md-study nav a,.related-concepts a):focus-visible{
+ outline:2px solid var(--pick);outline-offset:2px
+}
+#history-open,#history button,.enc-toolbar .enc-tab:not(.on),.encyclopedia .cat-pill:not(.on),
+.catalog .duration button[aria-pressed=false],.quote-desk .qt-tag-btn:not(.on),
+#scope button:not([aria-pressed=true]),.md-study nav a[aria-current=false],
+.quote-desk .qstyle-bar [aria-checked=false]{color:var(--pick-text)}
+#history-open:hover,#history button:hover{background:var(--pick-soft);border-radius:4px}
+.notes-toggle>summary:hover:before{color:inherit}
