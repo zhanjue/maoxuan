@@ -237,7 +237,7 @@ WORK_HOOKS = {
 
 def page(title, body, depth, active="", extra_head=""):
     p = "../" * depth
-    page_assets = '\n<link rel="stylesheet" href="assets/home.css?v=6">' if active == "index" else ""
+    page_assets = '\n<link rel="stylesheet" href="assets/home.css?v=7">' if active == "index" else ""
     nav = []
     for href, label, _ in NAV:
         cls = ' class="on" aria-current="page"' if href.startswith(active) and active else ""
@@ -255,7 +255,7 @@ def page(title, body, depth, active="", extra_head=""):
         if title == "怎么读":
             page_assets += '\n<link rel="stylesheet" href="assets/guide.css?v=1219"><script defer src="assets/guide.js?v=1219"></script>'
         body = body.replace('<header class="front', f'<header class="front scene-{active}', 1)
-    page_assets += f'\n<link rel="stylesheet" href="{p}assets/refine.css?v=12201">'
+    page_assets += f'\n<link rel="stylesheet" href="{p}assets/refine.css?v=12202">'
     umami = (
         '\n<script defer src="https://cloud.umami.is/script.js" data-website-id="%s"></script>' % UMAMI_WEBSITE_ID
         if UMAMI_WEBSITE_ID else ""
