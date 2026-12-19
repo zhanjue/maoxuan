@@ -12,33 +12,3 @@
 .daily{background:#faf6eb;position:relative;container-type:inline-size}
 .daily::after{content:"";position:absolute;inset:auto 0 0;aspect-ratio:1344/454;background:url(daily-reeds.webp) center bottom/100% auto no-repeat;mask-image:linear-gradient(transparent,#000 28%);pointer-events:none;border-radius:0 0 5px 5px}
 #today{position:relative;z-index:1;padding-bottom:max(0px,30cqw - 100px)}
-
-/* 首次开卷 */
-.scroll-intro{
- position:fixed;inset:0;z-index:9999;cursor:pointer;overflow:hidden;
- background:#f8f5ec;animation:unroll .68s .85s cubic-bezier(.62,0,.23,1) both
-}
-.scroll-intro::before{
- content:"";position:absolute;inset:0;
- background:url(cover-ink-wide.jpg) var(--intro-x,78%) bottom / clamp(132svh,100vw,188svh) auto no-repeat;
- mask-image:linear-gradient(transparent calc(100% - clamp(49.5svh,37.5vw,70.5svh)),#000 calc(100% - clamp(41svh,31vw,58svh)))
-}
-.scroll-intro>div{
- position:absolute;top:27%;left:50%;translate:-50% -50%;white-space:nowrap;
- font:700 clamp(34px,min(8vh,10vw),86px)/1.2 var(--display);letter-spacing:.12em;
- animation:ink-in .47s ease-out both,ink-out .24s .75s ease-in forwards
-}
-.scroll-intro span{
- display:inline-block;vertical-align:middle;writing-mode:vertical-rl;
- font-size:.29em;letter-spacing:.15em;color:#b13222;border:1px solid currentColor;
- padding:.23em .12em .12em;border-radius:3px;animation:stamp .24s .32s both
-}
-@keyframes stamp{from{opacity:0;transform:scale(1.35)}}
-@keyframes ink-in{from{opacity:0;transform:translateY(8px)}}
-@keyframes ink-out{to{opacity:0}}
-@keyframes unroll{
- from{clip-path:polygon(0 0,50% 0,50% 100%,50% 100%,50% 0,100% 0,100% 100%,0 100%)}
- to{clip-path:polygon(0 0,0 0,0 100%,100% 100%,100% 0,100% 0,100% 100%,0 100%)}
-}
-@media(prefers-reduced-motion:reduce){.scroll-intro{display:none}}
-@media(min-aspect-ratio:188/100){.scroll-intro::before{--intro-x:100%}}
