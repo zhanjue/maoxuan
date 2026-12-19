@@ -145,10 +145,10 @@
 .read-guide .threads .thread-card + .thread-card{border-left:1px solid var(--line)}
 .read-guide .threads .thread-card:first-child,.read-guide .threads .thread-card:last-child{padding-inline:clamp(14px,1.6vw,22px)}
 .read-guide .threads .thread-card:hover{border-color:color-mix(in srgb,var(--seal) 30%,var(--line));box-shadow:0 12px 28px #3a2a0a12;transform:translateY(-2px)}
-.read-guide .threads .thread-card:before{content:"";position:absolute;z-index:-1;top:0;right:0;width:48%;height:118px;background:var(--plant) right bottom/cover;mask-image:radial-gradient(ellipse at right top,#000 18%,transparent 73%);opacity:.26;mix-blend-mode:multiply;pointer-events:none}
-.read-guide #b-dao{--plant:url(leaf0.webp)}
-.read-guide #b-ren{--plant:url(leaf2.webp)}
-.read-guide #b-lu{--plant:url(leaf3.webp)}
+.read-guide .threads .thread-card:before{content:"";position:absolute;z-index:-1;top:0;right:0;width:43%;height:94px;background:var(--plant) right center/cover no-repeat;mask-image:radial-gradient(ellipse at right top,#000 20%,transparent 76%);opacity:var(--wash);mix-blend-mode:multiply;pointer-events:none}
+.read-guide #b-dao{--plant:url(leaf2.webp);--wash:.35}
+.read-guide #b-ren{--plant:url(leaf3.webp);--wash:.4}
+.read-guide #b-lu{--plant:url(leaf1.webp);--wash:.25}
 .read-guide .threads h4 b{background:var(--paper)}
 .read-guide .thread-question{font-size:18px;line-height:1.55}
 .read-guide .thread-books{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
@@ -176,28 +176,24 @@
 @media print{.info-pop{position:static;opacity:1;visibility:visible;transform:none;display:block;background:none;color:inherit;box-shadow:none;padding:4px 0}.info-btn,.info-pop:after{display:none}}
 @media(max-width:760px){.qt-tag-more{min-height:38px}}
 
-/* ---------- 四页卷首：植物版画（约 3:1，植物在右），左侧与上下边缘淡入宣纸底 ---------- */
-.front.scene-pyramid{--scene:url(banner-kuangye-pyramid.webp)}
-.front.scene-works{--scene:url(banner-kuangye-works.webp)}
-.front.scene-concepts{--scene:url(banner-kuangye-concepts.webp)}
-.front.scene-quotes{--scene:url(banner-kuangye-quotes.webp)}
+/* 卷首与首页四种读法共用原画 */
+.front.scene-pyramid{--scene:url(leaf0.webp)}
+.front.scene-works{--scene:url(leaf1.webp)}
+.front.scene-concepts{--scene:url(leaf2.webp)}
+.front.scene-quotes{--scene:url(leaf3.webp)}
 header.front[class*=scene-]:before{display:none}
 header.front[class*=scene-]:after,
 .read-guide header.front.scene-pyramid:after{
- top:0;bottom:0;right:0;width:min(66%,720px);height:auto;
- background:var(--scene) right center/cover no-repeat;opacity:.9;mix-blend-mode:multiply;
- mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.25) 22%,#000 58%,#000 93%,transparent 100%),linear-gradient(transparent 0,#000 18%,#000 80%,transparent 100%);
+ top:0;bottom:0;right:0;width:min(52%,490px);height:auto;
+ background:var(--scene) right center/cover no-repeat;opacity:.78;mix-blend-mode:multiply;
+ mask-image:linear-gradient(90deg,transparent,#0004 23%,#000 74%),linear-gradient(transparent,#000 16%,#000 78%,transparent);
  -webkit-mask-composite:source-in;mask-composite:intersect
 }
-header.front.scene-works:after{background-position:right top}
-header.front.scene-quotes:after{background-position:right 60%}
-@media(min-width:1001px){
- .read-guide header.front.scene-pyramid:after{bottom:-40px;mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.25) 22%,#000 58%,#000 93%,transparent 100%),linear-gradient(transparent 0,#000 16%,#000 62%,transparent 100%)}
-}
+header.front.scene-quotes:after{background-position:right 72%}
 @media(max-width:760px){
  header.front[class*=scene-]:after,
- .read-guide header.front.scene-pyramid:after{top:0;bottom:auto;height:110px;width:72%;opacity:.72;
-  mask-image:linear-gradient(90deg,transparent 0,#000 55%),linear-gradient(transparent 0,#000 15%,#000 60%,transparent 100%)}
+ .read-guide header.front.scene-pyramid:after{bottom:auto;height:108px;width:min(61%,270px);opacity:.64;
+ mask-image:linear-gradient(90deg,transparent,#000 75%),linear-gradient(#000 45%,transparent)}
 }
 
 /* 今日一篇沿用四种读法的松枝版画，上缘淡入宣纸。 */
