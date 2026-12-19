@@ -199,3 +199,7 @@ header.front.scene-quotes:after{background-position:right 60%}
  .read-guide header.front.scene-pyramid:after{top:0;bottom:auto;height:110px;width:72%;opacity:.72;
   mask-image:linear-gradient(90deg,transparent 0,#000 55%),linear-gradient(transparent 0,#000 15%,#000 60%,transparent 100%)}
 }
+
+/* ---------- 首页「今日一篇」：卡片底部换稻穗小景，稻穗在右下，上缘与左缘淡入卡片底色 ---------- */
+.daily::after{aspect-ratio:1100/420;background:url(daily-rice.webp) right bottom/100% auto no-repeat;mix-blend-mode:multiply;
+ mask-image:linear-gradient(transparent,#000 42%),linear-gradient(90deg,transparent,#000 40%);-webkit-mask-composite:source-in;mask-composite:intersect}
