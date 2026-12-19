@@ -91,25 +91,40 @@
 .anti-card p { font-size:15px; color:var(--ink-2); margin-top:3px }
 
 /* 《实践论》环图。原段和导读在静态 HTML 里，一圈四个按钮按阅读顺序排列。 */
-.practice { display:grid; grid-template-columns:minmax(300px,43%) minmax(0,1fr); align-items:start; gap:clamp(20px,3vw,42px); padding-top:12px }
+.practice { display:grid; grid-template-columns:minmax(320px,46%) minmax(0,1fr); align-items:center; gap:clamp(20px,3vw,42px); padding-top:12px }
 .practice button { color:inherit; font:inherit; cursor:pointer; background:none; border:none }
 .practice:has(#sj-row[hidden]) { display:block }
-#sj-row { width:min(100%,400px); aspect-ratio:1; position:relative; margin:auto; container-type:inline-size }
-#sj-row svg { position:absolute; inset:0; width:100%; height:100%; color:var(--ink-2); fill:currentColor }
-#sj-row g.active { color:var(--seal); stroke:currentColor; stroke-width:1.6px }
-#sj-row button, .ring-heart { position:absolute; transform:translate(-50%,-50%); top:50%; left:50%; text-align:center; font:700 clamp(15px,5cqw,20px)/1.5 var(--display) }
-#sj-row button { width:26%; background:var(--paper); min-width:72px; min-height:54px; padding-block:5px 7px; border-radius:2px; transition:background .18s,color .18s }
-#sj-row button small { display:block; font:italic 16px/1.35 Georgia,serif; letter-spacing:.08em }
+/* 细线圆环：1.5px 墨线一圈，当前段弧线淡朱红描出，末端小三角指方向；四个节点同大小圆点，标签在圆外。 */
+#sj-row { --ink-line:color-mix(in srgb,var(--ink) 62%,transparent); width:min(100%,480px); aspect-ratio:480/400; position:relative; margin:auto; container-type:inline-size }
+#sj-row svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+#sj-row .sj-ring { fill:none; stroke:var(--ink-line); stroke-width:1.5px; vector-effect:non-scaling-stroke }
+#sj-row .sj-ring-in { fill:none; stroke:var(--line-2); stroke-width:1px; stroke-dasharray:2 4; vector-effect:non-scaling-stroke }
+#sj-row .sj-arc { fill:none; stroke:var(--seal); stroke-opacity:.72; stroke-width:3.2px; stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:100; transition:stroke-dashoffset .7s cubic-bezier(.4,.1,.2,1) }
+#sj-row .sj-tip { fill:var(--ink-line); transition:fill .3s .25s }
+#sj-row g.active .sj-arc { stroke-dashoffset:0 }
+#sj-row g.active .sj-tip { fill:var(--seal) }
+#sj-row button { position:absolute; display:flex; align-items:center; gap:10px; padding:4px; margin:0; background:none; border:0; color:var(--ink-2); font:600 15px/1.35 var(--display); letter-spacing:.06em; white-space:nowrap; cursor:pointer; transition:color .2s }
+#sj-row .sj-lb small { display:block; font:italic 12px/1.3 Georgia,serif; letter-spacing:.06em; color:var(--ink-3); font-weight:400 }
+#sj-row .sj-dot { flex:none; width:13px; height:13px; border-radius:50%; box-sizing:border-box; background:var(--paper); border:1.5px solid var(--ink-line); transition:background .3s,border-color .3s,box-shadow .3s }
 #sj-row button:hover { color:var(--seal) }
-#sj-row button[aria-selected=true] { color:var(--paper); background:var(--seal); box-shadow:inset 0 0 0 3px var(--seal), inset 0 0 0 4px #fff8 }
-#sj-row [data-sj="0"] { top:13% }
-#sj-row [data-sj="1"] { left:87% }
-#sj-row [data-sj="2"] { top:87% }
-#sj-row [data-sj="3"] { left:13% }
-.ring-heart { font:700 9cqw/1.2 var(--display); letter-spacing:.08em; padding-left:.08em; white-space:nowrap }
-.ring-heart::before { content:""; position:absolute; inset:-6cqw -8cqw; border:1px solid var(--line-2); border-radius:49% 51% 53% 47%; transform:rotate(-13deg) }
-.ring-heart::after { content:""; position:absolute; width:2.4cqw; height:2.4cqw; border-radius:50%; background:var(--seal); bottom:0; right:-3.5cqw }
+#sj-row button:hover .sj-dot { border-color:var(--seal) }
+#sj-row button[aria-selected=true] { color:var(--seal); background:none; box-shadow:none }
+#sj-row button[aria-selected=true] .sj-dot { background:var(--seal); border-color:var(--seal); box-shadow:0 0 0 4px var(--paper),0 0 0 5px color-mix(in srgb,var(--seal) 35%,transparent) }
+#sj-row button[aria-selected=true] small { color:var(--seal) }
+#sj-row button:focus-visible { outline:none }
+#sj-row button:focus-visible .sj-lb { outline:2px solid var(--seal); outline-offset:3px; border-radius:2px }
+/* 节点圆心：上(50%,17.5%) 右(77.1%,50%) 下(50%,82.5%) 左(22.9%,50%) */
+#sj-row [data-sj="0"] { left:50%; top:17.5%; flex-direction:column-reverse; gap:7px; text-align:center; transform:translate(-50%,calc(-100% + 10.5px)) }
+#sj-row [data-sj="1"] { left:77.08%; top:50%; transform:translate(-10.5px,-50%); text-align:left }
+#sj-row [data-sj="2"] { left:50%; top:82.5%; flex-direction:column; gap:7px; text-align:center; transform:translate(-50%,-10.5px) }
+#sj-row [data-sj="3"] { left:22.92%; top:50%; flex-direction:row-reverse; transform:translate(calc(-100% + 10.5px),-50%); text-align:right }
+.ring-heart { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font:500 14px/1.4 var(--display); letter-spacing:.32em; padding-left:.32em; color:var(--ink-3); white-space:nowrap }
 .practice-reading { min-width:0 }
+@media (min-width:761px) {
+  .practice:has(#sj-row:not([hidden])) #sj-panel { display:grid }
+  .practice:has(#sj-row:not([hidden])) #sj-panel article { grid-area:1/1; transition:opacity .35s }
+  .practice:has(#sj-row:not([hidden])) #sj-panel article[hidden] { display:block; visibility:hidden; opacity:0 }
+}
 .practice-reading h3 { font:700 clamp(21px,2vw,25px)/1.5 var(--display); margin-bottom:10px }
 .practice-reading h3 span { display:block; font:15px/1.6 var(--display); color:var(--seal); letter-spacing:.12em; margin-bottom:6px }
 .practice-reading p { font-size:15px; color:var(--ink-2) }
@@ -154,7 +169,10 @@
   .starter-conn { padding:15px 0 }
   .starter-rung-title { font-size:19px; gap:8px }
   .starter-time { font-size:13px }
-  #sj-row { max-width:320px }
+  #sj-row { max-width:360px }
+  #sj-row button { font-size:13.5px; gap:7px }
+  #sj-row [data-sj="0"], #sj-row [data-sj="2"] { gap:5px }
+  .ring-heart { font-size:12.5px }
   .practice { padding-top:0; gap:12px }
 }
 @media (max-width:380px) {
@@ -164,7 +182,7 @@
 }
 @media (prefers-reduced-motion:reduce) {
   html:has(.read-guide) { scroll-behavior:auto }
-  #sj-row button { transition:none }
+  #sj-row button, #sj-row .sj-arc, #sj-row .sj-tip, #sj-row .sj-dot, #sj-panel article { transition:none }
 }
 @media print {
   .guide-body, .practice, #sj-panel article[hidden] { display:block }

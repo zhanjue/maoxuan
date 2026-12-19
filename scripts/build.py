@@ -253,8 +253,9 @@ def page(title, body, depth, active="", extra_head=""):
     if active in ("concepts", "quotes") or title in ("怎么读", "读原文"):
         page_assets += f'\n<link rel="stylesheet" href="{p}assets/edition.css?v=1218">'
         if title == "怎么读":
-            page_assets += '\n<link rel="stylesheet" href="assets/guide.css"><script defer src="assets/guide.js"></script>'
+            page_assets += '\n<link rel="stylesheet" href="assets/guide.css?v=1219"><script defer src="assets/guide.js?v=1219"></script>'
         body = body.replace('<header class="front', f'<header class="front scene-{active}', 1)
+    page_assets += f'\n<link rel="stylesheet" href="{p}assets/refine.css?v=1219">'
     umami = (
         '\n<script defer src="https://cloud.umami.is/script.js" data-website-id="%s"></script>' % UMAMI_WEBSITE_ID
         if UMAMI_WEBSITE_ID else ""
@@ -278,11 +279,11 @@ def page(title, body, depth, active="", extra_head=""):
 %s
 <footer class="footer"><div class="wrap"><div class="bd">
 <p><b>毛选书屋</b> · 依据%s（求是网电子文本）逐字收录；导读与释义为本站整理，段号为本站段落编号。</p>
-<p>纠错联络：%s</p>
+<p>全卷 %d 篇著作 · %d 条原版注释　·　纠错联络：%s</p>
 </div></div></footer>
 <script src="%sassets/app.js?v=1002"></script>
 </body>
-</html>""" % (title, DESC, p, p, page_assets, umami, p, "".join(nav), p, history, body, SRC, CONTACT, p)
+</html>""" % (title, DESC, p, p, page_assets, umami, p, "".join(nav), p, history, body, SRC, NW, TOTAL_NOTES, CONTACT, p)
 
 def write(path, content):
     full = os.path.join(SITE, path)
@@ -312,15 +313,15 @@ def chronology():
 def method_cards():
     picks = []
     for n, (url, title, question, meta) in enumerate([
-        ("pyramid", "怎么读", "从四篇入手，理清全卷脉络。", "阅读指南"),
-        ("works", "读原文", "按年代或阅读时长选一篇。", f"{len(WORKS)} 篇著作"),
-        ("concepts", "查百科", "查人物和概念，回到原文看语境。", "20 个核心概念"),
-        ("quotes", "摘金句", "收藏原句，制作分享卡。", f"{len(QUOTES['items'])} 条引文"),
+        ("pyramid", "怎么读", "从四篇入手，理清全卷脉络。", "<em>4</em> 篇入门"),
+        ("works", "读原文", "按年代或阅读时长选一篇。", f"<em>{len(WORKS)}</em> 篇著作"),
+        ("concepts", "查百科", "查人物和概念，回到原文看语境。", f"<em>{len(CONCEPTS)}</em> 个核心概念"),
+        ("quotes", "摘金句", "收藏原句，制作分享卡。", f"<em>{len(QUOTES['items'])}</em> 条引文"),
     ]):
         picks.append(f"""<a class="pick" href="{url}.html">
 <div class="plate"><img alt="" src="assets/leaf{n}.webp" width="800" height="380"><span>0{n+1}</span></div>
 <h3>{title}</h3><p>{question}</p>
-<small>{meta}<b aria-hidden="true">↗</b></small></a>""")
+<small><span>{meta}</span><b aria-hidden="true">↗</b></small></a>""")
     return "".join(picks)
 
 
@@ -458,7 +459,7 @@ def build_works():
         period = f'<span class="era">{esc(era)}</span><span class="dates">{esc(dates)}</span>{esc(heading)}'
         groups.append(
             """<div class="period-group" data-stage="%s">
-<div class="period-head"><span class="pn">%s</span><span class="period-sub">%s</span><div class="period-contradiction"><b>当时主要矛盾</b>%s</div></div>
+<div class="period-head"><span class="pn">%s</span><span class="period-sub">%s</span><div class="period-contradiction"><b>当时主要矛盾</b><span class="pc-tx">%s</span><button type="button" class="pc-more" aria-expanded="false" hidden>展开</button></div></div>
 <div class="period-works">%s</div>
 </div>""" % (stage_no, period, esc(stage_sub), esc(stage_contra), "\n".join(rows))
         )
@@ -482,6 +483,7 @@ def build_works():
 %s
 <div class="maodun-link"><span>十二年间主要矛盾如何切换？</span><a href="tool-maodun.html">看《矛盾论》五格主要矛盾原文对照 →</a></div>
 </main>
+<script>(function(){var mq=matchMedia('(max-width:760px)');document.querySelectorAll('.period-contradiction').forEach(function(box){var btn=box.querySelector('.pc-more');function fold(){var on=mq.matches;box.classList.toggle('pc-fold',on);btn.hidden=!on;if(!on){box.classList.remove('open');btn.setAttribute('aria-expanded','false');btn.textContent='展开';}}btn.addEventListener('click',function(){var open=box.classList.toggle('open');btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'收起':'展开';});fold();mq.addEventListener('change',fold);});})();</script>
 <script>(function(){var readingKey='zxl.reading.v1';var rows=Array.prototype.slice.call(document.querySelectorAll('.work-row'));var statEl=document.getElementById('read-stat');function syncReadBadges(){var readSet=new Set();try{var list=JSON.parse(localStorage.getItem(readingKey)||'[]');if(Array.isArray(list)){list.forEach(function(r){if(r&&/^v1-0(0[1-9]|1[0-8])\\.html$/.test(r.file)&&Number.isInteger(r.n)&&r.n>0){readSet.add('works/'+r.file);}});}}catch(e){}var done=0;rows.forEach(function(row){var hit=readSet.has(row.getAttribute('href'));row.classList.toggle('is-read',hit);if(hit)done++;});if(statEl)statEl.innerHTML='已读 <b>'+done+'</b> / '+rows.length+' 篇';}syncReadBadges();window.addEventListener('pageshow',syncReadBadges);window.addEventListener('storage',syncReadBadges);})();</script>""" % (NW, NW, NW, "\n".join(groups))
     write("works.html", page("读原文", body, 0, "works", extra_head=WORKS_CSS))
 
@@ -883,13 +885,16 @@ def build_concepts_index():
     body = """<div class="wrap encyclopedia">
 <header class="front">
 <h1>查百科</h1><p>收录 %d 个核心概念，以及 %d 条原版注释中的人物、词条与年表。</p></header>
+<div class="enc-toolbar">
+<div class="enc-tabs" role="group" aria-label="切换百科视角">
+<button type="button" class="enc-tab on" data-enc="concepts" aria-pressed="true">核心概念（%d）</button>
+<button type="button" class="enc-tab" data-enc="notes" aria-pressed="false">注释百科（人物 · 词条 · 年表）</button>
+</div>
 <div class="enc-filter-bar">
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
 <input id="enc-filter" class="enc-filter-input" type="search" placeholder="页内过滤概念、人物、词条或年份…" aria-label="页内过滤百科内容" autocomplete="off">
 <span id="enc-filter-hint" class="enc-filter-hint" aria-live="polite"></span>
 </div>
-<div class="enc-tabs" role="group" aria-label="切换百科视角">
-<button type="button" class="enc-tab on" data-enc="concepts">核心概念（%d）</button>
-<button type="button" class="enc-tab" data-enc="notes">注释百科（人物 · 词条 · 年表）</button>
 </div>
 <div class="enc-pane on" id="enc-concepts">
 <div class="cat-pills" id="cat-pills" role="group" aria-label="按分类筛选概念">%s</div>
@@ -1188,7 +1193,7 @@ TOOL_QUOTES = [
 def guide_branch(b):
     links = "".join('<a href="concepts/%s.html">%s</a>' % (cid, esc(CONCEPT_BY_ID[cid]["name"]))
                     for cid in b["conceptIds"])
-    return """<article id="b-%s">
+    return """<article id="b-%s" class="thread-card">
 <h4><b>%s</b>%s</h4>
 <p class="thread-question">%s</p>
 <p>%s</p>
@@ -1284,27 +1289,28 @@ def shijian_section():
             raise SystemExit("实践论导读摘句与第 %d 段不符" % source)
         links = "".join('<a href="%s#p%d">第 %d 段 ↗</a>' % (url, n, n) for n in refs)
         tabs.append(f"""<button type="button" id="stage-{idx}" data-sj="{idx}" data-umami-event="shijian-stage">
-<small>0{idx+1}</small>{name}</button>""")
+<span class="sj-dot" aria-hidden="true"></span><span class="sj-lb"><small>0{idx+1}</small>{name}</span></button>""")
         panels.append(f"""<article id="stage-reading-{idx}">
 <h3><span>{name}</span>{question}</h3>
 <p>{desc}</p>
 <blockquote>{quote}<cite><a href="{url}#p{source}">《实践论》第 {source} 段 ↗</a></cite></blockquote>
 <div class="stage-links">对读原文　{links}</div>
 </article>""")
-        arcs.append(f"""<g transform="rotate({idx*90} 200 200)">
-<path d="M255 60 Q312 78 334 139 Q304 83 255 60Z"/>
-<path d="M265 58 Q309 75 332 122 Q304 75 265 58Z" opacity=".48"/>
-<path d="M338 143 L318 128 L332 133 L334 115Z"/>
+        # 每段弧从本节点顺时针走到下一节点，两端各留 9° 给节点圆点；末端一枚小三角指示方向。
+        arcs.append(f"""<g transform="rotate({idx*90} 240 200)">
+<path class="sj-arc" d="M260.34 71.6A130 130 0 0 1 368.4 179.66" pathLength="100"/>
+<path class="sj-tip" d="M5 0-3.2-3.6v7.2z" transform="translate(368.4 179.66) rotate(81)"/>
 </g>""")
     return f"""<section class="guide-sec" id="shijian">
 <h2>《实践论》四阶段认识回路</h2>
 <p class="desc">选一件你想弄明白的事，沿圆环走一圈。四个阶段是本站整理的读法，点段号可回原文核对。</p>
 <div class="practice">
 <div id="sj-row" hidden>
-<svg viewBox="0 0 400 400" aria-hidden="true">
-<circle cx="200" cy="200" r="149" stroke="currentColor" stroke-width=".9" fill="none" opacity=".5"/>
+<svg viewBox="0 0 480 400" aria-hidden="true">
+<circle class="sj-ring" cx="240" cy="200" r="130"/>
+<circle class="sj-ring-in" cx="240" cy="200" r="52"/>
 {''.join(arcs)}</svg>
-<div class="ring-heart" aria-hidden="true">知行<br>统一</div>
+<div class="ring-heart" aria-hidden="true">知行统一</div>
 {''.join(tabs)}
 </div>
 <div class="practice-reading">
@@ -1323,6 +1329,7 @@ def starter_section():
     return """<section class="guide-sec" id="starter">
 <h2>新手入门<span>四篇 · 约一小时</span></h2>
 <p class="desc">分清敌友，逆风扎根，再抓准关键。每一步先读问题，带着自己的回答去看原文。</p>
+%s
 <div class="starter-ladder">
 <article class="starter-rung">
 <div class="starter-rung-hd">
@@ -1364,7 +1371,20 @@ def starter_section():
 </div>
 </article>
 </div>
-</section>"""
+</section>""" % starter_route()
+
+
+def starter_route():
+    """四篇入门路线：序号 + 连线 + 每篇时长，时长与篇目页同一算法。"""
+    stops = [("v1-001", "第一步"), ("v1-007", "第二步"), ("v1-006", "第二步"), ("v1-017", "第三步")]
+    by_id = {w["id"]: w for w in WORKS}
+    total = sum(read_minutes(by_id[i]["charCount"]) for i, _ in stops)
+    items = "".join(
+        f'<li><a href="works/{wid}.html"><i>{n}</i><small>{step}</small>'
+        f'<strong>{esc(by_id[wid]["title"])}</strong><span>约 {read_time(by_id[wid]["charCount"])}</span></a></li>'
+        for n, (wid, step) in enumerate(stops, 1))
+    return (f'<div class="starter-route"><ol aria-label="入门四篇路线">{items}</ol>'
+            f'<p class="starter-route-sum">四篇合计约 {fmt_minutes(total)}，按顺序读，每篇读完再往下走。</p></div>')
 
 
 def lookup_section():
@@ -1496,7 +1516,7 @@ def build_pyramid():
     chapters = [("top-down", "三层总纲", "总纲"), ("starter", "新手入门", "入门"),
                 ("lookup", "遇事翻哪篇", "速查"), ("map18", "%d 篇地图" % NW, "地图"),
                 ("shijian", "实践论回路", "回路")]
-    toc = "".join(f'<a href="#{anchor}" aria-label="{title}"><i>{cn_num(i)}</i><span>{title}</span><b>{short}</b></a>'
+    toc = "".join(f'<a href="#{anchor}" aria-label="{title}"><i>{i:02d}</i><span>{title}</span><b>{short}</b></a>'
                   for i, (anchor, title, short) in enumerate(chapters, 1))
     body = f"""<main class="wrap read-guide">
 <header class="front">
@@ -1508,22 +1528,23 @@ def build_pyramid():
 <nav class="chapter-index" aria-label="导读章节">{toc}</nav>
 <div class="guide-chapters">
 <section id="top-down" aria-label="三层总纲">
-<div class="guide-layer">
-<div class="layer-label">{esc(question["level"])}</div>
+<div class="guide-layer layer-q">
+<div class="layer-label"><i aria-hidden="true">问</i>{esc(question["level"].split(" · ")[0])}</div>
 <h2>{esc(apex["question"])}</h2>
 <p>{esc(question["note"])}</p>
 </div>
-<div class="guide-layer">
-<div class="layer-label">{esc(answer["level"])}</div>
-<p class="guide-thesis">{esc(apex["answer"])}</p>
-<p>{esc(apex["note"])}</p>
+<div class="layer-conn" aria-hidden="true">{esc(question.get("conn", ""))}</div>
+<div class="guide-layer layer-a">
+<div class="layer-label"><i aria-hidden="true">答</i>{esc(answer["level"].split(" · ")[0])}</div>
+<p class="guide-thesis">{esc(apex["answer"])}<span class="info-tip"><button type="button" class="info-btn" aria-label="关于这句话的说明" aria-describedby="apex-note">i</button><span class="info-pop" role="tooltip" id="apex-note">{esc(apex["note"])}</span></span></p>
 </div>
-<div class="guide-layer">
-<div class="layer-label">{esc(branches["level"])} · 解</div>
+<div class="layer-conn" aria-hidden="true">{esc(answer.get("conn", ""))}</div>
+<div class="guide-layer layer-b">
+<div class="layer-label"><i aria-hidden="true">解</i>{esc(branches["level"])}</div>
 <h3>{esc(branches["q"])}</h3>
 <p>{esc(branches["note"])}</p>
-<div class="threads">{''.join(guide_branch(b) for b in PYRAMID["branches"])}</div>
 </div>
+<div class="threads">{''.join(guide_branch(b) for b in PYRAMID["branches"])}</div>
 </section>
 {starter_section()}
 {lookup_section()}
@@ -1569,8 +1590,13 @@ def build_quotes():
 <figcaption class="qt-src">《%s》 · <a href="works/%s.html#p%d">第 %d 段 ↗</a></figcaption>
 </figure>""" % (q["id"], esc(q["tag"]), q["id"], esc(q["tag"]), esc(q["text"]), esc(q["work"]), q["wid"], n, n))
     tag_btns = ['<button type="button" class="qt-tag-btn on" data-tag="all" aria-pressed="true">全部主题</button>']
-    for tg, cnt in tag_counts.items():
-        tag_btns.append('<button type="button" class="qt-tag-btn" data-tag="%s" aria-pressed="false">%s %d</button>' % (esc(tg), esc(tg), cnt))
+    TAG_SHOWN = 8
+    for i, (tg, cnt) in enumerate(tag_counts.items()):
+        extra = " qt-tag-extra" if i >= TAG_SHOWN else ""
+        tag_btns.append('<button type="button" class="qt-tag-btn%s" data-tag="%s" aria-pressed="false">%s %d</button>' % (extra, esc(tg), esc(tg), cnt))
+    if len(tag_counts) > TAG_SHOWN:
+        tag_btns.append('<button type="button" class="qt-tag-more" id="qt-tag-more" aria-expanded="false" data-more="更多 %d" hidden>更多 %d</button>' % (
+            len(tag_counts) - TAG_SHOWN, len(tag_counts) - TAG_SHOWN))
     q0 = QUOTES["items"][0]
     body = """<div class="wrap quotations">
 <header class="front plum"><div class="crumb"><a href="index.html">首页</a> / 摘金句</div>
@@ -1580,9 +1606,9 @@ def build_quotes():
 <div class="qstudio" id="qstudio">
 <figure class="qcard-prev" id="qcard-prev"><blockquote id="qcard-tx">「%s」</blockquote><footer><span id="qcard-src">《%s》 第 %d 段</span><span>毛选书屋 · 卷一</span></footer></figure>
 <div class="qcard-acts">
-<button type="button" class="qcopy" id="qcard-copy">复制当前句</button>
-<button type="button" class="qcopy" id="qcard-theme">切换深松绿 / 宣纸白</button>
-<button type="button" class="qcopy qcopy-pri" id="qcard-png" data-umami-event="quote-export-png">导出高清 PNG 卡片</button>
+<button type="button" class="qicon" id="qcard-copy" title="复制当前句" aria-label="复制当前句"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg></button>
+<button type="button" class="qicon" id="qcard-theme" title="切换深松绿 / 宣纸白" aria-label="切换卡片底色：深松绿 / 宣纸白" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="fill"/></svg></button>
+<button type="button" class="qicon qicon-pri" id="qcard-png" title="导出高清 PNG 卡片" aria-label="导出高清 PNG 卡片" data-umami-event="quote-export-png"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg></button>
 </div><button id="return-quote" hidden>返回所选句子 ↓</button></div>
 <section><div class="qt-bar">
 <button class="qv on" type="button" data-v="all">全部 <span>%d</span></button>
@@ -1622,7 +1648,7 @@ document.querySelectorAll('.qv,.qt .fav').forEach(b=>b.addEventListener('click',
 document.addEventListener('DOMContentLoaded',syncQuote);
 function setTag(tg){
   activeTag=(tg===activeTag&&tg!=='all')?'all':tg;
-  tagBtns.forEach(function(b){var on=b.getAttribute('data-tag')===activeTag;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
+  tagBtns.forEach(function(b){var on=b.getAttribute('data-tag')===activeTag;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');if(on&&b.classList.contains('qt-tag-extra'))setMore(true);});
   document.querySelectorAll('#qtlist .qt').forEach(function(fig){
     fig.hidden=(activeTag!=='all'&&fig.getAttribute('data-tag')!==activeTag);
   });
@@ -1640,12 +1666,15 @@ document.getElementById('qtlist').addEventListener('click',function(e){
 if(copyCurBtn){
   copyCurBtn.addEventListener('click',function(){
     var text='「'+cur.t+'」\\n——《'+cur.w+'》第 '+cur.p+' 段';
-    function done(){var old=copyCurBtn.textContent;copyCurBtn.textContent='已复制';setTimeout(function(){copyCurBtn.textContent=old;},1600);}
+    function done(){copyCurBtn.classList.add('done');copyCurBtn.title='已复制';setTimeout(function(){copyCurBtn.classList.remove('done');copyCurBtn.title='复制当前句';},1600);}
     function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.top='-1000px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(ta);}
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fb);}else{fb();}
   });
 }
-document.getElementById('qcard-theme').addEventListener('click',function(){box.classList.toggle('is-paper');});
+document.getElementById('qcard-theme').addEventListener('click',function(){this.setAttribute('aria-pressed',String(box.classList.toggle('is-paper')));});
+var moreBtn=document.getElementById('qt-tag-more'),tagBar=document.getElementById('qt-tags-bar');
+function setMore(open){if(!moreBtn)return;tagBar.classList.toggle('show-all',open);moreBtn.setAttribute('aria-expanded',String(open));moreBtn.textContent=open?'收起':moreBtn.getAttribute('data-more');}
+if(moreBtn){moreBtn.hidden=false;tagBar.classList.add('has-more');moreBtn.addEventListener('click',function(){setMore(!tagBar.classList.contains('show-all'));});}
 document.getElementById('qcard-png').addEventListener('click',async function(){await document.fonts.load('36px BookSong');var paper=box.classList.contains('is-paper');var bg=paper?'#FAF8F3':'#18373d',fg=paper?'#1C1B19':'#F2EFE8',ln=paper?'#C5BFB1':'rgba(242,239,232,0.28)',acc=paper?'#af3526':'#E8B878';var W=1200,px=88,py=86,mw=W-px*2,lh=62,f='36px BookSong,serif';var tctx=document.createElement('canvas').getContext('2d');tctx.font=f;var lines=[],line='';Array.from('「'+cur.t+'」').forEach(function(ch){if(tctx.measureText(line+ch).width>mw&&line){lines.push(line);line=ch;}else line+=ch;});if(line)lines.push(line);var H=Math.max(520,py*2+lines.length*lh+130);var c=document.createElement('canvas');c.width=W;c.height=H;var ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=ln;ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.fillStyle=acc;ctx.fillRect(px,py-18,48,4);ctx.fillStyle=fg;ctx.font=f;ctx.textBaseline='top';lines.forEach(function(s,i){ctx.fillText(s,px,py+14+i*lh);});var fy=H-py-44;ctx.strokeStyle=ln;ctx.beginPath();ctx.moveTo(px,fy-22);ctx.lineTo(W-px,fy-22);ctx.stroke();ctx.fillStyle=fg;ctx.font='600 22px \"PingFang SC\",\"Microsoft YaHei\",sans-serif';ctx.fillText('《'+cur.w+'》 第 '+cur.p+' 段',px,fy);ctx.textAlign='right';ctx.font='18px monospace';ctx.fillText('毛选书屋 · 卷一',W-px,fy+3);var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='毛选书屋-'+cur.w+'-p'+cur.p+'.png';a.click();});
 })();</script>""" % (len(QUOTES["items"]), esc(q0["text"]), esc(q0["work"]), q0["para"], len(QUOTES["items"]), "".join(tag_btns), "".join(cards), json.dumps(q0["text"], ensure_ascii=False), json.dumps(q0["work"], ensure_ascii=False), q0["para"])
     write("quotes.html", page("摘金句", body, 0, "quotes", extra_head=QUOTES_CSS))

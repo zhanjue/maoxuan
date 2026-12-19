@@ -20,6 +20,7 @@
 .cc-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:3px;background:rgba(28,110,104,.12);color:var(--teal);font-size:11.5px;font-weight:600;vertical-align:1px}
 </style>
 <link rel="stylesheet" href="assets/edition.css?v=1218">
+<link rel="stylesheet" href="assets/refine.css?v=1219">
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
@@ -30,13 +31,16 @@
 <div class="wrap encyclopedia">
 <header class="front scene-concepts">
 <h1>查百科</h1><p>收录 20 个核心概念，以及 314 条原版注释中的人物、词条与年表。</p></header>
+<div class="enc-toolbar">
+<div class="enc-tabs" role="group" aria-label="切换百科视角">
+<button type="button" class="enc-tab on" data-enc="concepts" aria-pressed="true">核心概念（20）</button>
+<button type="button" class="enc-tab" data-enc="notes" aria-pressed="false">注释百科（人物 · 词条 · 年表）</button>
+</div>
 <div class="enc-filter-bar">
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
 <input id="enc-filter" class="enc-filter-input" type="search" placeholder="页内过滤概念、人物、词条或年份…" aria-label="页内过滤百科内容" autocomplete="off">
 <span id="enc-filter-hint" class="enc-filter-hint" aria-live="polite"></span>
 </div>
-<div class="enc-tabs" role="group" aria-label="切换百科视角">
-<button type="button" class="enc-tab on" data-enc="concepts">核心概念（20）</button>
-<button type="button" class="enc-tab" data-enc="notes">注释百科（人物 · 词条 · 年表）</button>
 </div>
 <div class="enc-pane on" id="enc-concepts">
 <div class="cat-pills" id="cat-pills" role="group" aria-label="按分类筛选概念"><button type="button" class="cat-pill on" data-cat="all" aria-pressed="true">全部（20）</button><button type="button" class="cat-pill" data-cat="认识论" aria-pressed="false">认识论（5）</button><button type="button" class="cat-pill" data-cat="思想方法" aria-pressed="false">思想方法（2）</button><button type="button" class="cat-pill" data-cat="革命理论" aria-pressed="false">革命理论（8）</button><button type="button" class="cat-pill" data-cat="党建" aria-pressed="false">党建（2）</button><button type="button" class="cat-pill" data-cat="军事" aria-pressed="false">军事（3）</button></div>
@@ -225,7 +229,7 @@ sw(location.hash==='#notes'?'notes':'concepts');
 </div>
 <footer class="footer"><div class="wrap"><div class="bd">
 <p><b>毛选书屋</b> · 依据人民出版社《毛泽东选集》第一卷（求是网电子文本）逐字收录；导读与释义为本站整理，段号为本站段落编号。</p>
-<p>纠错联络：1035775998 at qq.com</p>
+<p>全卷 18 篇著作 · 314 条原版注释　·　纠错联络：1035775998 at qq.com</p>
 </div></div></footer>
 <script src="assets/app.js?v=1002"></script>
 </body>
