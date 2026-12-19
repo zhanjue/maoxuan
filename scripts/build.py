@@ -255,7 +255,7 @@ def page(title, body, depth, active="", extra_head=""):
         if title == "怎么读":
             page_assets += '\n<link rel="stylesheet" href="assets/guide.css?v=1219"><script defer src="assets/guide.js?v=1219"></script>'
         body = body.replace('<header class="front', f'<header class="front scene-{active}', 1)
-    page_assets += f'\n<link rel="stylesheet" href="{p}assets/refine.css?v=12194">'
+    page_assets += f'\n<link rel="stylesheet" href="{p}assets/refine.css?v=12195">'
     umami = (
         '\n<script defer src="https://cloud.umami.is/script.js" data-website-id="%s"></script>' % UMAMI_WEBSITE_ID
         if UMAMI_WEBSITE_ID else ""
@@ -1336,7 +1336,6 @@ def starter_section():
     return """<section class="guide-sec" id="starter">
 <h2>新手入门<span>四篇 · 约一小时</span></h2>
 <p class="desc">分清敌友，逆风扎根，再抓准关键。每一步先读问题，带着自己的回答去看原文。</p>
-%s
 <div class="starter-ladder">
 <article class="starter-rung">
 <div class="starter-rung-hd">
@@ -1378,20 +1377,7 @@ def starter_section():
 </div>
 </article>
 </div>
-</section>""" % starter_route()
-
-
-def starter_route():
-    """四篇入门路线：序号 + 连线 + 每篇时长，时长与篇目页同一算法。"""
-    stops = [("v1-001", "第一步"), ("v1-007", "第二步"), ("v1-006", "第二步"), ("v1-017", "第三步")]
-    by_id = {w["id"]: w for w in WORKS}
-    total = sum(read_minutes(by_id[i]["charCount"]) for i, _ in stops)
-    items = "".join(
-        f'<li><a href="works/{wid}.html"><i>{n}</i><small>{step}</small>'
-        f'<strong>{esc(by_id[wid]["title"])}</strong><span>约 {read_time(by_id[wid]["charCount"])}</span></a></li>'
-        for n, (wid, step) in enumerate(stops, 1))
-    return (f'<div class="starter-route"><ol aria-label="入门四篇路线">{items}</ol>'
-            f'<p class="starter-route-sum">四篇合计约 {fmt_minutes(total)}，按顺序读，每篇读完再往下走。</p></div>')
+</section>"""
 
 
 def lookup_section():
