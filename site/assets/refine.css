@@ -229,10 +229,6 @@ header.front.scene-quotes:after{background-position:right 60%}
 .read-guide .threads .fold{margin-top:-2px}
 .read-guide .threads .fold-body{padding-top:6px}
 .read-guide .threads .fold .thread-logic{padding-bottom:2px}
-/* 新手入门「走法」：标签与按钮同一行，展开后长句另起 */
-.read-guide .starter-row-go{align-items:start}
-.read-guide .starter-row-go .starter-tag{line-height:28px}
-.read-guide .starter-row-go .fold-body{padding-top:6px}
 /* 相关概念：同用墨绿 */
 .read-guide .threads details:not(.fold)>summary{color:var(--pick)}
 .read-guide .threads details:not(.fold){interpolate-size:allow-keywords}
