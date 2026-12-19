@@ -311,8 +311,8 @@ for _sec in ("top-down", "starter", "lookup", "map18", "shijian"):
         errors.append("怎么读页缺板块锚点 #%s" % _sec)
 if ph.count('class="starter-rung"') != 3:
     errors.append("怎么读页新手入门阶梯渲染了 %d 步（预期 3 步）" % ph.count('class="starter-rung"'))
-if ph.count('class="lookup-card"') != 6:
-    errors.append("怎么读页遇事翻哪篇渲染了 %d 张卡（预期 6 张）" % ph.count('class="lookup-card"'))
+if ph.count('class="lookup-card"') != 8:
+    errors.append("怎么读页遇事翻哪篇渲染了 %d 张卡（预期 8 张）" % ph.count('class="lookup-card"'))
 if ph.count('class="map-item"') != len(works):
     errors.append("怎么读页全景地图渲染了 %d 篇（预期 %d 篇）" % (ph.count('class="map-item"'), len(works)))
 # 这一节是独立的一段「先读这四篇」，不做「自上而下 / 自下而上」的切换，
