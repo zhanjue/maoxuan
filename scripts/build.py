@@ -1068,41 +1068,42 @@ def para_of(title, n):
 def tool_section(depth=0):
     """同一批矛盾在不同阶段，主要的那一对会变。每一格都落到原文：下面几段能按格点亮。"""
     p = "../" * depth
-    quotes = []
-    for q in TOOL_QUOTES:
-        title = q.get("work", "矛盾论")
-        wid = WORK_BY_TITLE[title]["id"]
-        quotes.append("""<a class="quote yj-q" data-for="%s" href="%sworks/%s.html#p%d"><div class="qt">%s</div><div class="qm"><span>《%s》第 %d 段 ↗</span><span>%s</span></div></a>""" % (
-            ",".join(q["for"]), p, wid, q["para"], quote_snippet(para_of(title, q["para"]), q["kw"], 52),
-            esc(title), q["para"], esc(q["note"])))
-    html = """<div class="section" id="maodun" style="border-top:1px solid var(--line);margin-top:44px;padding-top:30px">
+    tabs, panels = [], []
+    for row in TOOL_SCENES:
+        k = row["key"]
+        tabs.append(f'<a href="#{k}" aria-controls="{k}">{row["name"]}</a>')
+        refs = []
+        primary = None
+        for q in TOOL_QUOTES:
+            if k not in q["for"]:
+                continue
+            title, n = q["work"], q["para"]
+            url = f'{p}works/{WORK_BY_TITLE[title]["id"]}.html#p{n}'
+            link = f'<a href="{url}">《{title}》第 {n} 段 ↗</a>'
+            snippet = quote_snippet(para_of(title, n), q["kw"], 46)
+            refs.append(f'<p>{snippet}<br>{link}</p>')
+            if n == row["para"] and title == "矛盾论":
+                primary = link
+        assert primary, k
+        left, right = row["sides"]
+        panels.append(f"""<article id="{k}" class="md-panel">
+<div class="md-caption">{row["tag"]}</div>
+<h3>{row["question"]}</h3>
+<div class="md-pair"><strong>{left}</strong><span>↔</span><strong>{right}</strong></div>
+<p>{row["change"]}</p>
+<aside><b>今天怎么用 · 本站举例</b>{row["use"]}</aside>
+<div class="md-links">{primary}</div>
+<details><summary>展开原文依据（{len(refs)} 段）</summary>
+<div class="md-refs">{"".join(refs)}</div></details>
+</article>""")
+    return f"""<div id="maodun" class="md-study">
 <h2>各阶段的主要矛盾</h2>
-<p class="desc">按《矛盾论》第四节原话拆成 5 种情形。点击切换，下方同步列出对应原文。</p>
-<div class="tool-legend">
-<span class="k"><span class="sw" style="background:var(--cloth)"></span><b>主要矛盾</b> 决定本阶段性质</span>
-<span class="k"><span class="sw" style="background:#C8C5BB"></span><b>次要矛盾</b> 暂时让位、并未消失</span>
-<span class="k"><span class="sw" style="background:#fff;border:1px solid var(--cloth)"></span><b>主要方面</b> 矛盾内部占上风的一方</span>
-</div>
-<div class="tool-stage">
-<div class="tool-tabs" id="tabs"></div>
-<div id="scene"></div>
-</div>
-<div class="tool-explain" id="explain"></div>
-<div class="tool-quote">《矛盾论》第四节：「任何过程如果有多数矛盾存在的话，其中必定有一种是主要的，起着领导的、决定的作用，其他则处于次要和服从的地位。」<a href="%sworks/@MD@.html#p65" style="color:var(--teal);text-decoration:none">第 65 段 ↗</a></div>
-<details class="notes-toggle" style="margin:14px 0 24px"><summary>文献校注 3 条（分期口径与年份说明）</summary>
-<div class="tool-fn" style="margin-top:12px">
-<p id="fn1"><b>注 1　为何不按「大革命 / 土地革命 / 抗战」分期。</b>那是通行党史分期，非《矛盾论》原文分法。本卷卡片严格照原文，党史分期口径见《中国共产党历史》第一卷与《中国共产党简史》。</p>
-<p id="fn2"><b>注 2　1931、1935、1937 年份口径差异。</b>第 61 段以「目前的中日战争」（1937）为例，未提 1931 与 1935；通行党史写九一八（1931）后民族矛盾上升、华北事变（1935）后成主要矛盾，本库不将通行表述混作原文判断。</p>
-<p id="fn3"><b>注 3　「帝国主义和封建阶级的同盟」与「北洋军阀」。</b>第 62 段原文用「同盟」涵盖大革命与十年土地革命战争两段，教科书所称北洋军阀是封建阶级当时的具体代表，本站从原文。</p>
-</div></details>
-<div class="yj" id="yuju-wrap">
-<h2>原文依据</h2>
-<p class="desc" id="yuju-cap">以下为当前情形对应的原文，点段号可回正文核对。</p>
-<div id="yuju">%s</div>
-</div>
-</div>""" % (p, "".join(quotes))
-    html = html.replace("@MD@", WORK_BY_TITLE["矛盾论"]["id"])
-    return html + '<script>window.__TOOL__=%s;</script>' % json.dumps(TOOL_SCENES, ensure_ascii=False)
+<p>事情一多，先问哪一对矛盾牵动全局。局势变了，再看它还排不排在第一位。</p>
+<nav aria-label="切换矛盾情形">{"".join(tabs)}</nav>
+{"".join(panels)}
+<blockquote>「任何过程如果有多数矛盾存在的话，其中必定有一种是主要的，起着领导的、决定的作用，其他则处于次要和服从的地位。」<a href="{p}works/v1-018.html#p65">《矛盾论》第 65 段 ↗</a></blockquote>
+<small>按《矛盾论》的论述整理。中间三项是不同条件下的情形，不按年份划分。</small>
+</div>"""
 
 
 def build_tool():
@@ -1110,7 +1111,7 @@ def build_tool():
     body = """<div class="wrap" style="padding-top:40px">
 <div class="crumb" style="font-size:14px;color:var(--ink-3)"><a href="index.html" style="color:var(--ink-3);text-decoration:none">首页</a> / <a href="pyramid.html" style="color:var(--ink-3);text-decoration:none">怎么读</a> / 各阶段的主要矛盾</div>
 %s
-</div>""" % tool_section().replace(' style="border-top:1px solid var(--line);margin-top:44px;padding-top:30px"', '')
+</div>""" % tool_section()
     write("tool-maodun.html", page("各阶段的主要矛盾", body, 0, "pyramid"))
 
 
@@ -1119,58 +1120,26 @@ def build_tool():
 # 每一格的 main / secondary / egs 都能在该段原文里找到对应词句；找不到的就不写，
 # 宁可让「次要矛盾」空着，用 secnote 说明原文没列——不拿通行的史学叙述来填空。
 TOOL_SCENES = [
-    {"key": "a", "name": "根本矛盾 · 贯穿全程", "group": "中国 · 根本矛盾与三种情形",
-     "phase": "《矛盾论》第 45 段",
-     "tag": "根本矛盾 · 性质不变的那一层",
-     "main": "反帝反封建的民主革命　对　半殖民地半封建的旧中国",
-     "sides": ["反帝反封建的民主革命", "半殖民地半封建的旧中国"], "aspectMain": "",
-     "secondary": [],
-     "secnote": "原文写明这一层贯穿整个民主革命过程，不随阶段换人；下面三格才随局势切换。",
-     "change": "二十多年历经辛亥革命、大革命、土地革命到抗战，阶段不断切换，反帝反封建的根本性质没变。",
-     "egs": [],
-     "note": "先记住这一层底线：下面三格讲的主要矛盾都是阶段性的，根本矛盾从头到尾没变。",
-     "fn": "1"},
-    {"key": "b", "name": "情形一 · 侵略战争", "group": "中国 · 根本矛盾与三种情形",
-     "phase": "《矛盾论》第 61 段",
-     "main": "帝国主义　对　中国",
-     "sides": ["帝国主义", "中国（内部各阶级暂时团结）"], "aspectMain": "",
-     "secondary": ["国内各阶级的一切矛盾", "封建制度和人民大众的矛盾"],
-     "secnote": "国内矛盾暂时降到次要和服从地位，让位不等于消失。",
-     "change": "帝国主义发动直接侵略战争时，除叛国分子外，国内各阶级暂时团结起来举行民族战争。",
-     "egs": ["鸦片战争（一八四○）", "中日战争（一八九四）", "义和团战争（一九○○）", "目前的中日战争（一九三七）"],
-     "note": "外敌入侵时，民族矛盾压倒一切国内矛盾。",
-     "fn": "2"},
-    {"key": "c", "name": "情形二 · 温和压迫", "group": "中国 · 根本矛盾与三种情形",
-     "phase": "《矛盾论》第 62 段",
-     "main": "人民大众　对　帝国主义和封建阶级的同盟",
-     "sides": ["帝国主义和封建阶级的同盟", "人民大众"], "aspectMain": "",
-     "secondary": [],
-     "secnote": "原文未逐条列次要矛盾，指出帝国主义间接援助反动派，使国内矛盾特别尖锐。",
-     "change": "帝国主义改用政治、经济、文化压迫，统治阶级向其投降结盟，人民大众以国内战争反抗这一同盟。",
-     "egs": ["辛亥革命战争", "一九二四年至一九二七年的革命战争", "一九二七年以后的十年土地革命战争", "军阀战争"],
-     "note": "帝国主义不直接出兵、靠扶持国内反动派统治时，主要矛盾落在国内。",
-     "fn": "3"},
-    {"key": "d", "name": "情形三 · 阵线分裂", "group": "中国 · 根本矛盾与三种情形",
-     "phase": "《矛盾论》第 63 段",
-     "main": "外国帝国主义和国内反动派　对　人民大众",
-     "sides": ["外国帝国主义和国内反动派", "人民大众"], "aspectMain": "",
-     "secondary": [],
-     "secnote": "原文未逐条列举，只说明其他矛盾受这一对主要矛盾规定和影响。",
-     "change": "国内革命威胁到帝国主义根本利益时，帝国主义便分化革命阵线或直接武装干涉，两边公开站成两极。",
-     "egs": ["十月革命后武装干涉俄国", "一九二七年蒋介石叛变"],
-     "note": "原文举的两个例子分别对应「武装干涉」与「分化阵线」。",
-     "fn": ""},
-    {"key": "e", "name": "对照 · 资本主义社会", "group": "《矛盾论》原例（对照）",
-     "phase": "《矛盾论》第 59 段",
-     "tag": "主要矛盾 · 原文对照例",
-     "main": "无产阶级　对　资产阶级",
-     "sides": ["资产阶级", "无产阶级"], "aspectMain": "资产阶级",
-     "secondary": ["残存的封建阶级和资产阶级", "农民小资产者和资产阶级", "无产阶级和农民小资产者", "自由资产阶级和垄断资产阶级", "资产阶级民主主义和法西斯主义", "资本主义国家相互间", "帝国主义和殖民地"],
-     "secnote": "以上七对均由原文第 59 段列出，全部受主要矛盾规定和影响。",
-     "change": "先定主要矛盾（无产阶级对资产阶级），再看矛盾主要方面（资产阶级占上风），由此决定社会性质。",
-     "egs": [],
-     "note": "这是原文拿来作对照的参照系，说明「主要矛盾规定其他矛盾」。",
-     "fn": ""},
+    {"key":"a", "para":45, "name":"根本矛盾", "tag":"贯穿全程 · 根本矛盾", "question":"局势几次转变，什么一直没变？",
+     "sides":["反帝反封建的民主革命","半殖民地半封建的旧中国"],
+     "change":"从辛亥革命到抗日战争，各阶段面对的迫切问题不同。贯穿这一过程的，仍是反帝反封建的民主革命。要分清整个过程的性质和眼下先解决的问题。",
+     "use":"想读懂一本书，起初可能卡在生词，后来卡在论证。目标没变，读法却得从查词换成梳理推理过程。"},
+    {"key":"b", "para":61, "name":"侵略战争", "tag":"情形一 · 主要矛盾", "question":"为什么原本对立的力量会暂时联合？",
+     "sides":["发动侵略战争的帝国主义","遭受侵略的国家"],
+     "change":"以抗日战争为例，直接侵略使民族矛盾上升为主要矛盾。国内各阶级之间的矛盾暂时退居次要地位，仍然存在。",
+     "use":"两组人还在争下周的排期，网站突然打不开了。先一起恢复服务，事后再谈排期。暂停争论并不说明分歧已经解决。"},
+    {"key":"c", "para":62, "name":"间接压迫", "tag":"情形二 · 主要矛盾", "question":"外部势力没有直接出兵，为什么国内冲突反而更尖锐？",
+     "sides":["人民大众","帝国主义和封建阶级的同盟"],
+     "change":"原文说的「温和」是相对直接战争而言。帝国主义通过政治、经济、文化等手段施压，并间接支持国内反动派，人民大众直接面对的是内外势力结成的同盟。",
+     "use":"客户要求降价，为什么最后只有一线员工加班？沿着报价、考核和排班往回查，找出哪条内部规则把成本转给了他们。"},
+    {"key":"d", "para":63, "name":"阵线分裂", "tag":"情形三 · 主要矛盾", "question":"原来站在一起的人，为什么会分开？",
+     "sides":["外国帝国主义和国内反动派","人民大众"],
+     "change":"当国内革命威胁到帝国主义及其代理人的根本利益时，帝国主义可能分化革命阵线，也可能直接武装干涉。原先交错的力量，公开站到了两端。",
+     "use":"大家都赞成合并流程，一谈审批权归谁，意见就分开了。把谁失去权限、谁增加责任列出来，再看原来的共识能不能维持。"},
+    {"key":"e", "para":59, "name":"对照例", "tag":"资本主义社会 · 主要矛盾与主要方面", "question":"哪一对最关键，和哪一方占主导，有何不同？",
+     "sides":["无产阶级","资产阶级"],
+     "change":"第 59 段列出另外七对矛盾，说明它们都受这对主要矛盾规定或影响。再往里看，在资本主义社会中，资产阶级居于支配地位，这是矛盾的主要方面。",
+     "use":"订单积压时，先看关键冲突是否在订单量和产能之间。再查是订单突然增加，还是设备停机使产能下降。两种情况，优先做的事就不同。"},
 ]
 
 # 原文依据：篇名 + 段号 + 摘句关键词 + 对应哪一格（a–e 见 TOOL_SCENES 的 key）。
@@ -1825,85 +1794,28 @@ APP_JS = r"""
     }
   }
   // 矛盾论工具
-  if (window.__TOOL__) {
-    var scenes = window.__TOOL__, tabs = document.getElementById('tabs'), stage = document.getElementById('scene'), ex = document.getElementById('explain');
-    function esc(s){ var d = document.createElement('div'); d.textContent = (s == null ? '' : s); return d.innerHTML; }
-    // 阶段文案里要挂脚注时，scene.fn 给注号，跳页末「注 1 / 注 2」
-    function fnRef(s) {
-      if (!s.fn) return '';
-      var n = esc(s.fn);
-      return ' <a class="fn-ref" href="#fn' + n + '" title="见注 ' + n + '">注 ' + n + '</a>';
-    }
-    function render(i) {
-      var s = scenes[i];
-      // 按 group 分块：每块＝组名 + 该组按钮。之前把组名与按钮平铺在同一层，
-      // flex 折行时组名会和上一组按钮混排（「《矛盾论》原例」飘到中国阶段按钮右边）
-      var groups = [], idx = {}, tb = [];
-      scenes.forEach(function(x, j){
-        if (!(x.group in idx)) { idx[x.group] = groups.length; groups.push({ name: x.group, items: [] }); }
-        groups[idx[x.group]].items.push({ scene: x, i: j });
+  const study = document.getElementById('maodun');
+  if (study && study.matches('.md-study')) {
+    const choices = [...study.querySelectorAll('nav a')];
+    function showScene(hash) {
+      const current = choices.find(a => a.hash === hash) || choices[0];
+      choices.forEach(a => {
+        a.setAttribute('aria-current', String(a === current));
+        document.getElementById(a.getAttribute('aria-controls')).hidden = a !== current;
       });
-      tb = groups.map(function(g){
-        return '<span class="tool-tab-group"><span class="tool-tab-grp">' + esc(g.name) + '</span>'
-          + g.items.map(function(o){
-              return '<button type="button" data-i="' + o.i + '" class="tool-tab' + (o.i === i ? ' on' : '') + '">' + esc(o.scene.name) + '</button>';
-            }).join('') + '</span>';
-      });
-      tabs.innerHTML = tb.join('');
-      Array.prototype.forEach.call(tabs.querySelectorAll('button'), function(b){
-        b.addEventListener('click', function(){ render(+b.getAttribute('data-i')); tabs.querySelector('.on').focus({preventScroll:true}); });
-      });
-      var sideChips = s.sides.map(function(x){
-        var m = s.aspectMain && x === s.aspectMain;
-        return '<span class="md-chip' + (m ? ' md-chip-main' : '') + '">' + esc(x) + (m ? '<em>矛盾主要方面</em>' : '') + '</span>';
-      }).join('<span class="md-vs">对</span>');
-      // 原文举的例子单独成行，用原文的年份写法（「一八四○」），不换成通行纪年
-      var egs = (s.egs && s.egs.length)
-        ? '<div class="md-egs"><span class="lb">原文举的例子</span>' +
-          s.egs.map(function(x){ return '<span class="eg">' + esc(x) + '</span>'; }).join('') + '</div>'
-        : '';
-      // 原文没逐条列次要矛盾的那几格，就空着并说明；不拿史学叙述来填空
-      var secBox = s.secondary.length
-        ? '<div class="md-sec">' + s.secondary.map(function(x){
-            return '<div class="md-sec-card">' + esc(x) + '</div>';
-          }).join('') + '</div>' +
-          '<div class="md-sec-note">' + esc(s.secnote || '次要矛盾 · 被主要矛盾规定和影响，随阶段相互转化') + '</div>'
-        : '<div class="md-sec md-sec-empty"><div class="md-sec-hd">次要矛盾 · 原文未逐条列出</div>' +
-          '<div class="md-sec-tx">' + esc(s.secnote || '') + '</div></div>';
-      stage.innerHTML =
-        '<div class="md-phase">' + esc(s.phase) + '</div>' +
-        '<div class="md-grid">' +
-          '<div class="md-main">' +
-            '<div class="md-tag">' + esc(s.tag || '主要矛盾 · 现阶段谁说话算数') + '</div>' +
-            '<div class="md-title">' + esc(s.main) + '</div>' +
-            '<div class="md-sides">矛盾双方　' + sideChips + '</div>' +
-            egs +
-          '</div>' +
-          secBox +
-        '</div>' +
-        '<div class="tool-change"><b>变的是什么</b>' + esc(s.change) + fnRef(s) + '</div>';
-      ex.innerHTML = '<b>读法</b>　' + esc(s.note);
-      syncQuotes(s.key);
     }
-    // 阶段 ↔ 原文依据联动：只显示当前这一格对应的原文依据，去掉满屏压暗卡片的视觉干扰
-    function syncQuotes(key) {
-      var box = document.getElementById('yuju');
-      if (!box) return;
-      var n = 0;
-      Array.prototype.forEach.call(box.querySelectorAll('.yj-q'), function(q){
-        var hit = (q.getAttribute('data-for') || '').split(',').indexOf(key) >= 0;
-        q.hidden = !hit;
-        q.classList.toggle('on', hit);
-        if (hit) n++;
-      });
-      var cap = document.getElementById('yuju-cap');
-      if (cap) cap.textContent = '已筛出对应原文 ' + n + ' 段，点段号回原文核对。';
-    }
-    var start = 0, hashKey = (location.hash || '').replace('#', '');
-    if (hashKey) {
-      scenes.forEach(function(x, j){ if (x.key === hashKey) start = j; });
-    }
-    render(start);
+    choices.forEach(a => a.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      history.replaceState(null, '', a.hash);
+      showScene(a.hash);
+    }));
+    showScene(location.hash);
+    if (choices.some(a => a.hash === location.hash)) study.scrollIntoView();
+    window.addEventListener('hashchange', () => {
+      showScene(location.hash);
+      if (choices.some(a => a.hash === location.hash)) study.scrollIntoView();
+    });
   }
 
   // 原版注释：点正文里的〔N〕就地展开那条注释，不跳页底。

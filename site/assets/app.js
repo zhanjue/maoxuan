@@ -98,85 +98,28 @@
     }
   }
   // 矛盾论工具
-  if (window.__TOOL__) {
-    var scenes = window.__TOOL__, tabs = document.getElementById('tabs'), stage = document.getElementById('scene'), ex = document.getElementById('explain');
-    function esc(s){ var d = document.createElement('div'); d.textContent = (s == null ? '' : s); return d.innerHTML; }
-    // 阶段文案里要挂脚注时，scene.fn 给注号，跳页末「注 1 / 注 2」
-    function fnRef(s) {
-      if (!s.fn) return '';
-      var n = esc(s.fn);
-      return ' <a class="fn-ref" href="#fn' + n + '" title="见注 ' + n + '">注 ' + n + '</a>';
-    }
-    function render(i) {
-      var s = scenes[i];
-      // 按 group 分块：每块＝组名 + 该组按钮。之前把组名与按钮平铺在同一层，
-      // flex 折行时组名会和上一组按钮混排（「《矛盾论》原例」飘到中国阶段按钮右边）
-      var groups = [], idx = {}, tb = [];
-      scenes.forEach(function(x, j){
-        if (!(x.group in idx)) { idx[x.group] = groups.length; groups.push({ name: x.group, items: [] }); }
-        groups[idx[x.group]].items.push({ scene: x, i: j });
+  const study = document.getElementById('maodun');
+  if (study && study.matches('.md-study')) {
+    const choices = [...study.querySelectorAll('nav a')];
+    function showScene(hash) {
+      const current = choices.find(a => a.hash === hash) || choices[0];
+      choices.forEach(a => {
+        a.setAttribute('aria-current', String(a === current));
+        document.getElementById(a.getAttribute('aria-controls')).hidden = a !== current;
       });
-      tb = groups.map(function(g){
-        return '<span class="tool-tab-group"><span class="tool-tab-grp">' + esc(g.name) + '</span>'
-          + g.items.map(function(o){
-              return '<button type="button" data-i="' + o.i + '" class="tool-tab' + (o.i === i ? ' on' : '') + '">' + esc(o.scene.name) + '</button>';
-            }).join('') + '</span>';
-      });
-      tabs.innerHTML = tb.join('');
-      Array.prototype.forEach.call(tabs.querySelectorAll('button'), function(b){
-        b.addEventListener('click', function(){ render(+b.getAttribute('data-i')); tabs.querySelector('.on').focus({preventScroll:true}); });
-      });
-      var sideChips = s.sides.map(function(x){
-        var m = s.aspectMain && x === s.aspectMain;
-        return '<span class="md-chip' + (m ? ' md-chip-main' : '') + '">' + esc(x) + (m ? '<em>矛盾主要方面</em>' : '') + '</span>';
-      }).join('<span class="md-vs">对</span>');
-      // 原文举的例子单独成行，用原文的年份写法（「一八四○」），不换成通行纪年
-      var egs = (s.egs && s.egs.length)
-        ? '<div class="md-egs"><span class="lb">原文举的例子</span>' +
-          s.egs.map(function(x){ return '<span class="eg">' + esc(x) + '</span>'; }).join('') + '</div>'
-        : '';
-      // 原文没逐条列次要矛盾的那几格，就空着并说明；不拿史学叙述来填空
-      var secBox = s.secondary.length
-        ? '<div class="md-sec">' + s.secondary.map(function(x){
-            return '<div class="md-sec-card">' + esc(x) + '</div>';
-          }).join('') + '</div>' +
-          '<div class="md-sec-note">' + esc(s.secnote || '次要矛盾 · 被主要矛盾规定和影响，随阶段相互转化') + '</div>'
-        : '<div class="md-sec md-sec-empty"><div class="md-sec-hd">次要矛盾 · 原文未逐条列出</div>' +
-          '<div class="md-sec-tx">' + esc(s.secnote || '') + '</div></div>';
-      stage.innerHTML =
-        '<div class="md-phase">' + esc(s.phase) + '</div>' +
-        '<div class="md-grid">' +
-          '<div class="md-main">' +
-            '<div class="md-tag">' + esc(s.tag || '主要矛盾 · 现阶段谁说话算数') + '</div>' +
-            '<div class="md-title">' + esc(s.main) + '</div>' +
-            '<div class="md-sides">矛盾双方　' + sideChips + '</div>' +
-            egs +
-          '</div>' +
-          secBox +
-        '</div>' +
-        '<div class="tool-change"><b>变的是什么</b>' + esc(s.change) + fnRef(s) + '</div>';
-      ex.innerHTML = '<b>读法</b>　' + esc(s.note);
-      syncQuotes(s.key);
     }
-    // 阶段 ↔ 原文依据联动：只显示当前这一格对应的原文依据，去掉满屏压暗卡片的视觉干扰
-    function syncQuotes(key) {
-      var box = document.getElementById('yuju');
-      if (!box) return;
-      var n = 0;
-      Array.prototype.forEach.call(box.querySelectorAll('.yj-q'), function(q){
-        var hit = (q.getAttribute('data-for') || '').split(',').indexOf(key) >= 0;
-        q.hidden = !hit;
-        q.classList.toggle('on', hit);
-        if (hit) n++;
-      });
-      var cap = document.getElementById('yuju-cap');
-      if (cap) cap.textContent = '已筛出对应原文 ' + n + ' 段，点段号回原文核对。';
-    }
-    var start = 0, hashKey = (location.hash || '').replace('#', '');
-    if (hashKey) {
-      scenes.forEach(function(x, j){ if (x.key === hashKey) start = j; });
-    }
-    render(start);
+    choices.forEach(a => a.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      history.replaceState(null, '', a.hash);
+      showScene(a.hash);
+    }));
+    showScene(location.hash);
+    if (choices.some(a => a.hash === location.hash)) study.scrollIntoView();
+    window.addEventListener('hashchange', () => {
+      showScene(location.hash);
+      if (choices.some(a => a.hash === location.hash)) study.scrollIntoView();
+    });
   }
 
   // 原版注释：点正文里的〔N〕就地展开那条注释，不跳页底。
