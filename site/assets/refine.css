@@ -177,10 +177,10 @@
 @media(max-width:760px){.qt-tag-more{min-height:38px}}
 
 /* ---------- 四页卷首：植物版画（约 3:1，植物在右），左侧与上下边缘淡入宣纸底 ---------- */
-.front.scene-pyramid{--scene:url(banner-pyramid.webp)}
-.front.scene-works{--scene:url(banner-works.webp)}
-.front.scene-concepts{--scene:url(banner-concepts.webp)}
-.front.scene-quotes{--scene:url(banner-quotes.webp)}
+.front.scene-pyramid{--scene:url(banner-kuangye-pyramid.webp)}
+.front.scene-works{--scene:url(banner-kuangye-works.webp)}
+.front.scene-concepts{--scene:url(banner-kuangye-concepts.webp)}
+.front.scene-quotes{--scene:url(banner-kuangye-quotes.webp)}
 header.front[class*=scene-]:before{display:none}
 header.front[class*=scene-]:after,
 .read-guide header.front.scene-pyramid:after{
@@ -203,3 +203,8 @@ header.front.scene-quotes:after{background-position:right 60%}
 /* ---------- 首页「今日一篇」：卡片底部换稻穗小景，稻穗在右下，上缘与左缘淡入卡片底色 ---------- */
 .daily::after{aspect-ratio:1100/420;background:url(daily-rice.webp) right bottom/100% auto no-repeat;mix-blend-mode:multiply;
  mask-image:linear-gradient(transparent,#000 42%),linear-gradient(90deg,transparent,#000 40%);-webkit-mask-composite:source-in;mask-composite:intersect}
+/* 手机端读原文、查百科：松枝竹叶在距顶 80px 前淡尽，不压说明行 */
+@media(max-width:760px){
+ header.front.scene-works:after,header.front.scene-concepts:after{height:80px;
+  mask-image:linear-gradient(90deg,transparent 0,#000 55%),linear-gradient(#000 0,#000 30%,transparent 100%)}
+}

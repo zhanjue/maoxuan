@@ -255,7 +255,7 @@ def page(title, body, depth, active="", extra_head=""):
         if title == "怎么读":
             page_assets += '\n<link rel="stylesheet" href="assets/guide.css?v=1219"><script defer src="assets/guide.js?v=1219"></script>'
         body = body.replace('<header class="front', f'<header class="front scene-{active}', 1)
-    page_assets += f'\n<link rel="stylesheet" href="{p}assets/refine.css?v=12196">'
+    page_assets += f'\n<link rel="stylesheet" href="{p}assets/refine.css?v=12197">'
     umami = (
         '\n<script defer src="https://cloud.umami.is/script.js" data-website-id="%s"></script>' % UMAMI_WEBSITE_ID
         if UMAMI_WEBSITE_ID else ""
@@ -1671,7 +1671,7 @@ function cardOpts(shape){var sel=document.querySelector('.qt.selected');return {
 document.getElementById('qcard-png').addEventListener('click',function(){window.QuoteCard&&QuoteCard.exportCard(cardOpts('portrait'));});
 document.getElementById('qcard-sq').addEventListener('click',function(){window.QuoteCard&&QuoteCard.exportCard(cardOpts('square'));});
 })();</script>""" % (len(QUOTES["items"]), esc(q0["text"]), esc(q0["work"]), q0["para"], len(QUOTES["items"]), "".join(tag_btns), "".join(cards), json.dumps(q0["text"], ensure_ascii=False), json.dumps(q0["work"], ensure_ascii=False), q0["para"])
-    write("quotes.html", page("摘金句", body, 0, "quotes", extra_head=QUOTES_CSS + '\n<script defer src="assets/quote-card.js?v=12194"></script>'))
+    write("quotes.html", page("摘金句", body, 0, "quotes", extra_head=QUOTES_CSS + '\n<script defer src="assets/quote-card.js?v=12197"></script>'))
 
 # ---------- 9. 检索页 ----------
 def build_search():

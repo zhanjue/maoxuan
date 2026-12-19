@@ -2,7 +2,7 @@
    逻辑尺寸 1080×1440（竖版）或 1080×1080（方图），按 2 倍像素比输出。
    字体只用站内 BookSong（heading/serif 子集），绘制前等字体加载完。 */
 (() => {
-  const PLANTS = ['banner-pyramid', 'banner-works', 'banner-concepts', 'banner-quotes']
+  const PLANTS = ['banner-kuangye-pyramid', 'banner-kuangye-works', 'banner-kuangye-concepts', 'banner-kuangye-quotes']
   const URL_TEXT = 'maoxuan1.pages.dev'
   const THEMES = {
     paper: { bg: '#f6f0e2', bg2: '#efe6d2', ink: '#1f2a2a', grey: '#6d6a60', key: '#ad3122', rule: '#c9bfa8', url: '#8a8476', plant: null, plantAlpha: .2, dot: '#5a4a2a' },
