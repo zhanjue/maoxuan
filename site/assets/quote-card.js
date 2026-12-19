@@ -1,11 +1,11 @@
-/* 摘金句分享卡：六种样式 × 竖版 1080×1440 / 方图 1080×1080，导出按 2 倍像素比。
+/* 摘金句分享卡：七种样式 × 竖版 1080×1440 / 方图 1080×1080，导出按 2 倍像素比。
    字体只用站内 BookSong（heading 700 / serif 400 子集），绘制前等字体加载完。
    保存：电脑上复制图片到剪贴板；手机上调起系统分享，不支持时弹出大图提示长按保存。 */
 (() => {
   const URL_TEXT = 'maoxuan1.pages.dev'
   const PLANTS = ['banner-kuangye-pyramid', 'banner-kuangye-works', 'banner-kuangye-concepts', 'banner-kuangye-quotes']
   const RED = '#b13222'
-  const STYLES = ['paper', 'dark', 'bookmark', 'seal', 'sun', 'rubbing']
+  const STYLES = ['paper', 'dark', 'clay', 'bookmark', 'seal', 'sun', 'rubbing']
   const NO_START = '，。、；：？！」』）”’》〉…—·,.;:?!)'
   const NO_END = '「『（“‘《〈('
   const root = (document.currentScript && document.currentScript.src.replace(/[^/]*$/, '')) || 'assets/'
@@ -202,10 +202,12 @@
     ctx.font = '400 30px BookSong'; ctx.fillText(`《${o.work}》第 ${o.para} 段`, W / 2, y + 48)
   }
 
-  // ---------- 六种样式 ----------
+  // ---------- 七种样式 ----------
   const draw = {
-    async paper(ctx, W, H, o, dark) {
-      const th = dark
+    async paper(ctx, W, H, o, tone) {
+      const th = tone === 'clay'
+        ? { c1: '#bb402a', c2: '#92281d', dot: '#fcd2ac', ink: '#fff8eb', key: '#ffda93', grey: '#ffead5', rule: '#e5a67e', url: '#ffdfbe', plant: '#ffcb89', a: .24 }
+        : tone === 'dark'
         ? { c1: '#152d32', c2: '#10252a', dot: '#e9dfc6', ink: '#f2efe8', key: '#e8b878', grey: '#c9d2ce', rule: 'rgba(232,184,120,.55)', url: '#9fb1ac', plant: '#e6c98e', a: .3 }
         : { c1: '#f6f0e2', c2: '#efe6d2', dot: '#5a4a2a', ink: '#1f2a2a', key: '#ad3122', grey: '#6d6a60', rule: '#c9bfa8', url: '#8a8476', plant: null, a: .2 }
       paper(ctx, W, H, th.c1, th.c2, th.dot, hash(o.text), o.density)
@@ -216,7 +218,8 @@
       source(ctx, o, W, t.bottom + t.fs * .55 + 40, th.grey, th.rule)
       footer(ctx, W, H, 92, th.url)
     },
-    dark(ctx, W, H, o) { return draw.paper(ctx, W, H, o, true) },
+    dark(ctx, W, H, o) { return draw.paper(ctx, W, H, o, 'dark') },
+    clay(ctx, W, H, o) { return draw.paper(ctx, W, H, o, 'clay') },
 
     bookmark(ctx, W, H, o) {
       paper(ctx, W, H, '#ece4d3', '#ddd2bb', '#4a3a20', hash(o.text) + 1, o.density)

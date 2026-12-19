@@ -1071,7 +1071,8 @@ def tool_section(depth=0):
     tabs, panels = [], []
     for row in TOOL_SCENES:
         k = row["key"]
-        tabs.append(f'<a href="#{k}" aria-controls="{k}">{row["name"]}</a>')
+        if k in ("b", "c", "d"):
+            tabs.append(f'<a href="#{k}" aria-controls="{k}">{row["name"]}</a>')
         refs = []
         primary = None
         for q in TOOL_QUOTES:
@@ -1099,8 +1100,14 @@ def tool_section(depth=0):
     return f"""<div id="maodun" class="md-study">
 <h2>各阶段的主要矛盾</h2>
 <p>事情一多，先问哪一对矛盾牵动全局。局势变了，再看它还排不排在第一位。</p>
+{panels[0]}
+<section class="md-cases">
+<h3>局势不同，哪一对矛盾居首？</h3>
 <nav aria-label="切换矛盾情形">{"".join(tabs)}</nav>
-{"".join(panels)}
+{"".join(panels[1:4])}
+</section>
+<details class="md-compare"><summary>对照阅读 · 主要矛盾和主要方面有什么区别？</summary>
+{panels[4]}</details>
 <blockquote>「任何过程如果有多数矛盾存在的话，其中必定有一种是主要的，起着领导的、决定的作用，其他则处于次要和服从的地位。」<a href="{p}works/v1-018.html#p65">《矛盾论》第 65 段 ↗</a></blockquote>
 <small>按《矛盾论》的论述整理。中间三项是不同条件下的情形，不按年份划分。</small>
 </div>"""
@@ -1593,6 +1600,7 @@ def build_quotes():
 <div class="qstyle-bar" id="qstyle-bar" role="radiogroup" aria-label="卡片样式">
 <button type="button" role="radio" aria-checked="true" data-style="paper"><canvas></canvas><span>宣纸植物</span></button>
 <button type="button" role="radio" aria-checked="false" data-style="dark"><canvas></canvas><span>深墨绿</span></button>
+<button type="button" role="radio" aria-checked="false" data-style="clay"><canvas></canvas><span>暖陶红</span></button>
 <button type="button" role="radio" aria-checked="false" data-style="bookmark"><canvas></canvas><span>竖排书签</span></button>
 <button type="button" role="radio" aria-checked="false" data-style="seal"><canvas></canvas><span>极简朱印</span></button>
 <button type="button" role="radio" aria-checked="false" data-style="sun"><canvas></canvas><span>红日水墨</span></button>
@@ -1810,12 +1818,14 @@ APP_JS = r"""
       history.replaceState(null, '', a.hash);
       showScene(a.hash);
     }));
-    showScene(location.hash);
-    if (choices.some(a => a.hash === location.hash)) study.scrollIntoView();
-    window.addEventListener('hashchange', () => {
-      showScene(location.hash);
-      if (choices.some(a => a.hash === location.hash)) study.scrollIntoView();
-    });
+    function restoreScene() {
+      const hash = location.hash;
+      showScene(hash);
+      if (hash === '#e') study.querySelector('.md-compare').open = true;
+      if (choices.some(a => a.hash === hash)) study.querySelector('.md-cases').scrollIntoView();
+    }
+    restoreScene();
+    window.addEventListener('hashchange', restoreScene);
   }
 
   // 原版注释：点正文里的〔N〕就地展开那条注释，不跳页底。

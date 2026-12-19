@@ -114,12 +114,14 @@
       history.replaceState(null, '', a.hash);
       showScene(a.hash);
     }));
-    showScene(location.hash);
-    if (choices.some(a => a.hash === location.hash)) study.scrollIntoView();
-    window.addEventListener('hashchange', () => {
-      showScene(location.hash);
-      if (choices.some(a => a.hash === location.hash)) study.scrollIntoView();
-    });
+    function restoreScene() {
+      const hash = location.hash;
+      showScene(hash);
+      if (hash === '#e') study.querySelector('.md-compare').open = true;
+      if (choices.some(a => a.hash === hash)) study.querySelector('.md-cases').scrollIntoView();
+    }
+    restoreScene();
+    window.addEventListener('hashchange', restoreScene);
   }
 
   // 原版注释：点正文里的〔N〕就地展开那条注释，不跳页底。

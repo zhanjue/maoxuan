@@ -1,11 +1,11 @@
 /* 2026-12 细化：统一选中色、导读页层级、阅读页篇内导航、语录工具条。最后加载，覆盖前面各层。 */
-:root{--sel:var(--red,#ad3122);--sel-soft:#ad31220f;--pick:var(--cloth-deep,#152d32);--pick-soft:#152d320f;--pick-ink:#fff}
+:root{--sel:var(--red,#ad3122);--sel-soft:#ad31220f;--pick:#ad3122;--pick-soft:#f9eae3;--pick-ink:#fff}
 
-/* ---------- 全站选中状态：页脚同色深墨绿 + 白字；朱红只留给强调 ---------- */
-.encyclopedia .enc-tab.on,
+/* ---------- 全站选中状态：主选项暖陶红，次级筛选浅陶色 ---------- */
 .encyclopedia .cat-pill.on,
 .quote-desk .qt-tag-btn.on,
-.catalog .duration button[aria-pressed=true],
+.catalog .duration button[aria-pressed=true]{background:var(--pick-soft);color:#962e20;border-color:#d99c89;font-weight:600}
+.encyclopedia .enc-tab.on,
 #scope [aria-pressed=true],
 .tool-tab.on,.sj-step.on,
 #layout button[aria-pressed=true]{background:var(--pick);border-color:var(--pick);color:var(--pick-ink);font-weight:600}
@@ -241,7 +241,7 @@ header.front.scene-quotes:after{background-position:right 72%}
 .md-study>p,.md-study small{color:var(--ink-2)}
 .md-study nav{display:flex;gap:5px;flex-wrap:wrap;margin:24px 0 16px}
 .md-study nav a{flex:1 0 auto;text-align:center;border:1px solid var(--line);border-radius:5px;line-height:44px;padding:0 10px;color:var(--ink);font-size:15px;text-decoration:none}
-.md-study nav a[aria-current=true]{background:var(--cloth-deep);border-color:var(--cloth-deep);color:var(--paper)}
+.md-study nav a[aria-current=true]{background:var(--pick);border-color:var(--pick);color:white}
 .md-panel{border:1px solid var(--line);border-radius:8px;padding:clamp(16px,3vw,36px);background:linear-gradient(120deg,#f7f3e9,#fffdf8)}
 .md-panel[hidden]{display:none}
 .md-caption,.md-panel a,.md-study blockquote a{color:#a53220;font-size:14px}
@@ -259,7 +259,23 @@ header.front.scene-quotes:after{background-position:right 72%}
 @media(max-width:600px){
  .md-study nav{display:grid;grid-template-columns:repeat(3,1fr)}
  .md-study nav a{padding:0;font-size:14px}
- .md-study nav a:first-child{grid-column:span 2}
+
  .md-pair{grid-template-columns:1fr;gap:0;padding:12px 0}
  .md-pair span{transform:rotate(90deg);justify-self:center}
 }
+
+.md-study #a,.md-cases,.md-study #e{scroll-margin-top:104px}
+.md-study #a{margin:24px 0 30px;border:0;border-left:3px solid var(--pick);border-radius:0;background:#f5efe5;padding:16px 22px}
+.md-study #a h3{font-size:21px;margin-bottom:10px}
+.md-study #a .md-pair{padding:10px 0;font-size:17px}
+.md-study #a>p{margin:12px 0}
+.md-study #a aside{background:none;padding:0;border:0;color:var(--ink-2);font-size:14px}
+.md-study #a aside b{display:inline;margin-right:10px;color:var(--pick)}
+.md-study #a .md-links,.md-study #a details{display:inline-block;margin:6px 15px 0 0}
+.md-study #a details[open]{display:block}
+.md-cases>h3{font:700 clamp(21px,3vw,26px)/1.4 var(--display);margin:0}
+.md-cases nav{margin:14px 0}
+.md-compare{margin:22px 0;border-block:1px solid var(--line)}
+.md-compare>summary{cursor:pointer;padding:15px 0;color:var(--pick);font-weight:600}
+.md-compare[open]{padding-bottom:18px}
+.quote-desk .qstyle-bar [data-style]{min-width:60px}
