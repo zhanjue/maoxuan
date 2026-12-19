@@ -208,3 +208,35 @@ header.front.scene-quotes:after{background-position:right 60%}
  header.front.scene-works:after,header.front.scene-concepts:after{height:80px;
   mask-image:linear-gradient(90deg,transparent 0,#000 55%),linear-gradient(#000 0,#000 30%,transparent 100%)}
 }
+
+/* ---------- 怎么读：长段默认收起，墨绿小按钮展开，高度平滑过渡 ---------- */
+.read-guide .fold{interpolate-size:allow-keywords}
+.read-guide .fold::details-content{height:0;overflow:clip;opacity:0;transition:height .32s ease,opacity .25s ease,content-visibility .32s allow-discrete}
+.read-guide .fold[open]::details-content{height:auto;opacity:1}
+.read-guide .fold>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:34px;padding:3px 12px;border:1px solid color-mix(in srgb,var(--pick) 28%,transparent);border-radius:3px;background:var(--pick-soft);color:var(--pick);font:600 14px/1.4 var(--text);letter-spacing:.02em;transition:background .18s,color .18s,border-color .18s;user-select:none}
+.read-guide .fold>summary::-webkit-details-marker{display:none}
+.read-guide .fold>summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .25s}
+.read-guide .fold[open]>summary:after{transform:translateY(2px) rotate(225deg)}
+.read-guide .fold>summary:hover,.read-guide .fold>summary:focus-visible{background:var(--pick);border-color:var(--pick);color:#fff;outline:none}
+.read-guide .fold .fold-o,.read-guide .fold[open] .fold-c{display:none}
+.read-guide .fold[open] .fold-o{display:inline}
+.read-guide .fold-sm>summary{min-height:28px;padding:1px 9px;font-size:13px;font-weight:500}
+.read-guide .fold-body{padding-top:10px}
+.read-guide .fold-block{margin-top:2px}
+.read-guide .fold-anti{display:block;margin-top:22px}
+.read-guide .fold-anti .anti-grid{margin-top:0}
+/* 道人路卡里的「展开解读」 */
+.read-guide .threads .fold{margin-top:-2px}
+.read-guide .threads .fold-body{padding-top:6px}
+.read-guide .threads .fold .thread-logic{padding-bottom:2px}
+/* 新手入门「走法」：标签与按钮同一行，展开后长句另起 */
+.read-guide .starter-row-go{align-items:start}
+.read-guide .starter-row-go .starter-tag{line-height:28px}
+.read-guide .starter-row-go .fold-body{padding-top:6px}
+/* 相关概念：同用墨绿 */
+.read-guide .threads details:not(.fold)>summary{color:var(--pick)}
+.read-guide .threads details:not(.fold){interpolate-size:allow-keywords}
+.read-guide .threads details:not(.fold)::details-content{height:0;overflow:clip;transition:height .3s ease,content-visibility .3s allow-discrete}
+.read-guide .threads details:not(.fold)[open]::details-content{height:auto}
+@media(prefers-reduced-motion:reduce){.read-guide .fold::details-content,.read-guide .threads details::details-content{transition:none}}
+@media print{.read-guide .fold::details-content{height:auto;opacity:1;content-visibility:visible}.read-guide .fold>summary{display:none}}

@@ -255,7 +255,7 @@ def page(title, body, depth, active="", extra_head=""):
         if title == "怎么读":
             page_assets += '\n<link rel="stylesheet" href="assets/guide.css?v=1219"><script defer src="assets/guide.js?v=1219"></script>'
         body = body.replace('<header class="front', f'<header class="front scene-{active}', 1)
-    page_assets += f'\n<link rel="stylesheet" href="{p}assets/refine.css?v=12197">'
+    page_assets += f'\n<link rel="stylesheet" href="{p}assets/refine.css?v=12198">'
     umami = (
         '\n<script defer src="https://cloud.umami.is/script.js" data-website-id="%s"></script>' % UMAMI_WEBSITE_ID
         if UMAMI_WEBSITE_ID else ""
@@ -1190,6 +1190,13 @@ TOOL_QUOTES = [
 ]
 
 # ---------- 7.5 金字塔（先问，再答，三根柱子） ----------
+def fold(closed, opened, inner, cls=""):
+    """怎么读页的折叠块：默认收起，summary 是墨绿小按钮，原文只收不删。"""
+    return (f'<details class="fold{(" " + cls) if cls else ""}"><summary>'
+            f'<span class="fold-c">{closed}</span><span class="fold-o">{opened}</span></summary>'
+            f'<div class="fold-body">{inner}</div></details>')
+
+
 def guide_branch(b):
     # 每根支柱配两篇最能代表它的原文，卡片底部直接点进去读。
     titles = {"dao": ("实践论", "矛盾论"),
@@ -1203,11 +1210,11 @@ def guide_branch(b):
 <h4><b>%s</b>%s</h4>
 <p class="thread-question">%s</p>
 <p>%s</p>
-<p class="thread-logic">%s</p>
+%s
 <div class="thread-books">%s</div>
 <details><summary>相关概念 · %d</summary><div>%s</div></details>
 </article>""" % (b["slug"], esc(b["key"]), esc(b["name"]), esc(b["question"]), esc(b["claim"]),
-                 esc(b["logic"]), books, len(b["conceptIds"]), links)
+                 fold("展开解读", "收起解读", '<p class="thread-logic">%s</p>' % esc(b["logic"]), "fold-sm"), books, len(b["conceptIds"]), links)
 
 
 def route_section():
@@ -1345,7 +1352,7 @@ def starter_section():
 <div class="starter-rows">
 <div class="starter-row"><span class="starter-tag starter-tag-q">问</span><div class="starter-val starter-val-q">「谁是真朋友、谁是真敌人？」</div></div>
 <div class="starter-row"><span class="starter-tag starter-tag-a">答</span><div class="starter-val">看经济地位与真实处境，不听口号。</div></div>
-<div class="starter-row"><span class="starter-tag starter-tag-go">走法</span><div class="starter-val">先读 <a href="works/v1-001.html">《中国社会各阶级的分析》</a><span class="starter-meta">（约 10 分钟，核心段 <a class="starter-seg" href="works/v1-001.html#p2">第 2 段 ↗</a>）</span></div></div>
+<div class="starter-row starter-row-go"><span class="starter-tag starter-tag-go">走法</span><details class="fold fold-sm"><summary><span class="fold-c">展开走法</span><span class="fold-o">收起走法</span></summary><div class="fold-body starter-val">先读 <a href="works/v1-001.html">《中国社会各阶级的分析》</a><span class="starter-meta">（约 10 分钟，核心段 <a class="starter-seg" href="works/v1-001.html#p2">第 2 段 ↗</a>）</span></div></details></div>
 </div>
 </article>
 
@@ -1359,7 +1366,7 @@ def starter_section():
 <div class="starter-rows">
 <div class="starter-row"><span class="starter-tag starter-tag-q">问</span><div class="starter-val starter-val-q">「四面受敌、资源极少，怎么活下来、怎么变大？」</div></div>
 <div class="starter-row"><span class="starter-tag starter-tag-a">答</span><div class="starter-val">先查实际、不迷信本本，在薄弱处扎根。</div></div>
-<div class="starter-row"><span class="starter-tag starter-tag-go">走法</span><div class="starter-val">接读 <a href="works/v1-007.html">《反对本本主义》</a><span class="starter-meta">（约 12 分钟，<a class="starter-seg" href="works/v1-007.html#p10">第 10 段 ↗</a>）</span> + <a href="works/v1-006.html">《星星之火，可以燎原》</a><span class="starter-meta">（约 17 分钟，<a class="starter-seg" href="works/v1-006.html#p4">第 4 段 ↗</a>）</span></div></div>
+<div class="starter-row starter-row-go"><span class="starter-tag starter-tag-go">走法</span><details class="fold fold-sm"><summary><span class="fold-c">展开走法</span><span class="fold-o">收起走法</span></summary><div class="fold-body starter-val">接读 <a href="works/v1-007.html">《反对本本主义》</a><span class="starter-meta">（约 12 分钟，<a class="starter-seg" href="works/v1-007.html#p10">第 10 段 ↗</a>）</span> + <a href="works/v1-006.html">《星星之火，可以燎原》</a><span class="starter-meta">（约 17 分钟，<a class="starter-seg" href="works/v1-006.html#p4">第 4 段 ↗</a>）</span></div></details></div>
 </div>
 </article>
 
@@ -1373,7 +1380,7 @@ def starter_section():
 <div class="starter-rows">
 <div class="starter-row"><span class="starter-tag starter-tag-q">问</span><div class="starter-val starter-val-q">「局势千头万绪，怎么不乱阵脚？」</div></div>
 <div class="starter-row"><span class="starter-tag starter-tag-a">答</span><div class="starter-val">在实干中验证认识，先抓主要矛盾。</div></div>
-<div class="starter-row"><span class="starter-tag starter-tag-go">走法</span><div class="starter-val">再读 <a href="works/v1-017.html">《实践论》</a><span class="starter-meta">（约 25 分钟，<a class="starter-seg" href="works/v1-017.html#p4">第 4 段 ↗</a>）</span>，沿<a href="#shijian">四阶段回路</a>检验自己的判断。读完这 4 篇（约 1 小时）后，可以进阶读 <a href="works/v1-018.html">《矛盾论》</a> 与 <a href="works/v1-013.html">《中国革命战争的战略问题》</a>。</div></div>
+<div class="starter-row starter-row-go"><span class="starter-tag starter-tag-go">走法</span><details class="fold fold-sm"><summary><span class="fold-c">展开走法</span><span class="fold-o">收起走法</span></summary><div class="fold-body starter-val">再读 <a href="works/v1-017.html">《实践论》</a><span class="starter-meta">（约 25 分钟，<a class="starter-seg" href="works/v1-017.html#p4">第 4 段 ↗</a>）</span>，沿<a href="#shijian">四阶段回路</a>检验自己的判断。读完这 4 篇（约 1 小时）后，可以进阶读 <a href="works/v1-018.html">《矛盾论》</a> 与 <a href="works/v1-013.html">《中国革命战争的战略问题》</a>。</div></details></div>
 </div>
 </article>
 </div>
@@ -1442,6 +1449,7 @@ def map18_section():
     return """<section class="guide-sec" id="map18">
 <h2>18 篇全景地图<span>四组主题</span></h2>
 <p class="desc">按主题翻读第一卷，篇名前的序号对应原书次序。朱印标出四篇入门文章。</p>
+<details class="fold fold-block"><summary><span class="fold-c">展开 18 篇全景地图</span><span class="fold-o">收起地图</span></summary><div class="fold-body">
 <div class="map-grid">
 <div class="map-col">
 <div class="map-col-hd"><div class="map-col-title"><span class="axis-pill axis-ren">01</span>看清人</div><span class="map-col-cnt">4 篇</span></div>
@@ -1485,7 +1493,8 @@ def map18_section():
 </ul>
 </div>
 </div>
-
+</div></details>
+<details class="fold fold-block fold-anti"><summary><span class="fold-c">读书小记 · 三条防劝退心法</span><span class="fold-o">收起读书小记</span></summary><div class="fold-body">
 <div class="anti-grid" aria-label="读书小记">
 <div class="anti-card">
 <h3>读书小记 01 · 不必从头啃到尾</h3>
@@ -1500,6 +1509,7 @@ def map18_section():
 <p>把「红军 / 对手 / 根据地」换成眼前的「团队 / 竞品 / 业务盘子」，每篇都能读出解法。</p>
 </div>
 </div>
+</div></details>
 </section>"""
 
 
