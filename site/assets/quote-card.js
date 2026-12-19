@@ -2,7 +2,7 @@
    字体只用站内 BookSong（heading 700 / serif 400 子集），绘制前等字体加载完。
    保存：电脑上复制图片到剪贴板；手机上调起系统分享，不支持时弹出大图提示长按保存。 */
 (() => {
-  const URL_TEXT = 'maoxuan1.pages.dev'
+  const URL_TEXT = 'zhanjue.github.io/maoxuan'
   const PLANTS = ['banner-kuangye-pyramid', 'banner-kuangye-works', 'banner-kuangye-concepts', 'banner-kuangye-quotes']
   const RED = '#b13222'
   const STYLES = ['paper', 'dark', 'clay', 'bookmark', 'seal', 'sun', 'rubbing']
