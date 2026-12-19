@@ -1,18 +1,18 @@
 /* 2026-12 细化：统一选中色、导读页层级、阅读页篇内导航、语录工具条。最后加载，覆盖前面各层。 */
-:root{--sel:var(--red,#ad3122);--sel-soft:#ad31220f;--sel-ink:#fff}
+:root{--sel:var(--red,#ad3122);--sel-soft:#ad31220f;--pick:var(--cloth-deep,#152d32);--pick-soft:#152d320f;--pick-ink:#fff}
 
-/* ---------- 全站选中状态：一种朱红 ---------- */
+/* ---------- 全站选中状态：页脚同色深墨绿 + 白字；朱红只留给强调 ---------- */
 .encyclopedia .enc-tab.on,
 .encyclopedia .cat-pill.on,
 .quote-desk .qt-tag-btn.on,
 .catalog .duration button[aria-pressed=true],
 #scope [aria-pressed=true],
 .tool-tab.on,.sj-step.on,
-#layout button[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--sel-ink);font-weight:600}
-.qv.on{background:var(--sel-soft);color:var(--sel);border-color:transparent}
+#layout button[aria-pressed=true]{background:var(--pick);border-color:var(--pick);color:var(--pick-ink);font-weight:600}
+.qv.on{background:var(--pick-soft);color:var(--pick);border-color:transparent;font-weight:600}
 .encyclopedia .cat-pill:not(.on):hover,.quote-desk .qt-tag-btn:not(.on):hover,.qt-tag-more:hover,
-.catalog .duration button[aria-pressed=false]:hover,.tool-tab:not(.on):hover{border-color:var(--sel);color:var(--sel)}
-.encyclopedia .enc-filter-input:focus{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel-soft)}
+.catalog .duration button[aria-pressed=false]:hover,.tool-tab:not(.on):hover{border-color:var(--pick);color:var(--pick)}
+.encyclopedia .enc-filter-input:focus{border-color:var(--pick);box-shadow:0 0 0 2px var(--pick-soft)}
 .cc-badge{background:var(--sel-soft);color:var(--sel)}
 
 /* ---------- 首页：四种读法整张卡可点 ---------- */
