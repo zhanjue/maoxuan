@@ -220,7 +220,7 @@
 
     bookmark(ctx, W, H, o) {
       paper(ctx, W, H, '#ece4d3', '#ddd2bb', '#4a3a20', hash(o.text) + 1, o.density)
-      const bw = o.square ? 300 : 380, top = o.square ? 190 : 230, bh = H - top - (o.square ? 70 : 110)
+      const bw = o.square ? 340 : 380, top = o.square ? 190 : 230, bh = H - top - (o.square ? 70 : 110)
       const bx = (W - bw) / 2
       ctx.save(); ctx.shadowColor = 'rgba(60,40,10,.22)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 10
       ctx.fillStyle = '#fbf6ea'; ctx.fillRect(bx, top, bw, bh); ctx.restore()
@@ -346,7 +346,12 @@
       lx.fillText(`《${o.work}》第 ${o.para} 段`, W / 2, t.bottom + t.fs * .55 + 88)
       lx.globalCompositeOperation = 'destination-out'
       const rr = rng(hash(o.text) + 8)
-      for (let i = 0; i < 9000 * d; i++) { lx.globalAlpha = .3 + rr() * .7; const s = .8 + rr() * 2.4; lx.fillRect(box.x + rr() * box.w, box.y - 40 + rr() * (box.h + 220), s, s) }
+      for (let i = 0; i < 5200 * d; i++) { // 圆斑大小不一，偶有一道细裂纹
+        lx.globalAlpha = .25 + rr() * .75
+        const x = box.x - 20 + rr() * (box.w + 40), y = box.y - 40 + rr() * (box.h + 220)
+        if (rr() < .04) { lx.lineWidth = .8 + rr(); lx.beginPath(); lx.moveTo(x, y); lx.quadraticCurveTo(x + (rr() - .5) * 20, y + (rr() - .5) * 20, x + (rr() - .5) * 46, y + (rr() - .5) * 46); lx.stroke(); continue }
+        lx.beginPath(); lx.ellipse(x, y, .5 + rr() * rr() * 3.2, .5 + rr() * rr() * 3.2, rr() * 3, 0, 7); lx.fill()
+      }
       ctx.drawImage(layer, 0, 0, layer.width, layer.height, 0, 0, W, H)
       ctx.strokeStyle = 'rgba(216,210,196,.4)'; ctx.lineWidth = 1
       ctx.beginPath(); ctx.moveTo(W / 2 - 90, t.bottom + t.fs * .55 + 40); ctx.lineTo(W / 2 + 90, t.bottom + t.fs * .55 + 40); ctx.stroke()
