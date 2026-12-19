@@ -200,11 +200,10 @@ header.front.scene-quotes:after{background-position:right 60%}
   mask-image:linear-gradient(90deg,transparent 0,#000 55%),linear-gradient(transparent 0,#000 15%,#000 60%,transparent 100%)}
 }
 
-/* 今日一篇：山谷上缘融入纸面，保留原有阅读按钮的留白 */
+/* 今日一篇沿用四种读法的松枝版画，上缘淡入宣纸。 */
 .daily::after{
- aspect-ratio:1100/420;background:url(today.webp) center bottom/100% auto no-repeat;
- mask-image:linear-gradient(transparent 6%,#000 48%);
- filter:saturate(.62);opacity:.84
+ aspect-ratio:1100/420;background:url(leaf1.webp) right center/100% auto no-repeat;
+ mask-image:linear-gradient(transparent 3%,#000 55%);
 }
 /* 手机端读原文、查百科：松枝竹叶在距顶 80px 前淡尽，不压说明行 */
 @media(max-width:760px){
