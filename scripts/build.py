@@ -337,6 +337,7 @@ def build_index():
         picks.append(f"""<a class="question" href="works/{w['id']}.html">
 <i>0{n}</i><div><strong>{question}</strong><small>《{esc(w['title'])}》· 约 {read_time(w['charCount'])}</small></div><span aria-hidden="true">→</span></a>""")
     body = """
+<script src="assets/opening.js"></script>
 <section class="cover">
 <img class="cover-art" src="assets/cover-ink-wide.jpg" width="2016" height="756" alt="" fetchpriority="high">
 <div class="wrap">
