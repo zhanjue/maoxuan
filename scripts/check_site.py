@@ -224,7 +224,8 @@ if qh.count('class="fav"') != len(QUOTES):
 cp = open(os.path.join(SITE, "concepts.html"), encoding="utf-8").read()
 if 'id="notes"' not in cp:
     errors.append("概念图谱页缺附录锚点 #notes")
-nb = cp[cp.find('id="notes"'):]
+# 注释之后还有主要矛盾对读，后者的正文引用不属于注释溯源。
+nb = cp[cp.find('id="notes"'):].split('<div class="enc-pane" id="enc-maodun">', 1)[0]
 n_pp = nb.count('class="nb-pp"')
 n_tm = nb.count('class="nb-tm-h"')
 n_ev = nb.count("<details")

@@ -43,7 +43,7 @@
 }
 </style>
 <link rel="stylesheet" href="assets/edition.css?v=1218">
-<link rel="stylesheet" href="assets/refine.css?v=12198">
+<link rel="stylesheet" href="assets/refine.css?v=12199">
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
@@ -96,7 +96,7 @@
 <a class="work-row" data-minutes="25" data-paras="25" href="works/v1-017.html"><span class="no">017</span><span class="tt">实践论</span><span class="hk">延安认识论：认识从实践来，回实践检验。</span><span class="dt">一九三七年七月</span><span class="ct">9,267 字 · 约 25 分钟</span><span class="read-seal" aria-label="已读">已读</span></a>
 <a class="work-row" data-minutes="62" data-paras="115" href="works/v1-018.html"><span class="no">018</span><span class="tt">矛盾论</span><span class="hk">拆解主次矛盾，学会「牵牛鼻子」看全局。</span><span class="dt">一九三七年八月</span><span class="ct">22,937 字 · 约 1 小时</span><span class="read-seal" aria-label="已读">已读</span></a></div>
 </div>
-<div class="maodun-link"><span>十二年间主要矛盾如何切换？</span><a href="tool-maodun.html">看《矛盾论》五格主要矛盾原文对照 →</a></div>
+<div class="maodun-link"><span>十二年间主要矛盾如何切换？</span><a href="concepts.html#maodun">查百科 · 各阶段的主要矛盾 →</a></div>
 </main>
 <script>(function(){var mq=matchMedia('(max-width:760px)');document.querySelectorAll('.period-contradiction').forEach(function(box){var btn=box.querySelector('.pc-more');function fold(){var on=mq.matches;box.classList.toggle('pc-fold',on);btn.hidden=!on;if(!on){box.classList.remove('open');btn.setAttribute('aria-expanded','false');btn.textContent='展开';}}btn.addEventListener('click',function(){var open=box.classList.toggle('open');btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'收起':'展开';});fold();mq.addEventListener('change',fold);});})();</script>
 <script>(function(){var readingKey='zxl.reading.v1';var rows=Array.prototype.slice.call(document.querySelectorAll('.work-row'));var statEl=document.getElementById('read-stat');function syncReadBadges(){var readSet=new Set();try{var list=JSON.parse(localStorage.getItem(readingKey)||'[]');if(Array.isArray(list)){list.forEach(function(r){if(r&&/^v1-0(0[1-9]|1[0-8])\.html$/.test(r.file)&&Number.isInteger(r.n)&&r.n>0){readSet.add('works/'+r.file);}});}}catch(e){}var done=0;rows.forEach(function(row){var hit=readSet.has(row.getAttribute('href'));row.classList.toggle('is-read',hit);if(hit)done++;});if(statEl)statEl.innerHTML='已读 <b>'+done+'</b> / '+rows.length+' 篇';}syncReadBadges();window.addEventListener('pageshow',syncReadBadges);window.addEventListener('storage',syncReadBadges);})();</script>

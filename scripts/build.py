@@ -255,7 +255,7 @@ def page(title, body, depth, active="", extra_head=""):
         if title == "怎么读":
             page_assets += '\n<link rel="stylesheet" href="assets/guide.css?v=1219"><script defer src="assets/guide.js?v=1219"></script>'
         body = body.replace('<header class="front', f'<header class="front scene-{active}', 1)
-    page_assets += f'\n<link rel="stylesheet" href="{p}assets/refine.css?v=12198">'
+    page_assets += f'\n<link rel="stylesheet" href="{p}assets/refine.css?v=12199">'
     umami = (
         '\n<script defer src="https://cloud.umami.is/script.js" data-website-id="%s"></script>' % UMAMI_WEBSITE_ID
         if UMAMI_WEBSITE_ID else ""
@@ -481,7 +481,7 @@ def build_works():
 </div>
 <span class="duration-meta"><span class="read-stat" id="read-stat">已读 <b>0</b> / %d 篇</span><output>%d 篇</output></span></div>
 %s
-<div class="maodun-link"><span>十二年间主要矛盾如何切换？</span><a href="tool-maodun.html">看《矛盾论》五格主要矛盾原文对照 →</a></div>
+<div class="maodun-link"><span>十二年间主要矛盾如何切换？</span><a href="concepts.html#maodun">查百科 · 各阶段的主要矛盾 →</a></div>
 </main>
 <script>(function(){var mq=matchMedia('(max-width:760px)');document.querySelectorAll('.period-contradiction').forEach(function(box){var btn=box.querySelector('.pc-more');function fold(){var on=mq.matches;box.classList.toggle('pc-fold',on);btn.hidden=!on;if(!on){box.classList.remove('open');btn.setAttribute('aria-expanded','false');btn.textContent='展开';}}btn.addEventListener('click',function(){var open=box.classList.toggle('open');btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'收起':'展开';});fold();mq.addEventListener('change',fold);});})();</script>
 <script>(function(){var readingKey='zxl.reading.v1';var rows=Array.prototype.slice.call(document.querySelectorAll('.work-row'));var statEl=document.getElementById('read-stat');function syncReadBadges(){var readSet=new Set();try{var list=JSON.parse(localStorage.getItem(readingKey)||'[]');if(Array.isArray(list)){list.forEach(function(r){if(r&&/^v1-0(0[1-9]|1[0-8])\\.html$/.test(r.file)&&Number.isInteger(r.n)&&r.n>0){readSet.add('works/'+r.file);}});}}catch(e){}var done=0;rows.forEach(function(row){var hit=readSet.has(row.getAttribute('href'));row.classList.toggle('is-read',hit);if(hit)done++;});if(statEl)statEl.innerHTML='已读 <b>'+done+'</b> / '+rows.length+' 篇';}syncReadBadges();window.addEventListener('pageshow',syncReadBadges);window.addEventListener('storage',syncReadBadges);})();</script>""" % (NW, NW, NW, "\n".join(groups))
@@ -889,6 +889,7 @@ def build_concepts_index():
 <div class="enc-tabs" role="group" aria-label="切换百科视角">
 <button type="button" class="enc-tab on" data-enc="concepts" aria-pressed="true">核心概念<span>（%d）</span></button>
 <button type="button" class="enc-tab" data-enc="notes" aria-pressed="false">注释百科<span>（人物 · 词条 · 年表）</span></button>
+<button type="button" class="enc-tab" data-enc="maodun" aria-pressed="false">各阶段的主要矛盾</button>
 </div>
 <div class="enc-filter-bar">
 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
@@ -904,6 +905,7 @@ def build_concepts_index():
 <div class="evo">%s</div>
 </div></div>
 <div class="enc-pane" id="enc-notes">%s</div>
+<div class="enc-pane" id="enc-maodun">%s</div>
 <script>(function(){
 var tabs=document.querySelectorAll('.enc-tab');
 var filterInput=document.getElementById('enc-filter');
@@ -913,8 +915,9 @@ var activeTab='concepts',activeCat='all';
 function sw(k){
   activeTab=k;
   tabs.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-enc')===k);b.setAttribute('aria-pressed',b.classList.contains('on'));});
-  document.getElementById('enc-concepts').classList.toggle('on',k==='concepts');
-  document.getElementById('enc-notes').classList.toggle('on',k==='notes');
+  document.querySelectorAll('.enc-pane').forEach(function(pane){pane.classList.toggle('on',pane.id==='enc-'+k);});
+  filterInput.closest('.enc-filter-bar').hidden=k==='maodun';
+  if(k==='maodun') return;
   applyFilter();
 }
 function applyFilter(){
@@ -956,16 +959,24 @@ function applyFilter(){
     if(filterHint) filterHint.textContent=kw?('注释百科命中 '+nShown+' 条'):'';
   }
 }
-tabs.forEach(function(b){b.addEventListener('click',function(){sw(b.getAttribute('data-enc'));});});
+tabs.forEach(function(b){b.addEventListener('click',function(){
+  var key=b.dataset.enc;
+  history.replaceState(null,'',key==='concepts'?location.pathname+location.search:'#'+key);
+  sw(key);
+});});
 pills.forEach(function(p){p.addEventListener('click',function(){
   activeCat=p.getAttribute('data-cat');
   pills.forEach(function(x){var on=x===p;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false');});
   applyFilter();
 });});
 if(filterInput) filterInput.addEventListener('input',applyFilter);
-sw(location.hash==='#notes'?'notes':'concepts');
+function restoreEncyclopedia(){
+  sw(/^#(maodun|[abcde])$/.test(location.hash)?'maodun':location.hash==='#notes'?'notes':'concepts');
+}
+restoreEncyclopedia();
+window.addEventListener('hashchange',restoreEncyclopedia);
 })();</script>
-</div>""" % (len(CONCEPTS), TOTAL_NOTES, len(CONCEPTS), "".join(pills), "".join(blocks), evolution_rows(), note_book())
+</div>""" % (len(CONCEPTS), TOTAL_NOTES, len(CONCEPTS), "".join(pills), "".join(blocks), evolution_rows(), note_book(), tool_section())
     write("concepts.html", page("查百科", body, 0, "concepts", extra_head=CONCEPTS_CSS))
 
 # ---------- 5. 概念页 ----------

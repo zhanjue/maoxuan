@@ -63,9 +63,9 @@
 .enc-toolbar .enc-filter-hint{position:absolute;right:12px;font-size:12px;color:var(--sel);background:var(--paper);padding-left:6px;pointer-events:none}
 .enc-toolbar .enc-filter-hint:empty{display:none}
 @media(max-width:760px){
- .enc-toolbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-bottom:16px}
+ .enc-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:16px}
  .enc-toolbar .enc-tabs{display:flex;width:auto;padding:3px;gap:2px}
- .enc-toolbar .enc-tab{font-size:13px;white-space:nowrap;padding:0 9px;min-height:40px}
+ .enc-toolbar .enc-tab{flex:1 0 auto;font-size:13px;white-space:nowrap;padding:0 3px;min-height:44px}
  .enc-toolbar .enc-tab span{display:none}
  .enc-toolbar .enc-filter-bar{flex:none}
  .enc-toolbar .enc-filter-input{min-height:46px;font-size:14px;padding:8px 8px 8px 30px}
@@ -279,3 +279,12 @@ header.front.scene-quotes:after{background-position:right 72%}
 .md-compare>summary{cursor:pointer;padding:15px 0;color:var(--pick);font-weight:600}
 .md-compare[open]{padding-bottom:18px}
 .quote-desk .qstyle-bar [data-style]{min-width:60px}
+
+body > footer.footer{background:#a63323;color:#fff5e9}
+body > footer.footer :is(b,a){color:#fff}
+.enc-toolbar .enc-filter-bar[hidden]{display:none}
+#enc-maodun .md-study{max-width:100%;margin-top:0;scroll-margin-top:172px}
+@media(min-width:761px) and (max-width:1040px){
+ .enc-toolbar .enc-tab span{display:none}
+ .enc-toolbar .enc-filter-bar{flex:1 1 200px}
+}
