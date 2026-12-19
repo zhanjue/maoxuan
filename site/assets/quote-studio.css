@@ -1,0 +1,43 @@
+/* 摘金句分享卡工作台：样式缩略图 + 画布预览 + 尺寸 / 复制 / 分享（只在 quotes.html 加载） */
+.quote-desk .qstyle-bar{display:flex;gap:8px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.quote-desk .qstyle-bar::-webkit-scrollbar{display:none}
+.qstyle-bar [data-style]{flex:1 0 0;min-width:52px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 3px 6px;border:1px solid var(--line-2);border-radius:4px;background:var(--paper);color:var(--ink-2);font:12px/1.2 var(--text);cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.qstyle-bar canvas{display:block;height:56px;width:auto;max-width:100%;border-radius:2px;box-shadow:0 1px 3px #2a200f24;background:var(--paper-2)}
+.qstyle-bar [data-style] span{white-space:nowrap}
+.qstyle-bar [data-style]:hover{border-color:var(--pick,#152d32);color:var(--pick,#152d32)}
+.qstyle-bar [aria-checked="true"]{background:var(--pick,#152d32);border-color:var(--pick,#152d32);color:#fff}
+.qstyle-bar [aria-checked="true"]:hover{color:#fff}
+.qstyle-bar [data-style]:focus-visible{outline:2px solid var(--pick,#152d32);outline-offset:2px}
+
+.quote-desk .qcard-prev.has-canvas{display:block;min-height:0;padding:0;border:0;outline:0;background:none;box-shadow:none;border-radius:0;text-align:center}
+.quote-desk .qcard-prev.has-canvas:before{display:none}
+.qcard-prev.has-canvas>blockquote,.qcard-prev.has-canvas>footer{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.qcard-canvas{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 290px);border-radius:3px;box-shadow:0 10px 28px #3826071f,0 1px 3px #38260714}
+
+.quote-desk .qstudio .qcard-acts{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px}
+.qsize{display:inline-flex;margin-right:auto;border:1px solid var(--line-2);border-radius:4px;overflow:hidden}
+.qsize button{border:0;background:var(--paper);color:var(--ink-2);font:13px var(--text);padding:0 14px;min-height:36px;cursor:pointer}
+.qsize button+button{border-left:1px solid var(--line-2)}
+.qsize button[aria-pressed="true"]{background:var(--pick,#152d32);color:#fff}
+.qsize button:focus-visible{outline:2px solid var(--pick,#152d32);outline-offset:-2px}
+.qcard-status{font-size:13px;color:var(--pick,#152d32);white-space:nowrap}
+.qcard-status:empty{display:none}
+.qstudio .qicon[disabled]{opacity:.55;cursor:progress}
+
+.qcard-dialog{border:0;padding:16px 16px 12px;border-radius:6px;background:var(--paper);max-width:min(92vw,520px);max-height:92vh;box-shadow:0 18px 50px #0006}
+.qcard-dialog::backdrop{background:#0c1a1dcc}
+.qcard-dialog img{display:block;max-width:100%;max-height:calc(92vh - 90px);margin:0 auto;-webkit-touch-callout:default;user-select:auto}
+.qcard-dialog p{margin:10px 0 0;text-align:center;font-size:14px;color:var(--ink-2)}
+.qcard-dialog form{text-align:right;margin:-6px -6px 6px}
+.qcard-dialog form button{border:0;background:none;font-size:24px;line-height:1;color:var(--ink-3);cursor:pointer;min-width:40px;min-height:40px}
+
+@media(max-width:900px){
+ .qcard-canvas{max-height:none;width:100%}
+ .quote-desk .qcard-prev.has-canvas{max-width:460px;margin:0 auto}
+}
+@media(max-width:560px){
+ .quote-desk .qstyle-bar{gap:6px}
+ .qstyle-bar [data-style]{min-width:56px;font-size:11.5px;padding:4px 2px 5px}
+ .qstyle-bar canvas{height:48px}
+ .qsize button{padding:0 11px;min-height:40px}
+}

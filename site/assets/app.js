@@ -320,7 +320,7 @@
 
   document.querySelectorAll('.qt-t').forEach(function(el){
     el.addEventListener('keydown', function(e){
-      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); el.click(); $('#qcard-theme').focus({preventScroll:true}); }
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); el.click(); var sv = $('#qcard-save'); if (sv) sv.focus({preventScroll:true}); }
     });
   });
 

@@ -1621,12 +1621,20 @@ def build_quotes():
 <p>全卷 %d 句逐字原文。点句子生成分享卡片，点段号回原文。</p></header>
 <div class="quote-desk">
 <div class="qstudio" id="qstudio">
+<div class="qstyle-bar" id="qstyle-bar" role="radiogroup" aria-label="卡片样式">
+<button type="button" role="radio" aria-checked="true" data-style="paper"><canvas></canvas><span>宣纸植物</span></button>
+<button type="button" role="radio" aria-checked="false" data-style="dark"><canvas></canvas><span>深墨绿</span></button>
+<button type="button" role="radio" aria-checked="false" data-style="bookmark"><canvas></canvas><span>竖排书签</span></button>
+<button type="button" role="radio" aria-checked="false" data-style="seal"><canvas></canvas><span>极简朱印</span></button>
+<button type="button" role="radio" aria-checked="false" data-style="sun"><canvas></canvas><span>红日水墨</span></button>
+<button type="button" role="radio" aria-checked="false" data-style="rubbing"><canvas></canvas><span>拓本黑底</span></button>
+</div>
 <figure class="qcard-prev" id="qcard-prev"><blockquote id="qcard-tx">「%s」</blockquote><footer><span id="qcard-src">《%s》 第 %d 段</span><span>毛选书屋 · 卷一</span></footer></figure>
 <div class="qcard-acts">
+<div class="qsize" role="group" aria-label="卡片尺寸"><button type="button" data-shape="portrait" aria-pressed="true">竖版</button><button type="button" data-shape="square" aria-pressed="false">方图</button></div>
+<span class="qcard-status" id="copy-status" role="status" aria-live="polite"></span>
 <button type="button" class="qicon" id="qcard-copy" title="复制当前句" aria-label="复制当前句"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg></button>
-<button type="button" class="qicon" id="qcard-theme" title="切换深松绿 / 宣纸白" aria-label="切换卡片底色：深松绿 / 宣纸白" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="fill"/></svg></button>
-<button type="button" class="qicon" id="qcard-sq" title="导出 1:1 方图（1080×1080）" aria-label="导出 1:1 方图"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1.5"/><path d="M9 12h6"/></svg></button>
-<button type="button" class="qicon qicon-pri" id="qcard-png" title="导出竖版 PNG 卡片（1080×1440）" aria-label="导出竖版 PNG 卡片" data-umami-event="quote-export-png"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg></button>
+<button type="button" class="qicon qicon-pri" id="qcard-save" title="复制图片" aria-label="复制图片" data-umami-event="quote-card-save"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="m4 16 5-5 4 4 2-2 5 5"/><circle cx="15.5" cy="9.5" r="1.3"/></svg></button>
 </div><button id="return-quote" hidden>返回所选句子 ↓</button></div>
 <section><div class="qt-bar">
 <button class="qv on" type="button" data-v="all">全部 <span>%d</span></button>
@@ -1644,7 +1652,7 @@ var box=document.getElementById('qcard-prev'),tx=document.getElementById('qcard-
 var copyCurBtn=document.getElementById('qcard-copy');
 var activeTag='all';
 var tagBtns=document.querySelectorAll('.qt-tag-btn');
-function paint(){tx.textContent='「'+cur.t+'」';src.textContent='《'+cur.w+'》 第 '+cur.p+' 段';}
+function paint(){tx.textContent='「'+cur.t+'」';src.textContent='《'+cur.w+'》 第 '+cur.p+' 段';document.dispatchEvent(new CustomEvent('qcard:change',{detail:{t:cur.t,w:cur.w,p:cur.p}}));}
 function previewQuote(fig){
   var qt=fig.querySelector('.qt-t'),a=fig.querySelector('.qt-src a');if(!qt)return;
   cur.t=qt.textContent.trim();
@@ -1689,15 +1697,11 @@ if(copyCurBtn){
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fb);}else{fb();}
   });
 }
-document.getElementById('qcard-theme').addEventListener('click',function(){this.setAttribute('aria-pressed',String(box.classList.toggle('is-paper')));});
 var moreBtn=document.getElementById('qt-tag-more'),tagBar=document.getElementById('qt-tags-bar');
 function setMore(open){if(!moreBtn)return;tagBar.classList.toggle('show-all',open);moreBtn.setAttribute('aria-expanded',String(open));moreBtn.textContent=open?'收起':moreBtn.getAttribute('data-more');}
 if(moreBtn){moreBtn.hidden=false;tagBar.classList.add('has-more');moreBtn.addEventListener('click',function(){setMore(!tagBar.classList.contains('show-all'));});}
-function cardOpts(shape){var sel=document.querySelector('.qt.selected');return {text:cur.t,work:cur.w,para:cur.p,tag:sel?sel.getAttribute('data-tag'):'',theme:box.classList.contains('is-paper')?'paper':'dark',shape:shape};}
-document.getElementById('qcard-png').addEventListener('click',function(){window.QuoteCard&&QuoteCard.exportCard(cardOpts('portrait'));});
-document.getElementById('qcard-sq').addEventListener('click',function(){window.QuoteCard&&QuoteCard.exportCard(cardOpts('square'));});
 })();</script>""" % (len(QUOTES["items"]), esc(q0["text"]), esc(q0["work"]), q0["para"], len(QUOTES["items"]), "".join(tag_btns), "".join(cards), json.dumps(q0["text"], ensure_ascii=False), json.dumps(q0["work"], ensure_ascii=False), q0["para"])
-    write("quotes.html", page("摘金句", body, 0, "quotes", extra_head=QUOTES_CSS + '\n<script defer src="assets/quote-card.js?v=12197"></script>'))
+    write("quotes.html", page("摘金句", body, 0, "quotes", extra_head=QUOTES_CSS + '\n<link rel="stylesheet" href="assets/quote-studio.css?v=12199">\n<script defer src="assets/quote-card.js?v=12199"></script>'))
 
 # ---------- 9. 检索页 ----------
 def build_search():
@@ -2043,7 +2047,7 @@ APP_JS = r"""
 
   document.querySelectorAll('.qt-t').forEach(function(el){
     el.addEventListener('keydown', function(e){
-      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); el.click(); $('#qcard-theme').focus({preventScroll:true}); }
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); el.click(); var sv = $('#qcard-save'); if (sv) sv.focus({preventScroll:true}); }
     });
   });
 
