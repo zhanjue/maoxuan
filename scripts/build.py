@@ -255,7 +255,7 @@ def page(title, body, depth, active="", extra_head=""):
         if title == "怎么读":
             page_assets += '\n<link rel="stylesheet" href="assets/guide.css?v=1219"><script defer src="assets/guide.js?v=1219"></script>'
         body = body.replace('<header class="front', f'<header class="front scene-{active}', 1)
-    page_assets += f'\n<link rel="stylesheet" href="{p}assets/refine.css?v=12192">'
+    page_assets += f'\n<link rel="stylesheet" href="{p}assets/refine.css?v=12193">'
     umami = (
         '\n<script defer src="https://cloud.umami.is/script.js" data-website-id="%s"></script>' % UMAMI_WEBSITE_ID
         if UMAMI_WEBSITE_ID else ""
@@ -887,12 +887,12 @@ def build_concepts_index():
 <h1>查百科</h1><p>收录 %d 个核心概念，以及 %d 条原版注释中的人物、词条与年表。</p></header>
 <div class="enc-toolbar">
 <div class="enc-tabs" role="group" aria-label="切换百科视角">
-<button type="button" class="enc-tab on" data-enc="concepts" aria-pressed="true">核心概念（%d）</button>
-<button type="button" class="enc-tab" data-enc="notes" aria-pressed="false">注释百科（人物 · 词条 · 年表）</button>
+<button type="button" class="enc-tab on" data-enc="concepts" aria-pressed="true">核心概念<span>（%d）</span></button>
+<button type="button" class="enc-tab" data-enc="notes" aria-pressed="false">注释百科<span>（人物 · 词条 · 年表）</span></button>
 </div>
 <div class="enc-filter-bar">
 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-<input id="enc-filter" class="enc-filter-input" type="search" placeholder="页内过滤概念、人物、词条或年份…" aria-label="页内过滤百科内容" autocomplete="off">
+<input id="enc-filter" class="enc-filter-input" type="search" placeholder="搜概念、人物、词条…" aria-label="页内过滤百科内容" autocomplete="off">
 <span id="enc-filter-hint" class="enc-filter-hint" aria-live="polite"></span>
 </div>
 </div>
@@ -1191,6 +1191,12 @@ TOOL_QUOTES = [
 
 # ---------- 7.5 金字塔（先问，再答，三根柱子） ----------
 def guide_branch(b):
+    # 每根支柱配两篇最能代表它的原文，卡片底部直接点进去读。
+    titles = {"dao": ("实践论", "矛盾论"),
+              "ren": ("中国社会各阶级的分析", "湖南农民运动考察报告"),
+              "lu": ("井冈山的斗争", "星星之火，可以燎原")}
+    books = "".join(f'<a href="works/{WORK_BY_TITLE[t]["id"]}.html">{esc(t)}</a>'
+                    for t in titles[b["slug"]])
     links = "".join('<a href="concepts/%s.html">%s</a>' % (cid, esc(CONCEPT_BY_ID[cid]["name"]))
                     for cid in b["conceptIds"])
     return """<article id="b-%s" class="thread-card">
@@ -1198,9 +1204,10 @@ def guide_branch(b):
 <p class="thread-question">%s</p>
 <p>%s</p>
 <p class="thread-logic">%s</p>
+<div class="thread-books">%s</div>
 <details><summary>相关概念 · %d</summary><div>%s</div></details>
 </article>""" % (b["slug"], esc(b["key"]), esc(b["name"]), esc(b["question"]), esc(b["claim"]),
-                 esc(b["logic"]), len(b["conceptIds"]), links)
+                 esc(b["logic"]), books, len(b["conceptIds"]), links)
 
 
 def route_section():
@@ -1529,18 +1536,16 @@ def build_pyramid():
 <div class="guide-chapters">
 <section id="top-down" aria-label="三层总纲">
 <div class="guide-layer layer-q">
-<div class="layer-label"><i aria-hidden="true">问</i>{esc(question["level"].split(" · ")[0])}</div>
+<div class="layer-label"><b aria-hidden="true">问</b>{esc(question["level"].split(" · ")[0])}</div>
 <h2>{esc(apex["question"])}</h2>
 <p>{esc(question["note"])}</p>
 </div>
-<div class="layer-conn" aria-hidden="true">{esc(question.get("conn", ""))}</div>
 <div class="guide-layer layer-a">
-<div class="layer-label"><i aria-hidden="true">答</i>{esc(answer["level"].split(" · ")[0])}</div>
-<p class="guide-thesis">{esc(apex["answer"])}<span class="info-tip"><button type="button" class="info-btn" aria-label="关于这句话的说明" aria-describedby="apex-note">i</button><span class="info-pop" role="tooltip" id="apex-note">{esc(apex["note"])}</span></span></p>
+<div class="layer-label"><b aria-hidden="true">答</b>{esc(answer["level"].split(" · ")[0])}<span class="info-tip"><button type="button" class="info-btn" aria-label="关于这句话的说明" aria-describedby="apex-note">i</button><span class="info-pop" role="tooltip" id="apex-note">{esc(apex["note"])}</span></span></div>
+<p class="guide-thesis">{esc(apex["answer"])}</p>
 </div>
-<div class="layer-conn" aria-hidden="true">{esc(answer.get("conn", ""))}</div>
 <div class="guide-layer layer-b">
-<div class="layer-label"><i aria-hidden="true">解</i>{esc(branches["level"])}</div>
+<div class="layer-label"><b aria-hidden="true">解</b>{esc(branches["level"])}</div>
 <h3>{esc(branches["q"])}</h3>
 <p>{esc(branches["note"])}</p>
 </div>
