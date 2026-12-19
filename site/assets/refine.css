@@ -280,8 +280,8 @@ header.front.scene-quotes:after{background-position:right 72%}
 .md-compare[open]{padding-bottom:18px}
 .quote-desk .qstyle-bar [data-style]{min-width:60px}
 
-body > footer.footer{background:var(--pick);color:#fff5e9}
-body > footer.footer :is(b,a){color:#fff}
+body > footer.footer{background:#f7f1e6;color:var(--ink-2,#4a4742);border-top:1px solid var(--rule,#e2dacb)}
+body > footer.footer :is(b,a){color:var(--ink,#1c1b19)}
 .enc-toolbar .enc-filter-bar[hidden]{display:none}
 #enc-maodun .md-study{max-width:100%;margin-top:0;scroll-margin-top:172px}
 @media(min-width:761px) and (max-width:1040px){
