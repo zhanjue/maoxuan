@@ -204,7 +204,7 @@ def quote_snippet(text, keyword, width=64):
 
 # ---------- 页面骨架与 Umami 统计预埋 ----------
 # 上线后填入 Umami Cloud 的 Website ID，重新运行 build.py 即可自动开启全站 PV/UV 与自定义事件统计
-UMAMI_WEBSITE_ID = ""
+UMAMI_WEBSITE_ID = "ba1b1177-e03b-45e5-a189-fe83806f791a"
 
 NAV = [
     ("index.html", "首页", 0),
