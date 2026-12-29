@@ -262,10 +262,13 @@ def _notes_first_wins(raw):
 
 _total = sum(len(_notes_first_wins(w.get("notes"))) for w in works)
 _foreign = sum(len(w.get("notes") or []) for w in works) - _total
-_shown = re.findall(r'<div class="n">(\d+)</div>', nb)
-if not _shown:
-    errors.append("附录缺数字块")
-elif int(_shown[0]) != _total:
+_shown = [int(x) for x in re.findall(r'<div class="n"><b>(\d+)</b>条</div>', nb)]
+_listed = [n_pp, n_tm, nb.count('class="nb-ev-b"')]
+if len(_shown) != 4:
+    errors.append("附录数字块应有 4 格，实际 %d 格" % len(_shown))
+elif _shown[1:] != _listed:
+    errors.append("附录数字块写人物/名词/事件 %s，下面实际列出 %s" % (_shown[1:], _listed))
+elif _shown[0] != _total:
     errors.append("附录注释条数写 %s，实际本篇注释 %d 条" % (_shown[0], _total))
 if _foreign and "%d 条注释" % _foreign not in nb:
     warns.append("有 %d 条外篇注释未在附录里交代（应从〔1〕重来的那批）" % _foreign)

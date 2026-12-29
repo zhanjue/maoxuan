@@ -800,19 +800,23 @@ def note_book():
         used_h.add(h)
         used_def.add(def_key)
         uniq.append((h, t))
+    shown_terms = uniq[:24]
     tm = "".join('<div class="nb-tm-item"><b class="nb-tm-h">%s</b>%s<span>《%s》<a href="works/%s.html#p%d">p%d ↗</a></span></div>'
                  % (esc(h), esc(t[2]), esc(t[0]["title"]), t[0]["id"], t[1] or 0, t[1] or 0)
-                 for h, t in uniq[:24])
+                 for h, t in shown_terms)
+
+    # 数字块只数下面真正列出来的条目：同一人、同一词、同一事的重复注释已并成一条
+    n_events = sum(len(rows) for rows in by_year.values())
 
     body = """<div class="nb" id="notes">
 <div class="nb-kind">附录</div>
 <h2>注释里的另一本书</h2>
 <p class="nb-lede">正文十六万字讲道理，三百多条原版注释讲人事。把注释抽出来重排，就是一张 1925—1937 年的政治人物与事件地图。</p>
-<div class="stats">
-<div class="stat"><div class="n">%d</div><div class="l">条原版注释</div></div>
-<div class="stat"><div class="n">%d</div><div class="l">条人物小传</div></div>
-<div class="stat"><div class="n">%d</div><div class="l">条名词释义</div></div>
-<div class="stat"><div class="n">%d</div><div class="l">条事件编年</div></div>
+<div class="nb-stats">
+<div><div class="n"><b>%d</b>条</div><div class="l">原版注释</div></div>
+<div><div class="n"><b>%d</b>条</div><div class="l">人物小传</div></div>
+<div><div class="n"><b>%d</b>条</div><div class="l">名词释义</div></div>
+<div><div class="n"><b>%d</b>条</div><div class="l">事件编年</div></div>
 </div>
 <p class="nb-note">以下条目均自动提取自原版注释，点段号可回正文核对。</p>
 
@@ -831,7 +835,7 @@ def note_book():
 <section class="nb-sec"><h3>四 · 哪一年被解释得最多</h3>
 <p class="nb-hint">统计 %d 条注释里出现的年份（1921 年以前与 1939 年以后的零散条目未画）。出现最多的是 %s。同一个年份被反复解释，说明那一年的事，几乎每篇文章都要交代一次。</p>
 <div style="max-width:640px">%s</div></section>
-</div>""" % (len(N), sum(len(p["items"]) for p in people.values()), len(terms), len(events),
+</div>""" % (len(N), len(ppl), len(shown_terms), n_events,
              "".join(ppl), tm, "".join(ev), len(N), y_txt, "".join(svg))
     return body
 
@@ -861,6 +865,19 @@ CONCEPTS_CSS = """<style>
 .cat-pill:hover{border-color:var(--teal);color:var(--teal)}
 .cat-pill.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
 .cc-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:3px;background:rgba(28,110,104,.12);color:var(--teal);font-size:11.5px;font-weight:600;vertical-align:1px}
+.nb-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:28px;border-block:1px solid var(--line-2)}
+.nb-stats>div{padding:18px 0 16px 24px}
+.nb-stats>div+div{border-left:1px solid var(--line)}
+.nb-stats .n{font:15px/1.2 var(--display);color:var(--red)}
+.nb-stats .n b{margin-right:5px;font-size:38px;font-weight:700;color:var(--ink)}
+.nb-stats .l{margin-top:4px;font-size:14px;line-height:1.7;color:var(--ink-2)}
+@media(max-width:760px){
+.nb-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nb-stats>div{padding:14px 0 12px 16px}
+.nb-stats>div:nth-child(3){border-left:0}
+.nb-stats>div:nth-child(n+3){border-top:1px solid var(--line)}
+.nb-stats .n b{font-size:32px}
+}
 </style>"""
 
 

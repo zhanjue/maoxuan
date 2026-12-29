@@ -465,7 +465,6 @@ a.term:hover { border-bottom-color: var(--teal); }
 .nb-kind { font-size: 13px; color: var(--ink-3); letter-spacing: 0.3em; }
 .nb h2 { font-family: var(--display); font-size: 29px; font-weight: 700; margin-top: 10px; }
 .nb-lede { font-size: 15px; color: var(--ink-2); max-width: 660px; margin-top: 14px; line-height: 2.05; }
-.nb .stats { margin-top: 28px; }
 .nb-note { font-size: 13px; color: var(--ink-3); margin-top: 10px; }
 .nb-sec { margin: 46px 0 0; }
 .nb-sec > h3 { font-family: var(--display); font-size: 20.5px; font-weight: 700; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
@@ -563,8 +562,6 @@ a.term:hover { border-bottom-color: var(--teal); }
   .evo-item { flex-direction: column; gap: 4px; }
   .evo-item .wk { width: auto; }
   .para { padding-right: 40px; }
-  .stat { flex: 1 1 45%; border-bottom: 1px solid var(--line); }
-  .stat:last-child { flex-basis: 100%; border-bottom: none; }
   /* 导读卡在窄屏要收窄内边距，否则清单缩进后每行只剩几个字 */
   .guide { padding: 15px 14px 13px; margin-bottom: 14px; }
   /* 窄屏 meta 会折行，行尾对齐会把「源」单独甩到第二行最右 */
@@ -609,10 +606,6 @@ a.term:hover { border-bottom-color: var(--teal); }
   .work-row .tt { transition: color .18s; }
   .work-row:hover .tt { color: var(--teal); }
 
-
-  /* 统计格：只让数字变色，格子不动，五格一起浮太吵 */
-  .stat .n { transition: color .2s; }
-  .stat:hover .n { color: var(--cloth-accent); }
 
   /* 语录：左竖线本来就会变色，再垫一层几乎看不见的底 */
   .qt { transition: background .2s, border-left-color .2s; }
